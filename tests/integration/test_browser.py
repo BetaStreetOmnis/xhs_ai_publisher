@@ -124,10 +124,10 @@ class TestBrowserAutomation:
                 context = await browser.new_context(viewport=viewport)
                 page = await context.new_page()
                 
-                # 测试视口大小
+                # 测试视口大小。httpbin 不会回显浏览器视口，直接读取页面窗口尺寸。
                 await page.goto('https://httpbin.org/get')
-                content = await page.text_content('body')
-                assert '1920' in content and '1080' in content
+                size = await page.evaluate("({width: window.innerWidth, height: window.innerHeight})")
+                assert size == viewport
                 
                 await browser.close()
         except ImportError:

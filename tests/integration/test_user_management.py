@@ -16,10 +16,30 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), '../..'))
 
 from src.core.services.fingerprint_service import FingerprintService
 from src.core.services.proxy_service import ProxyService
+from src.core.models.user import ProxyConfig, BrowserFingerprint
 from src.config.database import db_manager
 
 class TestUserManagement:
     """用户管理测试类"""
+
+    @pytest.fixture(autouse=True)
+    def clean_default_user_configs(self):
+        """每个用例使用干净的默认用户配置，避免全局初始化数据污染统计断言。"""
+        session = db_manager.get_session_direct()
+        try:
+            session.query(ProxyConfig).filter(ProxyConfig.user_id == 1).delete(synchronize_session=False)
+            session.query(BrowserFingerprint).filter(BrowserFingerprint.user_id == 1).delete(synchronize_session=False)
+            session.commit()
+        finally:
+            session.close()
+        yield
+        session = db_manager.get_session_direct()
+        try:
+            session.query(ProxyConfig).filter(ProxyConfig.user_id == 1).delete(synchronize_session=False)
+            session.query(BrowserFingerprint).filter(BrowserFingerprint.user_id == 1).delete(synchronize_session=False)
+            session.commit()
+        finally:
+            session.close()
     
     @pytest.fixture
     def fingerprint_service(self):

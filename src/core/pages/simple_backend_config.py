@@ -72,133 +72,48 @@ class SimpleBackendConfigPage(QWidget):
     
     def setup_ui(self):
         """设置优化界面"""
-        font_family = get_ui_font_family()
-        self.setStyleSheet("""
-            QWidget {
-                background-color: #f8f9fa;
-            }
-            QPushButton {
-                font-size: 16px;
-                font-family: "__UI_FONT_FAMILY__";
-                padding: 12px 24px;
-                border-radius: 8px;
-                font-weight: 500;
-            }
-            QLabel {
-                font-size: 15px;
-                font-family: "__UI_FONT_FAMILY__";
-                font-weight: 500;
-                color: #2c3e50;
-            }
-            QLineEdit, QTextEdit, QComboBox, QSpinBox, QDateTimeEdit {
-                font-size: 15px;
-                font-family: "__UI_FONT_FAMILY__";
-                padding: 10px;
-                border: 2px solid #e0e0e0;
-                border-radius: 8px;
-                background-color: white;
-                color: #1f2937;
-                selection-background-color: #1a73e8;
-                selection-color: white;
-            }
-            QComboBox QAbstractItemView {
-                background-color: white;
-                color: #1f2937;
-                selection-background-color: #e8f0fe;
-                selection-color: #1a73e8;
-            }
-            QGroupBox {
-                font-size: 16px;
-                font-family: "__UI_FONT_FAMILY__";
-                font-weight: bold;
-                color: #1f2937;
-                background-color: white;
-                border: 1px solid #e5e7eb;
-                border-radius: 10px;
-                margin-top: 14px;
-                padding: 14px;
-            }
-            QGroupBox::title {
-                subcontrol-origin: margin;
-                subcontrol-position: top left;
-                padding: 0 8px;
-                color: #1a73e8;
-            }
-            QTabWidget::pane {
-                border: 1px solid #e0e0e0;
-                border-radius: 10px;
-                background-color: white;
-            }
-            QTabBar::tab {
-                font-size: 14px;
-                font-family: "__UI_FONT_FAMILY__";
-                padding: 8px 16px;
-                margin-right: 2px;
-                background-color: #f1f3f4;
-                border-radius: 8px 8px 0 0;
-                color: #5f6368;
-                min-width: 120px;
-            }
-            QTabBar::tab:selected {
-                background-color: white;
-                color: #1a73e8;
-                font-weight: bold;
-            }
-            QTabBar::tab:hover {
-                background-color: #e8f0fe;
-                color: #1a73e8;
-            }
-            QCheckBox {
-                font-size: 14px;
-                font-family: "__UI_FONT_FAMILY__";
-                color: #1f2937;
-                padding: 4px;
-            }
-        """.replace("__UI_FONT_FAMILY__", font_family))
-        
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(30, 30, 30, 30)
-        layout.setSpacing(20)
-        
-        # 标题区域
-        title_frame = QFrame()
-        title_frame.setStyleSheet("""
-            QFrame {
-                background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
-                    stop:0 #4285f4, stop:1 #34a853);
-                border-radius: 15px;
-                padding: 25px;
-            }
-        """)
-        
-        title_layout = QVBoxLayout(title_frame)
-        title = QLabel("后台配置中心")
-        title.setFont(QFont(get_ui_font_family(), 24, QFont.Bold))
-        title.setStyleSheet("color: white;")
-        title.setAlignment(Qt.AlignCenter)
-        
-        subtitle = QLabel("管理提醒、草稿、AI 模型和 API 配置")
-        subtitle.setFont(QFont(get_ui_font_family(), 16))
-        subtitle.setStyleSheet("color: rgba(255, 255, 255, 0.9);")
-        subtitle.setAlignment(Qt.AlignCenter)
-        
-        title_layout.addWidget(title)
-        title_layout.addWidget(subtitle)
-        
-        layout.addWidget(title_frame)
-        
-        # 创建标签页
-        tab_widget = QTabWidget()
-        
-        # 提醒与草稿配置
+        layout.setContentsMargins(22, 12, 22, 16)
+        tab_widget = self.tabs = QTabWidget()
+        # 提醒与草稿
         tab_widget.addTab(self.create_schedule_tab(), "提醒与草稿")
         tab_widget.addTab(self.create_model_tab(), "模型配置")
         tab_widget.addTab(self.create_template_tab(), "模板库")
-        tab_widget.addTab(self.create_api_tab(), "API管理")
-        tab_widget.addTab(self.create_save_tab(), "保存配置")
+        tab_widget.addTab(self.create_api_tab(), "API 设置")
+        tab_widget.addTab(self.create_browser_tab(), "浏览器")
+        tab_widget.setCornerWidget(self.create_save_controls(), Qt.TopRightCorner)
         
         layout.addWidget(tab_widget)
+        self.tabs.currentChanged.connect(self.sync_navigation)
+
+    def sync_navigation(self, index):
+        if hasattr(self.parent, "sidebar_buttons"):
+            self.parent.sidebar_buttons[5].setChecked(index == 0)
+            self.parent.sidebar_buttons[1].setChecked(index != 0)
     
+    def create_browser_tab(self):
+        tab = QWidget()
+        layout = QVBoxLayout(tab)
+        layout.setContentsMargins(12, 18, 12, 12)
+        title = QLabel("浏览器登录")
+        title.setObjectName("pageTitle")
+        layout.addWidget(title)
+        info = QLabel("在「发布到」中勾选「记住登录状态」，小红书与知乎的登录分开保存。"
+                      "登录过期后，请在网页重新验证。清除登录不会影响日常浏览器和本机笔记。")
+        info.setWordWrap(True)
+        layout.addWidget(info)
+        for site, name in (("xhs", "小红书"), ("zhihu", "知乎")):
+            forget = QPushButton(f"清除{name}登录")
+            forget.clicked.connect(lambda checked, key=site: self.clear_creator_login(key))
+            layout.addWidget(forget, alignment=Qt.AlignLeft)
+        layout.addStretch()
+        return tab
+
+    def clear_creator_login(self, site):
+        from src.core.pages.desktop_fill_dialog import clear_saved_login
+        if clear_saved_login(self, site):
+            QMessageBox.information(self, "登录状态", "已清除助手浏览器的本机登录。")
+
     def create_schedule_tab(self):
         """创建提醒与草稿标签页"""
         scroll = QScrollArea()
@@ -206,13 +121,13 @@ class SimpleBackendConfigPage(QWidget):
         
         widget = QWidget()
         layout = QVBoxLayout(widget)
-        layout.setContentsMargins(30, 30, 30, 30)
-        layout.setSpacing(25)
+        layout.setContentsMargins(12, 18, 12, 12)
+        layout.setSpacing(14)
         
         # 标题
-        title = QLabel("⏰ 提醒与草稿配置")
+        title = QLabel("提醒与草稿")
         title.setFont(QFont(get_ui_font_family(), 20, QFont.Bold))
-        title.setStyleSheet("color: #2c3e50; margin-bottom: 20px;")
+        title.setObjectName("pageTitle")
         layout.addWidget(title)
         
         # 启用开关
@@ -222,10 +137,10 @@ class SimpleBackendConfigPage(QWidget):
         layout.addWidget(self.schedule_enabled)
         
         # 创建分组
-        group = QGroupBox("任务设置")
+        group = QWidget()
         group_layout = QFormLayout(group)
         group_layout.setSpacing(15)
-        group_layout.setContentsMargins(20, 20, 20, 20)
+        group_layout.setContentsMargins(0, 0, 0, 0)
         
         self.schedule_time = QDateTimeEdit()
         self.schedule_time.setDisplayFormat("yyyy-MM-dd HH:mm")
@@ -244,7 +159,7 @@ class SimpleBackendConfigPage(QWidget):
         
         self.interval_hours.hide()
         self.max_posts.hide()
-        note = QLabel("每个任务只执行一次：保存内容的任务到点提醒，热点任务生成本地草稿。不会登录账号或自动发布。")
+        note = QLabel("到点提醒一次，或根据热榜生成一篇本地草稿。不会登录账号或自动发布。")
         note.setWordWrap(True)
         group_layout.addRow(note)
         self.schedule_time.hide()
@@ -260,23 +175,24 @@ class SimpleBackendConfigPage(QWidget):
         action_row = QHBoxLayout()
         action_row.setSpacing(10)
 
-        create_btn = QPushButton("➕ 创建任务")
+        create_btn = QPushButton("创建任务")
+        create_btn.setProperty("primary", True)
         create_btn.clicked.connect(self.create_schedule_task)
         action_row.addWidget(create_btn)
 
-        refresh_btn = QPushButton("🔄 刷新任务")
+        refresh_btn = QPushButton("刷新任务")
         refresh_btn.clicked.connect(self.refresh_schedule_tasks)
         action_row.addWidget(refresh_btn)
 
-        delete_btn = QPushButton("🗑️ 删除所选")
+        delete_btn = QPushButton("删除所选")
         delete_btn.clicked.connect(self.delete_selected_schedule_task)
         action_row.addWidget(delete_btn)
 
-        clear_btn = QPushButton("清理旧完成项 / 已提醒")
+        clear_btn = QPushButton("清理旧任务")
         clear_btn.clicked.connect(self.clear_completed_schedule_tasks)
         action_row.addWidget(clear_btn)
 
-        open_btn = QPushButton("📂 打开任务目录")
+        open_btn = QPushButton("打开任务目录")
         open_btn.clicked.connect(self.open_schedule_tasks_dir)
         action_row.addWidget(open_btn)
 
@@ -289,7 +205,7 @@ class SimpleBackendConfigPage(QWidget):
             content_row.addWidget(button)
         content_row.addStretch()
         tasks_layout.addLayout(content_row)
-        retention_note = QLabel("清理会删除旧完成项和已提醒的内容；热点草稿会保留，需选中后主动删除。")
+        retention_note = QLabel("清理旧任务会删除已完成和已提醒的旧内容。热点草稿需手动删除。")
         retention_note.setWordWrap(True)
         tasks_layout.addWidget(retention_note)
 
@@ -306,18 +222,6 @@ class SimpleBackendConfigPage(QWidget):
     def create_schedule_task(self):
         """创建一个新的提醒与草稿任务（手动输入内容/选择热点）。"""
         try:
-            # 关联账号仅用于记录归属，不要求登录，也不会自动登录
-            try:
-                from src.core.services.user_service import user_service
-
-                current_user = user_service.get_current_user()
-                users = user_service.list_users(active_only=True)
-            except Exception:
-                users = []
-                current_user = None
-
-            default_user_id = getattr(current_user, "id", None)
-
             default_interval_hours = 2
             try:
                 default_interval_hours = int(self.config.get_schedule_config().get("interval_hours", 2) or 2)
@@ -328,8 +232,6 @@ class SimpleBackendConfigPage(QWidget):
 
             dialog = ScheduledPublishDialog(
                 self,
-                users=users,
-                default_user_id=default_user_id,
                 default_interval_hours=default_interval_hours,
                 initial_title="",
                 initial_content="",
@@ -339,7 +241,6 @@ class SimpleBackendConfigPage(QWidget):
             if dialog.exec() != dialog.DialogCode.Accepted:
                 return
 
-            user_id = dialog.get_user_id()
             schedule_time = dialog.get_schedule_time()
             if not hasattr(schedule_time, "isoformat"):
                 QMessageBox.warning(self, "失败", "提醒或生成时间无效。")
@@ -365,7 +266,6 @@ class SimpleBackendConfigPage(QWidget):
                     schedule_time=schedule_time,
                     title=f"热点({source}) #{rank}",
                     images=[],
-                    user_id=user_id,
                     task_type="hotspot",
                     interval_hours=int(interval_hours),
                     hotspot_source=str(source),
@@ -394,7 +294,6 @@ class SimpleBackendConfigPage(QWidget):
                     schedule_time=schedule_time,
                     title=title,
                     images=images,
-                    user_id=user_id,
                     task_type="fixed",
                     cover_template_id=cover_template_id,
                     page_count=3,
@@ -433,16 +332,6 @@ class SimpleBackendConfigPage(QWidget):
 
             from src.core.scheduler.schedule_manager import schedule_manager
 
-            # 读取用户映射
-            user_map = {}
-            try:
-                from src.core.services.user_service import user_service
-
-                for u in user_service.list_users(active_only=False):
-                    user_map[int(u.id)] = u
-            except Exception:
-                user_map = {}
-
             self.schedule_tasks_list.clear()
             tasks = schedule_manager.get_tasks()
             tasks = sorted(tasks, key=lambda t: getattr(t, "schedule_time", datetime.now()))
@@ -462,15 +351,6 @@ class SimpleBackendConfigPage(QWidget):
             for t in tasks:
                 try:
                     uid = getattr(t, "user_id", None)
-                    user_obj = user_map.get(int(uid)) if uid is not None else None
-                    user_label = ""
-                    if user_obj:
-                        name = (user_obj.display_name or user_obj.username or user_obj.phone or f"用户{user_obj.id}").strip()
-                        login_tag = "✅" if getattr(user_obj, "is_logged_in", False) else "❌"
-                        user_label = f"{name} {login_tag}"
-                    else:
-                        user_label = "未关联账号" if uid is None else f"用户{uid}"
-
                     st = getattr(t, "status", "pending")
                     icon = status_icon.get(st, "•")
                     label = {"pending": "等待到点", "running": "正在生成草稿", "reminded": "已提醒", "draft_ready": "草稿待核对", "completed": "旧完成项", "failed": "失败", "needs_review": "待核验", "submitted": "历史已提交", "under_review": "历史审核中"}.get(st, st)
@@ -481,17 +361,18 @@ class SimpleBackendConfigPage(QWidget):
                         ts = str(getattr(t, "schedule_time", ""))
 
                     retry = f"{getattr(t, 'retry_count', 0)}/{getattr(t, 'max_retries', 0)}"
-                    text = f"{icon} {ts} ｜ {user_label} ｜ {title} ｜ {label}"
+                    text = f"{icon} {ts} ｜ {title} ｜ {label}"
 
                     item = QListWidgetItem(text)
                     item.setData(Qt.UserRole, str(getattr(t, "task_id", "")))
 
                     tooltip_lines = [
                         f"任务ID: {getattr(t, 'task_id', '')}",
-                        f"账号: {user_label}",
                         f"时间: {ts}",
                         f"状态: {st}",
                     ]
+                    if uid is not None:
+                        tooltip_lines.append(f"历史任务归属 ID: {uid}")
                     err = (getattr(t, "error_message", "") or "").strip()
                     if err:
                         tooltip_lines.append(f"说明: {err}")
@@ -587,13 +468,13 @@ class SimpleBackendConfigPage(QWidget):
         
         widget = QWidget()
         layout = QVBoxLayout(widget)
-        layout.setContentsMargins(30, 30, 30, 30)
-        layout.setSpacing(25)
+        layout.setContentsMargins(12, 18, 12, 12)
+        layout.setSpacing(14)
         
         # 标题
-        title = QLabel("🤖 AI模型配置")
+        title = QLabel("写作模型")
         title.setFont(QFont(get_ui_font_family(), 20, QFont.Bold))
-        title.setStyleSheet("color: #2c3e50; margin-bottom: 20px;")
+        title.setObjectName("pageTitle")
         layout.addWidget(title)
         
         # 创建分组
@@ -646,12 +527,12 @@ class SimpleBackendConfigPage(QWidget):
         self.api_endpoint = QLineEdit()
         self.api_endpoint.setFont(QFont(get_ui_font_family(), 14))
         self.api_endpoint.setPlaceholderText("例如：https://api.openai.com/v1/chat/completions")
-        self.api_endpoint.setMinimumWidth(520)
+        self.api_endpoint.setMinimumWidth(270)
         
         self.model_name = QLineEdit()
         self.model_name.setFont(QFont(get_ui_font_family(), 14))
         self.model_name.setPlaceholderText("例如：gpt-3.5-turbo")
-        self.model_name.setMinimumWidth(520)
+        self.model_name.setMinimumWidth(270)
 
         # 文案模板选择
         self.prompt_template = QComboBox()
@@ -670,7 +551,7 @@ class SimpleBackendConfigPage(QWidget):
         self.system_prompt.setFont(QFont(get_ui_font_family(), 14))
         self.system_prompt.setPlaceholderText("请输入自定义系统提示词，这将影响AI生成内容的方式...")
 
-        self.chinese_editor_enabled = QCheckBox("生成后单独改一遍文案")
+        self.chinese_editor_enabled = QCheckBox("生成后再润色一次（关闭可更快看到初稿）")
         self.chinese_editor_enabled.setChecked(True)
         self.writing_sample = QTextEdit()
         self.writing_sample.setMinimumHeight(110)
@@ -681,14 +562,14 @@ class SimpleBackendConfigPage(QWidget):
         writing_hint.setWordWrap(True)
         writing_hint.setStyleSheet("color: #6b7280; font-size: 13px;")
         
-        group_layout.addRow("🤖 提供商：", self.model_provider)
-        group_layout.addRow("🔑 API密钥：", api_key_row)
+        group_layout.addRow("提供商：", self.model_provider)
+        group_layout.addRow("API密钥：", api_key_row)
         group_layout.addRow("", self.api_key_hint)
-        group_layout.addRow("🔗 API端点：", self.api_endpoint)
-        group_layout.addRow("⚙️ 模型名称：", self.model_name)
-        group_layout.addRow("🧩 文案模板：", self.prompt_template)
+        group_layout.addRow("API端点：", self.api_endpoint)
+        group_layout.addRow("模型名称：", self.model_name)
+        group_layout.addRow("文案模板：", self.prompt_template)
         group_layout.addRow("", self.prompt_template_desc)
-        group_layout.addRow("💬 系统提示：", self.system_prompt)
+        group_layout.addRow("系统提示：", self.system_prompt)
         group_layout.addRow("中文审稿：", self.chinese_editor_enabled)
         group_layout.addRow("参考语气（可选）：", self.writing_sample)
         group_layout.addRow("", writing_hint)
@@ -706,12 +587,12 @@ class SimpleBackendConfigPage(QWidget):
 
         widget = QWidget()
         layout = QVBoxLayout(widget)
-        layout.setContentsMargins(30, 30, 30, 30)
+        layout.setContentsMargins(12, 18, 12, 12)
         layout.setSpacing(20)
 
-        title = QLabel("🧩 模板库")
+        title = QLabel("模板库")
         title.setFont(QFont(get_ui_font_family(), 20, QFont.Bold))
-        title.setStyleSheet("color: #2c3e50; margin-bottom: 10px;")
+        title.setObjectName("pageTitle")
         layout.addWidget(title)
 
         template_dir = str(llm_service.get_prompt_templates_dir())
@@ -724,19 +605,11 @@ class SimpleBackendConfigPage(QWidget):
         dir_label.setStyleSheet("color: #374151; font-size: 13px;")
         dir_layout.addWidget(dir_label, 1)
 
-        open_btn = QPushButton("📂 打开目录")
-        open_btn.setStyleSheet(
-            "QPushButton { background-color: #1a73e8; color: white; border: none; padding: 8px 14px; border-radius: 8px; font-size: 13px; }"
-            "QPushButton:hover { background-color: #1669d6; }"
-        )
+        open_btn = QPushButton("打开目录")
         open_btn.clicked.connect(self.open_prompt_templates_dir)
         dir_layout.addWidget(open_btn, 0)
 
-        refresh_btn = QPushButton("🔄 刷新")
-        refresh_btn.setStyleSheet(
-            "QPushButton { background-color: #34a853; color: white; border: none; padding: 8px 14px; border-radius: 8px; font-size: 13px; }"
-            "QPushButton:hover { background-color: #2f974b; }"
-        )
+        refresh_btn = QPushButton("刷新")
         refresh_btn.clicked.connect(self.refresh_prompt_templates_library)
         dir_layout.addWidget(refresh_btn, 0)
 
@@ -748,12 +621,7 @@ class SimpleBackendConfigPage(QWidget):
         group_layout.setContentsMargins(16, 20, 16, 16)
 
         self.template_list = QListWidget()
-        self.template_list.setMinimumWidth(260)
-        self.template_list.setStyleSheet(
-            "QListWidget { background: white; border: 1px solid #e5e7eb; border-radius: 10px; padding: 8px; }"
-            "QListWidget::item { padding: 10px; border-radius: 8px; }"
-            "QListWidget::item:selected { background: #e8f0fe; color: #1a73e8; }"
-        )
+        self.template_list.setMinimumWidth(180)
         self.template_list.currentItemChanged.connect(self.on_template_item_changed)
 
         detail = QWidget()
@@ -800,35 +668,19 @@ class SimpleBackendConfigPage(QWidget):
         self.system_templates_dir_label.setStyleSheet("color: #374151; font-size: 13px;")
         img_dir_layout.addWidget(self.system_templates_dir_label, 1)
 
-        choose_btn = QPushButton("🗂 选择目录")
-        choose_btn.setStyleSheet(
-            "QPushButton { background-color: #1a73e8; color: white; border: none; padding: 8px 14px; border-radius: 8px; font-size: 13px; }"
-            "QPushButton:hover { background-color: #1669d6; }"
-        )
+        choose_btn = QPushButton("选择目录")
         choose_btn.clicked.connect(self.choose_system_templates_dir)
         img_dir_layout.addWidget(choose_btn, 0)
 
-        import_btn = QPushButton("📥 导入本地")
-        import_btn.setStyleSheet(
-            "QPushButton { background-color: #ff9500; color: white; border: none; padding: 8px 14px; border-radius: 8px; font-size: 13px; }"
-            "QPushButton:hover { background-color: #e88600; }"
-        )
+        import_btn = QPushButton("导入本地")
         import_btn.clicked.connect(self.import_system_templates)
         img_dir_layout.addWidget(import_btn, 0)
 
-        refresh_btn2 = QPushButton("🔄 刷新列表")
-        refresh_btn2.setStyleSheet(
-            "QPushButton { background-color: #34a853; color: white; border: none; padding: 8px 14px; border-radius: 8px; font-size: 13px; }"
-            "QPushButton:hover { background-color: #2f974b; }"
-        )
+        refresh_btn2 = QPushButton("刷新列表")
         refresh_btn2.clicked.connect(self.refresh_system_templates_library)
         img_dir_layout.addWidget(refresh_btn2, 0)
 
-        open_btn2 = QPushButton("📂 打开目录")
-        open_btn2.setStyleSheet(
-            "QPushButton { background-color: #6b7280; color: white; border: none; padding: 8px 14px; border-radius: 8px; font-size: 13px; }"
-            "QPushButton:hover { background-color: #4b5563; }"
-        )
+        open_btn2 = QPushButton("打开目录")
         open_btn2.clicked.connect(self.open_system_templates_dir)
         img_dir_layout.addWidget(open_btn2, 0)
 
@@ -840,12 +692,7 @@ class SimpleBackendConfigPage(QWidget):
         img_split_layout.setSpacing(16)
 
         self.system_pack_list = QListWidget()
-        self.system_pack_list.setMinimumWidth(260)
-        self.system_pack_list.setStyleSheet(
-            "QListWidget { background: white; border: 1px solid #e5e7eb; border-radius: 10px; padding: 8px; }"
-            "QListWidget::item { padding: 10px; border-radius: 8px; }"
-            "QListWidget::item:selected { background: #e8f0fe; color: #1a73e8; }"
-        )
+        self.system_pack_list.setMinimumWidth(180)
         self.system_pack_list.currentItemChanged.connect(self.on_system_pack_changed)
         img_split_layout.addWidget(self.system_pack_list, 0)
 
@@ -875,11 +722,7 @@ class SimpleBackendConfigPage(QWidget):
         btn_layout.setContentsMargins(0, 0, 0, 0)
         btn_layout.setSpacing(10)
 
-        set_default_btn = QPushButton("⭐ 设为默认（生成时使用）")
-        set_default_btn.setStyleSheet(
-            "QPushButton { background-color: #1a73e8; color: white; border: none; padding: 10px 14px; border-radius: 10px; font-size: 13px; }"
-            "QPushButton:hover { background-color: #1669d6; }"
-        )
+        set_default_btn = QPushButton("设为默认（生成时使用）")
         set_default_btn.clicked.connect(self.set_default_system_pack)
         btn_layout.addWidget(set_default_btn, 0)
 
@@ -1125,33 +968,14 @@ class SimpleBackendConfigPage(QWidget):
         
         widget = QWidget()
         layout = QVBoxLayout(widget)
-        layout.setContentsMargins(30, 30, 30, 30)
-        layout.setSpacing(25)
+        layout.setContentsMargins(12, 18, 12, 12)
+        layout.setSpacing(14)
         
         # 标题
-        title = QLabel("🔑 API管理配置")
+        title = QLabel("API 设置")
         title.setFont(QFont(ui_font_family, 20, QFont.Bold))
-        title.setStyleSheet("color: #2c3e50; margin-bottom: 20px;")
+        title.setObjectName("pageTitle")
         layout.addWidget(title)
-        
-        # 小红书API分组
-        xhs_group = QGroupBox("📱 小红书API配置")
-        xhs_layout = QFormLayout(xhs_group)
-        xhs_layout.setSpacing(15)
-        xhs_layout.setContentsMargins(20, 20, 20, 20)
-        
-        self.xhs_api_key = QLineEdit()
-        self.xhs_api_key.setEchoMode(QLineEdit.Password)
-        self.xhs_api_key.setFont(QFont(ui_font_family, 14))
-        self.xhs_api_key.setPlaceholderText("请输入小红书API密钥")
-        
-        self.xhs_api_secret = QLineEdit()
-        self.xhs_api_secret.setEchoMode(QLineEdit.Password)
-        self.xhs_api_secret.setFont(QFont(ui_font_family, 14))
-        self.xhs_api_secret.setPlaceholderText("请输入小红书API密钥密文")
-        
-        xhs_layout.addRow("🔑 API密钥：", self.xhs_api_key)
-        xhs_layout.addRow("🔐 API密钥密文：", self.xhs_api_secret)
         
         # 图片存储分组
         storage_group = QGroupBox("🖼️ 图片存储配置")
@@ -1168,76 +992,34 @@ class SimpleBackendConfigPage(QWidget):
         self.image_endpoint.setPlaceholderText("例如：https://your-bucket.oss-region.aliyuncs.com")
         
         storage_layout.addRow("☁️ 存储提供商：", self.image_provider)
-        storage_layout.addRow("🔗 存储端点：", self.image_endpoint)
+        storage_layout.addRow("存储端点：", self.image_endpoint)
         
-        layout.addWidget(xhs_group)
         layout.addWidget(storage_group)
         layout.addStretch()
         
         scroll.setWidget(widget)
         return scroll
     
-    def create_save_tab(self):
-        """创建保存配置标签页"""
+    def create_save_controls(self):
         widget = QWidget()
-        layout = QVBoxLayout(widget)
-        
-        # 保存按钮
-        save_btn = QPushButton("💾 保存配置")
-        save_btn.clicked.connect(self.save_config)
-        save_btn.setStyleSheet("""
-            QPushButton {
-                background-color: #4CAF50;
-                color: white;
-                border: none;
-                padding: 12px 25px;
-                font-size: 16px;
-                font-weight: bold;
-                border-radius: 8px;
-                min-width: 130px;
-            }
-            QPushButton:hover {
-                background-color: #45a049;
-            }
-            QPushButton:pressed {
-                background-color: #388e3c;
-            }
-        """)
-        
-        reset_btn = QPushButton("🔄 重置配置")
+        layout = QHBoxLayout(widget)
+        layout.setContentsMargins(4, 0, 0, 4)
+        reset_btn = QPushButton("重载配置")
         reset_btn.clicked.connect(self.load_config)
-        reset_btn.setStyleSheet("""
-            QPushButton {
-                background-color: #2196F3;
-                color: white;
-                border: none;
-                padding: 12px 25px;
-                font-size: 16px;
-                font-weight: bold;
-                border-radius: 8px;
-                min-width: 130px;
-            }
-            QPushButton:hover {
-                background-color: #1976D2;
-            }
-            QPushButton:pressed {
-                background-color: #1565C0;
-            }
-        """)
-        
-        layout.addWidget(save_btn)
         layout.addWidget(reset_btn)
-        layout.addStretch()
-        
+        save_btn = QPushButton("保存配置")
+        save_btn.setProperty("primary", True)
+        save_btn.clicked.connect(self.save_config)
+        layout.addWidget(save_btn)
         return widget
-    
+
     def load_config(self):
         """加载配置"""
         try:
             self._api_key_placeholder_active = False
             self._api_key_name = ""
 
-            # 提醒与草稿配置
+            # 提醒与草稿
             schedule_config = self.config.get_schedule_config()
             self.schedule_enabled.setChecked(schedule_config.get('enabled', False))
             self.interval_hours.setValue(schedule_config.get('interval_hours', 2))
@@ -1334,8 +1116,6 @@ class SimpleBackendConfigPage(QWidget):
             
             # API配置
             api_config = self.config.get_api_config()
-            self.xhs_api_key.setText(api_config.get('xhs_api_key', ''))
-            self.xhs_api_secret.setText(api_config.get('xhs_api_secret', ''))
             self.image_endpoint.setText(api_config.get('image_endpoint', ''))
             
             provider_index = self.image_provider.findText(api_config.get('image_provider', '本地存储'))
@@ -1350,7 +1130,7 @@ class SimpleBackendConfigPage(QWidget):
         try:
             print("开始保存配置...")
             
-            # 保存提醒与草稿配置
+            # 保存提醒与草稿
             schedule_config = {
                 'enabled': self.schedule_enabled.isChecked(),
                 'schedule_time': self.schedule_time.dateTime().toString("yyyy-MM-dd HH:mm"),
@@ -1404,15 +1184,10 @@ class SimpleBackendConfigPage(QWidget):
             }
             self.config.update_model_config(model_config)
             
-            # 保存API配置
-            api_config = {
-                'xhs_api_key': self.xhs_api_key.text(),
-                'xhs_api_secret': self.xhs_api_secret.text(),
-                'image_provider': self.image_provider.currentText(),
-                'image_endpoint': self.image_endpoint.text(),
-                'image_access_key': '',
-                'image_secret_key': ''
-            }
+            # Only update storage fields. Leave unrelated legacy settings untouched.
+            api_config = dict(self.config.get_api_config())
+            api_config.update(image_provider=self.image_provider.currentText(),
+                              image_endpoint=self.image_endpoint.text())
             self.config.update_api_config(api_config)
             
             print("配置保存完成")

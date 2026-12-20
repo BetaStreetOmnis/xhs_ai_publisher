@@ -6,6 +6,8 @@ from __future__ import annotations
 import argparse
 import os
 import platform
+import re
+import runpy
 import shutil
 import subprocess
 import sys
@@ -15,6 +17,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 APP_NAME = "XHS-AI-Publisher"
+VERSION = runpy.run_path(str(ROOT / "src/version.py"))["__version__"]
 DEFAULT_OUTPUT_DIR = (
     str(Path(tempfile.gettempdir()) / "xhs-nuitka-dist")
     if platform.system() == "Darwin"
@@ -64,6 +67,23 @@ def finalize_outputs(output_dir: str) -> None:
             default_app.rename(named_app)
 
 
+def verify_desktop_bundle(output_dir: str) -> None:
+    """Require the desktop form driver, but never ship a user browser or profile."""
+    root = ROOT / output_dir
+    if platform.system() == "Darwin":
+        bundles = [root / f"{APP_NAME}.app"]
+    else:
+        bundles = list(root.glob("*.dist"))
+    if len(bundles) != 1 or not bundles[0].is_dir():
+        raise RuntimeError("Expected one standalone desktop application")
+    bundle = bundles[0]
+    node = "node.exe" if platform.system() == "Windows" else "node"
+    if not any(bundle.rglob(f"playwright/driver/{node}")) or not any(bundle.rglob("playwright/driver/package/cli.js")):
+        raise RuntimeError("Missing Playwright driver in desktop package")
+    if any(bundle.rglob(".local-browsers")):
+        raise RuntimeError("Do not bundle downloaded browsers")
+
+
 def existing_data_args() -> list[str]:
     args: list[str] = []
     for name in ["templates", "assets", "images"]:
@@ -72,6 +92,14 @@ def existing_data_args() -> list[str]:
     if (ROOT / ".env.example").exists():
         args.append("--include-data-files=.env.example=.env.example")
     return args
+
+
+def windows_version(version: str) -> str:
+    """Use the fourth Windows version component for the release candidate number."""
+    match = re.fullmatch(r"(\d+)\.(\d+)\.(\d+)(?:-rc\.(\d+))?", version)
+    if not match or any(int(part) > 65535 for part in match.groups("0")):
+        raise ValueError(f"Unsupported Windows version: {version}")
+    return ".".join(match.groups("0"))
 
 
 def build_command(args: argparse.Namespace) -> list[str]:
@@ -89,6 +117,7 @@ def build_command(args: argparse.Namespace) -> list[str]:
         "nuitka",
         "--enable-plugin=pyqt5",
         "--include-package=playwright",
+        "--playwright-include-browser=none",
         f"--output-dir={args.output_dir}",
         f"--output-filename={APP_NAME}",
     ]
@@ -101,6 +130,13 @@ def build_command(args: argparse.Namespace) -> list[str]:
 
     system = platform.system()
     if system == "Windows":
+        version = windows_version(VERSION)
+        cmd.extend([
+            f"--product-name={APP_NAME}",
+            f"--product-version={version}",
+            f"--file-version={version}",
+            f"--file-description=Xiaohongshu AI Publisher {VERSION}",
+        ])
         if not args.with_console:
             cmd.append("--windows-console-mode=disable")
         icon = ROOT / "build" / "icon.ico"
@@ -146,7 +182,7 @@ def main() -> int:
     if parsed.clean:
         clean_outputs(parsed.output_dir)
 
-    if platform.system() == "Darwin":
+    if not parsed.dry_run and platform.system() == "Darwin":
         for name in ["templates", "assets", "images", ".env.example", "main.py", "src"]:
             clear_macos_xattrs(ROOT / name)
 
@@ -162,6 +198,8 @@ def main() -> int:
     env.setdefault("COPYFILE_DISABLE", "1")
     subprocess.run(cmd, cwd=ROOT, env=env, check=True)
     finalize_outputs(parsed.output_dir)
+    if not parsed.onefile:
+        verify_desktop_bundle(parsed.output_dir)
     return 0
 
 

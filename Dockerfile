@@ -2,9 +2,7 @@ FROM python:3.10-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
-    PLAYWRIGHT_BROWSERS_PATH=/ms-playwright \
     XHS_DATA_DIR=/data \
-    XHS_HEADLESS=true \
     XHS_WEB_HOST=0.0.0.0 \
     XHS_WEB_PORT=8000 \
     XHS_WEB_DEBUG=false \
@@ -13,8 +11,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 WORKDIR /app
 
 COPY requirements-web.txt ./
-RUN pip install --no-cache-dir -r requirements-web.txt \
-    && python -m playwright install --with-deps chromium
+RUN pip install --no-cache-dir -r requirements-web.txt
 
 COPY . .
 

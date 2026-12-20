@@ -19,10 +19,12 @@ from PyQt5.QtWidgets import (
     QComboBox,
     QFrame,
     QHBoxLayout,
+    QHeaderView,
     QLabel,
     QMessageBox,
     QPushButton,
     QSpinBox,
+    QSizePolicy,
     QTabWidget,
     QTableWidget,
     QTableWidgetItem,
@@ -92,7 +94,16 @@ class DataCenterPage(QWidget):
         self._setup_ui()
         self._load_cached()
         self._apply_auto_refresh_from_config()
-        QTimer.singleShot(800, lambda: self.refresh(silent=True))
+        # Initial view only reads the cache. Timed updates run while visible.
+
+    def showEvent(self, event):
+        super().showEvent(event)
+        self._reset_timer()
+
+    def hideEvent(self, event):
+        self._auto_timer.stop()
+        self._context_timer.stop()
+        super().hideEvent(event)
 
     def _setup_ui(self):
         layout = QVBoxLayout(self)
@@ -100,14 +111,19 @@ class DataCenterPage(QWidget):
         layout.setSpacing(0)
 
         header = QFrame()
-        header.setStyleSheet("QFrame { background-color: white; border-bottom: 1px solid #e5e7eb; }")
-        header_layout = QHBoxLayout(header)
-        header_layout.setContentsMargins(18, 14, 18, 14)
+        header.setObjectName("studioBar")
+        toolbar = QVBoxLayout(header)
+        toolbar.setContentsMargins(22, 15, 22, 10)
+        header_layout = QHBoxLayout()
+        toolbar.addLayout(header_layout)
+        filters = QHBoxLayout()
+        toolbar.addLayout(filters)
+        header_layout.setContentsMargins(0, 0, 0, 0)
         header_layout.setSpacing(12)
 
-        title = QLabel("📊 数据中心 · 热点采集")
+        title = QLabel("热榜")
         title.setFont(QFont(get_ui_font_family(), 16, QFont.Bold))
-        title.setStyleSheet("color: #111827;")
+        title.setObjectName("pageTitle")
         header_layout.addWidget(title)
 
         header_layout.addStretch()
@@ -116,56 +132,44 @@ class DataCenterPage(QWidget):
         self.source_combo.addItem("全部平台", "__all__")
         for sid, name in hotspot_service.available_sources().items():
             self.source_combo.addItem(name, sid)
-        header_layout.addWidget(QLabel("来源:"))
-        header_layout.addWidget(self.source_combo)
+        filters.addWidget(QLabel("来源:"))
+        filters.addWidget(self.source_combo)
 
         self.limit_spin = QSpinBox()
         self.limit_spin.setRange(10, 100)
         self.limit_spin.setValue(50)
         self.limit_spin.setSingleStep(10)
-        header_layout.addWidget(QLabel("条数:"))
-        header_layout.addWidget(self.limit_spin)
+        filters.addWidget(QLabel("条数:"))
+        filters.addWidget(self.limit_spin)
 
         self.auto_check = QCheckBox("自动刷新")
         self.auto_check.stateChanged.connect(self._on_auto_changed)
-        header_layout.addWidget(self.auto_check)
+        filters.addWidget(self.auto_check)
 
         self.interval_spin = QSpinBox()
         self.interval_spin.setRange(1, 120)
         self.interval_spin.setValue(10)
         self.interval_spin.setSuffix(" 分钟")
         self.interval_spin.valueChanged.connect(self._on_interval_changed)
-        header_layout.addWidget(self.interval_spin)
+        filters.addWidget(self.interval_spin)
 
+        filters.addStretch()
         self.last_label = QLabel("上次更新：—")
         self.last_label.setStyleSheet("color: #6b7280; font-size: 12px;")
         header_layout.addWidget(self.last_label)
 
-        self.refresh_btn = QPushButton("🔄 刷新")
+        self.refresh_btn = QPushButton("刷新")
         self.refresh_btn.clicked.connect(lambda: self.refresh(silent=False))
-        self.refresh_btn.setStyleSheet(
-            "QPushButton { padding: 6px 10px; border-radius: 8px; background-color: #f3f4f6; }"
-            "QPushButton:hover { background-color: #e5e7eb; }"
-        )
         header_layout.addWidget(self.refresh_btn)
 
-        self.use_btn = QPushButton("✍️ 用作首页主题")
+        self.use_btn = QPushButton("带入写作助手")
+        self.use_btn.setProperty("primary", True)
         self.use_btn.clicked.connect(self.use_selected_as_topic)
-        self.use_btn.setStyleSheet(
-            "QPushButton { padding: 6px 10px; border-radius: 8px; background-color: #FF2442; color: white; font-weight: bold; }"
-            "QPushButton:hover { background-color: #E91E63; }"
-        )
         header_layout.addWidget(self.use_btn)
 
         layout.addWidget(header)
 
         self.tabs = QTabWidget()
-        self.tabs.setStyleSheet(
-            "QTabWidget::pane { border: none; background-color: #f8f9fa; }"
-            "QTabBar::tab { background: #e9ecef; color: #495057; padding: 8px 16px; margin-right: 2px; border-top-left-radius: 6px; border-top-right-radius: 6px; font-weight: bold; }"
-            "QTabBar::tab:selected { background: white; color: #2c3e50; }"
-            "QTabBar::tab:hover { background: #dee2e6; }"
-        )
 
         for sid, name in hotspot_service.available_sources().items():
             tab = self._create_source_tab(sid)
@@ -176,28 +180,28 @@ class DataCenterPage(QWidget):
 
         # 详情面板：展示热点“内容摘要”
         detail = QFrame()
-        detail.setStyleSheet("QFrame { background-color: white; border-top: 1px solid #e5e7eb; }")
+        detail.setObjectName("detail")
         detail_layout = QVBoxLayout(detail)
         detail_layout.setContentsMargins(18, 12, 18, 12)
         detail_layout.setSpacing(8)
 
         detail_top = QHBoxLayout()
-        self.detail_title = QLabel("🧾 热点内容：未选择")
+        self.detail_title = QLabel("热点内容：未选择")
+        self.detail_title.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
         self.detail_title.setFont(QFont(get_ui_font_family(), 12, QFont.Bold))
         self.detail_title.setStyleSheet("color: #111827;")
-        detail_top.addWidget(self.detail_title)
-        detail_top.addStretch()
+        detail_top.addWidget(self.detail_title, 1)
 
         self.auto_content_check = QCheckBox("选中自动抓取内容")
         self.auto_content_check.setChecked(True)
         detail_top.addWidget(self.auto_content_check)
 
-        self.open_link_btn = QPushButton("🔗 打开链接")
+        self.open_link_btn = QPushButton("打开链接")
         self.open_link_btn.clicked.connect(self.open_selected_link)
         self.open_link_btn.setEnabled(False)
         detail_top.addWidget(self.open_link_btn)
 
-        self.fetch_context_btn = QPushButton("📥 抓取内容")
+        self.fetch_context_btn = QPushButton("抓取内容")
         self.fetch_context_btn.clicked.connect(lambda: self.fetch_selected_context(silent=False))
         detail_top.addWidget(self.fetch_context_btn)
 
@@ -205,7 +209,8 @@ class DataCenterPage(QWidget):
 
         self.detail_text = QTextEdit()
         self.detail_text.setReadOnly(True)
-        self.detail_text.setMinimumHeight(160)
+        self.detail_text.setMinimumHeight(76)
+        self.detail_text.setMaximumHeight(145)
         self.detail_text.setStyleSheet(
             "QTextEdit { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 10px; padding: 10px; color: #111827; }"
         )
@@ -226,11 +231,11 @@ class DataCenterPage(QWidget):
         table.setEditTriggers(QTableWidget.NoEditTriggers)
         table.setAlternatingRowColors(True)
         table.verticalHeader().setVisible(False)
-        table.horizontalHeader().setStretchLastSection(True)
+        table.horizontalHeader().setSectionResizeMode(1, QHeaderView.Stretch)
         table.cellDoubleClicked.connect(self._open_link_from_cell)
 
         table.setColumnWidth(0, 60)
-        table.setColumnWidth(1, 520)
+        table.setColumnWidth(3, 130)
         table.setColumnWidth(2, 120)
         table.itemSelectionChanged.connect(self._on_table_selection_changed)
 
@@ -296,7 +301,7 @@ class DataCenterPage(QWidget):
 
     def _reset_timer(self):
         self._auto_timer.stop()
-        if self.auto_check.isChecked():
+        if self.auto_check.isChecked() and self.isVisible():
             interval_ms = int(self.interval_spin.value()) * 60 * 1000
             self._auto_timer.start(max(60_000, interval_ms))
 
@@ -309,7 +314,8 @@ class DataCenterPage(QWidget):
         self._reset_timer()
 
     def _auto_refresh_tick(self):
-        self.refresh(silent=True)
+        if self.isVisible() and self.auto_check.isChecked():
+            self.refresh(silent=True)
 
     def refresh(self, silent: bool = False):
         if self._thread and self._thread.isRunning():
@@ -333,7 +339,7 @@ class DataCenterPage(QWidget):
 
     def _on_fetch_error(self, msg: str):
         self.refresh_btn.setEnabled(True)
-        self.refresh_btn.setText("🔄 刷新")
+        self.refresh_btn.setText("刷新")
         if self._silent_refresh:
             self.last_label.setText(f"采集失败：{msg[:60]}")
             return
@@ -341,7 +347,7 @@ class DataCenterPage(QWidget):
 
     def _on_fetched(self, payload: dict):
         self.refresh_btn.setEnabled(True)
-        self.refresh_btn.setText("🔄 刷新")
+        self.refresh_btn.setText("刷新")
 
         now = int(time.time())
         self.last_label.setText(f"上次更新：{time.strftime('%H:%M:%S', time.localtime(now))}")
@@ -419,7 +425,7 @@ class DataCenterPage(QWidget):
         row = table.currentRow()
         if row < 0:
             self._selected_hotspot = None
-            self.detail_title.setText("🧾 热点内容：未选择")
+            self.detail_title.setText("热点内容：未选择")
             self.open_link_btn.setEnabled(False)
             self.detail_text.setText("在榜单中选择一条热点后，可抓取该热点的相关摘要（来自百度移动搜索）。")
             return
@@ -437,7 +443,8 @@ class DataCenterPage(QWidget):
         display = (self._selected_hotspot.title or "").strip()
         if len(display) > 42:
             display = display[:42] + "…"
-        self.detail_title.setText(f"🧾 热点内容：{display or '—'}")
+        self.detail_title.setToolTip(display)
+        self.detail_title.setText(f"热点内容：{display or '—'}")
         self.open_link_btn.setEnabled(bool((self._selected_hotspot.url or "").strip()))
 
         q = (self._selected_hotspot.title or "").strip()
@@ -484,13 +491,13 @@ class DataCenterPage(QWidget):
 
     def _on_context_error(self, query: str, msg: str):
         self.fetch_context_btn.setEnabled(True)
-        self.fetch_context_btn.setText("📥 抓取内容")
+        self.fetch_context_btn.setText("抓取内容")
         if self._selected_hotspot and (self._selected_hotspot.title or "").strip() == (query or "").strip():
             self.detail_text.setText(f"抓取失败：{msg}\n\n可尝试：\n- 直接双击链接打开\n- 稍后重试")
 
     def _on_context_fetched(self, query: str, items: object):
         self.fetch_context_btn.setEnabled(True)
-        self.fetch_context_btn.setText("📥 抓取内容")
+        self.fetch_context_btn.setText("抓取内容")
 
         parts: List[str] = []
         parts.append("【热点相关内容摘要】")
@@ -566,6 +573,7 @@ class DataCenterPage(QWidget):
             home = getattr(self.parent, "home_page", None)
             if home and hasattr(home, "input_text"):
                 home.input_text.setPlainText(title)
+                home.import_tab.click()
                 TipWindow(self.parent, "✅ 已填入首页主题").show()
                 if hasattr(self.parent, "switch_page"):
                     self.parent.switch_page(0)

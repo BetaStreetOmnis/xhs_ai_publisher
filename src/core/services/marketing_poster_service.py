@@ -11,6 +11,7 @@ import time
 import uuid
 from dataclasses import dataclass
 from pathlib import Path
+from src.core.services.runtime_paths import get_data_dir
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
@@ -529,7 +530,7 @@ class MarketingPosterService:
 
     @staticmethod
     def default_output_root() -> Path:
-        return Path(os.path.expanduser("~")) / ".xhs_system" / "generated_imgs"
+        return get_data_dir() / "generated_imgs"
 
     def generate(self, content: Dict[str, Any], *, out_dir: Path) -> List[Dict[str, str]]:
         from src.core.services.marketing_poster_layout import render_marketing

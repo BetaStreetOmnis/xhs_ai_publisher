@@ -8,7 +8,7 @@
 
 ## 准备 Mac
 
-按本项目 README 完成安装和登录，打开一个专门处理小红书内容的 Codex 会话。记录项目的绝对路径、Python 环境和服务地址。
+按本项目 README 完成安装，打开一个专门处理小红书内容的 Codex 会话。记录项目的绝对路径、Python 环境和服务地址。
 
 如果使用本机 Web 服务，可在项目根目录、已安装 Web 依赖的环境中运行：
 
@@ -16,18 +16,16 @@
 python -m uvicorn src.web.app:app --host 127.0.0.1 --port 8000
 ```
 
-只在本机调用时使用回环地址。这个服务的登录接口检查的是小红书账号；不要把它当作对远程调用者的访问认证。
 
 在 Codex 所在的环境检查：
 
 ```bash
 curl --fail --silent --show-error http://127.0.0.1:8000/healthz
-curl --fail --silent --show-error http://127.0.0.1:8000/api/auth/status
+curl --fail --silent --show-error http://127.0.0.1:8000/readyz
 ```
 
 配置了 `XHS_WEB_API_TOKEN` 时，所有 `/api/` 请求都需加 `Authorization: Bearer <token>` 请求头。本机调用也一样；通过代理或隧道访问时必须配置令牌和 HTTPS。
 
-健康检查成功不代表小红书账号已经登录。未登录或遇到验证码时，在 Mac 上完成登录。Mac 需要保持开机，服务也需要继续运行。
 
 ## 给 Codex 的操作说明
 
@@ -38,16 +36,12 @@ curl --fail --silent --show-error http://127.0.0.1:8000/api/auth/status
 项目路径：<项目的绝对路径>
 服务地址：http://127.0.0.1:8000
 
-先检查服务和小红书登录状态。失败时报告具体问题。
 由你根据我的要求写文案；保存草稿使用 POST /api/content。
 查看草稿使用 GET /api/content/{content_id}，列表使用 GET /api/content。
 每次返回草稿 ID、标题、完整正文、标签和图片路径，方便我从手机确认。
 修改文案后先保存为一份新草稿，并指出它替代哪一份，等待我确认最新内容。
 
 所有生成、改稿和跟进请求默认只做草稿。
-不要请求自动提交。只有内容经过人工核对后才调用 POST /api/publish 辅助填写，最终发布由本人在小红书页面点击。
-遇到发布超时或不明确的结果，先检查状态和浏览器，不要自动重发。
-发布接口接受任务不代表发布完成；继续查询该内容，报告实际状态。
 不要把密码、Cookie、验证码或模型密钥发到会话里。
 ```
 
@@ -64,7 +58,7 @@ curl --fail --silent --show-error http://127.0.0.1:8000/api/auth/status
 }
 ```
 
-发到 `POST /api/content` 后，从返回的 `data.id` 取得草稿 ID。图片填工具执行环境可访问的路径；在 Docker 内执行时要使用容器路径，不能直接填 Mac 上的路径。真实发布前需按工具的内容校验要求准备图片。
+发到 `POST /api/content` 后，从返回的 `data.id` 取得草稿 ID。图片填工具执行环境可访问的路径；在 Docker 内执行时要使用容器路径，不能直接填 Mac 上的路径。请在官方客户端自行上传并核对图片。
 
 ## 从手机继续这个会话
 
@@ -80,12 +74,8 @@ curl --fail --silent --show-error http://127.0.0.1:8000/api/auth/status
 
 > 开头短一点，保留“离开电脑也能继续处理任务”的意思。另存新草稿，发我最新 ID 和正文。
 
-文字和路径可以通过现有会话返回。Mac 本地图片路径不等于手机可打开的图片链接；目前应另行查看图片，确认标题、正文、封面和目标账号后再要求发布。
+文字和路径可以通过现有会话返回。Mac 本地图片路径不等于手机可打开的图片链接；目前应另行查看图片，确认标题、正文、封面和目标账号后自行在小红书上传。
 
 ## 核对结果
 
-`POST /api/publish` 的 `auto_publish=false` 只填写浏览器，仍需要在电脑浏览器中确认；它不是手机发布确认功能。`auto_publish=true` 一律返回 HTTP 400。核对事实和素材授权后传 `review_confirmed=true`，并将 `ai_usage` 设为 `none`（未使用 AI）或 `assisted`（AI 生成或润色）；后者还需确认会在平台声明并传 `ai_disclosure_confirmed=true`。这些字段不代表系统已核实事实，也不会自动设置平台的 AI 声明。
-
-发布请求返回后，查询内容状态。当前实现会记录 `queued`、`publishing`、`submitted`、`under_review`、`needs_review`、`unknown` 或 `failed`。`submitted` 只代表工具识别到提交提示，`under_review` 仍在审核；都不代表审核通过。重复请求会返回 409，先核对平台记录，不要换个草稿 ID 再发同一内容。
-
-普通管家聊天目前只有任务查询工具。这里的执行者是 Codex；手机持续跟进也是通过向原会话发消息来跟进。初次使用建议只做草稿和预览，最后在小红书页面确认发布；不要把发布放进宽泛的自动跟进目标。账号风险与修复进度见 [README](../readme.md#使用限制与已知问题)。
+查看 `GET /api/content/{content_id}` 返回的标题、正文和图片顺序。rc.3 候选版保留本机草稿；旧版 `POST /api/publish` 已停用，返回 HTTP 410。

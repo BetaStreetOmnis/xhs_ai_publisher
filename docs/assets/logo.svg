@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="小红书 AI 发布助手 Logo">
+  <defs>
+    <linearGradient id="studio-red" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ff3555" />
+      <stop offset="100%" stop-color="#e5193b" />
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="120" height="120" rx="32" fill="url(#studio-red)" />
+  <g transform="translate(26 26) scale(3.1667)">
+    <path
+      d="M12 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-7M9 15l1-4 8-8a2.1 2.1 0 0 1 3 3l-8 8-4 1Zm7-10 3 3"
+      stroke="#ffffff"
+      stroke-width="1.85"
+      fill="none"
+      stroke-linejoin="round"
+      stroke-linecap="round"
+    />
+  </g>
+</svg>

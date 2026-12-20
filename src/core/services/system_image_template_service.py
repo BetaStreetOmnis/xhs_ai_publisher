@@ -17,6 +17,7 @@ import time
 import unicodedata
 import uuid
 from pathlib import Path
+from src.core.services.runtime_paths import get_data_dir
 from typing import Dict, List, Optional, Sequence, Tuple
 
 from PIL import Image, ImageDraw
@@ -1766,7 +1767,7 @@ class SystemImageTemplateService:
                 body, _tags = self._extract_tags(self._clean_text(content))
                 if body:
                     parsed_pages = [("", body)]
-            output_dir = Path(os.path.expanduser("~")) / ".xhs_system" / "generated_imgs"
+            output_dir = get_data_dir() / "generated_imgs"
             if layout:
                 from src.core.services.marketing_poster_layout import render_marketing
                 payload = {
@@ -1831,7 +1832,7 @@ class SystemImageTemplateService:
             except Exception:
                 pass
 
-        output_dir = Path(os.path.expanduser("~")) / ".xhs_system" / "generated_imgs"
+        output_dir = get_data_dir() / "generated_imgs"
         output_dir.mkdir(parents=True, exist_ok=True)
 
         ts = int(time.time())

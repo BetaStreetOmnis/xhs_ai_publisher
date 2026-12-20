@@ -8,3 +8,7 @@ output
 debug_publish_button.png
 error_screenshot.png
 docker-data
+**/creator-browser
+**/creator-browser.lock
+**/zhihu-browser
+**/zhihu-browser.lock

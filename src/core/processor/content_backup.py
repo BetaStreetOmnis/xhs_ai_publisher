@@ -10,6 +10,8 @@ import re
 import time
 import os
 import uuid
+from src.core.services.runtime_paths import get_data_dir
+from src.core.services.note_export import artwork_options
 from PyQt5.QtCore import QThread, pyqtSignal
 from src.core.services.system_image_template_service import system_image_template_service
 
@@ -44,7 +46,9 @@ class BackupContentGenerator(QThread):
             cover_image = ""
             content_images = []
             try:
+                from src.config.config import Config
                 generated = system_image_template_service.generate_post_images(
+                    **artwork_options(system_image_template_service, Config().get_templates_config()),
                     title=title,
                     content=content,
                     content_pages=content_pages,
@@ -56,7 +60,8 @@ class BackupContentGenerator(QThread):
                 cover_image = ""
                 content_images = []
 
-            if not cover_image or not content_images:
+            rendered = bool(cover_image and content_images)
+            if not rendered:
                 # 生成本地占位图片（离线可用，避免外部图片服务不稳定）
                 cover_image, content_images = self._generate_local_placeholder_images(title, count=max(1, len(content_pages)))
 
@@ -68,6 +73,7 @@ class BackupContentGenerator(QThread):
                 'content_pages': content_pages,
                 'input_text': self.input_text,
                 'generator': 'backup',
+                'rendered': rendered,
                 'info_reason': self.info_reason or '模型不可用，当前为原文预览，未生成新文案'
             }
 
@@ -121,7 +127,7 @@ class BackupContentGenerator(QThread):
         except Exception as e:
             raise Exception(f"Pillow 未安装或不可用: {e}")
 
-        base_dir = os.path.join(os.path.expanduser('~'), '.xhs_system', 'generated_imgs')
+        base_dir = str(get_data_dir() / 'generated_imgs')
         os.makedirs(base_dir, exist_ok=True)
 
         def _make(path: str, label: str):

@@ -17,6 +17,7 @@ class WechatArticle:
     cover_image_url: str = ""
     author: str = ""
     publish_time: str = ""
+    blocks: tuple = ()
 
 
 def is_wechat_mp_article_url(url: str) -> bool:
@@ -149,6 +150,7 @@ class _WechatContentParser(HTMLParser):
         "blockquote",
     }
     _SKIP_TAGS = {"script", "style"}
+    _VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"}
 
     def __init__(self):
         super().__init__(convert_charrefs=True)
@@ -157,6 +159,19 @@ class _WechatContentParser(HTMLParser):
         self._skip_depth = 0
         self.text_parts: List[str] = []
         self.image_urls: List[str] = []
+        self.blocks = []
+        self._start = 0
+        self._heading = False
+        self._cells = None
+
+    def flush_block(self):
+        # Keep the plain import unchanged. Record structure alongside the text.
+        value = _cleanup_text("".join(self.text_parts[self._start:]))
+        self._start = len(self.text_parts)
+        if self._cells is not None:
+            self._cells.append(" ".join(value.splitlines()))
+        elif value:
+            self.blocks.append(("heading" if self._heading else "text", value))
 
     def handle_starttag(self, tag: str, attrs: List[Tuple[str, Optional[str]]]) -> None:
         t = tag.lower()
@@ -169,7 +184,8 @@ class _WechatContentParser(HTMLParser):
             return
 
         # Nested tag inside js_content
-        self._depth += 1
+        if t not in self._VOID:
+            self._depth += 1
 
         if t in self._SKIP_TAGS:
             self._skip_depth += 1
@@ -178,10 +194,22 @@ class _WechatContentParser(HTMLParser):
         if self._skip_depth > 0:
             return
 
+        if t == "tr":
+            self.flush_block()
+            self._cells = []
+        elif t in ("th", "td"):
+            self._start = len(self.text_parts)
+        elif t in self._BLOCK_TAGS and self._cells is None:
+            self.flush_block()
+            if t.startswith("h"):
+                self._heading = True
         if t == "img":
             src = (attrs_map.get("data-src") or attrs_map.get("src") or "").strip()
             if src:
                 self.image_urls.append(src)
+                if self._cells is None:
+                    self.flush_block()
+                    self.blocks.append(("image", _normalize_image_url(src)))
 
         if t == "br":
             self.text_parts.append("\n")
@@ -193,11 +221,25 @@ class _WechatContentParser(HTMLParser):
             return
 
         t = tag.lower()
+        if t in self._VOID:
+            return
         if t in self._SKIP_TAGS and self._skip_depth > 0:
             self._skip_depth -= 1
 
-        if self._skip_depth == 0 and t in self._BLOCK_TAGS:
-            self.text_parts.append("\n")
+        if self._skip_depth == 0:
+            if t in ("td", "th") and self._cells is not None:
+                self.flush_block()
+            elif t == "tr" and self._cells is not None:
+                if any(self._cells):
+                    self.blocks.append(("row", tuple(self._cells)))
+                self._cells = None
+                self._start = len(self.text_parts)
+            elif t in self._BLOCK_TAGS and self._cells is None:
+                self.flush_block()
+                if t.startswith("h"):
+                    self._heading = False
+            if t in self._BLOCK_TAGS:
+                self.text_parts.append("\n")
 
         self._depth -= 1
         if self._depth <= 0:
@@ -257,6 +299,7 @@ def fetch_wechat_article(url: str, *, timeout_s: int = 25) -> WechatArticle:
         title=title,
         content_text=content_text,
         image_urls=image_urls,
+        blocks=tuple(cp.blocks),
         cover_image_url=cover,
         author=(meta.get("og:article:author") or "").strip(),
     )

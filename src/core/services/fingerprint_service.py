@@ -211,10 +211,6 @@ class FingerprintService:
         viewport_width = resolution[0] - random.randint(0, 100)
         viewport_height = resolution[1] - random.randint(100, 200)
         
-        # 生成随机地理位置（中国范围内）
-        latitude = round(random.uniform(18.0, 54.0), 6)  # 中国纬度范围
-        longitude = round(random.uniform(73.0, 135.0), 6)  # 中国经度范围
-        
         # 常见字体列表
         common_fonts = [
             "Arial", "Helvetica", "Times New Roman", "Courier New",
@@ -231,8 +227,6 @@ class FingerprintService:
             'screen_height': resolution[1],
             'timezone': timezone,
             'locale': 'zh-CN',
-            'geolocation_latitude': str(latitude),
-            'geolocation_longitude': str(longitude),
             'platform': 'Win32' if 'Windows' in user_agent else 'MacIntel',
             'webgl_vendor': 'Google Inc. (Intel)',
             'webgl_renderer': 'ANGLE (Intel, Intel(R) HD Graphics Direct3D11 vs_5_0 ps_5_0, D3D11)',
@@ -241,12 +235,15 @@ class FingerprintService:
         fingerprint = self.create_fingerprint(user_id, name, **fingerprint_data)
         
         # 设置字体列表
-        fingerprint.set_fonts_list(random.sample(common_fonts, random.randint(12, 18)))
+        fingerprint.fonts = json.dumps(
+            random.sample(common_fonts, random.randint(12, 18)),
+            ensure_ascii=False,
+        )
         
         # 更新到数据库
         session = self.db_manager.get_session_direct()
         try:
-            session.merge(fingerprint)
+            fingerprint = session.merge(fingerprint)
             session.commit()
             session.refresh(fingerprint)
             return fingerprint

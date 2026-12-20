@@ -7,6 +7,10 @@ on:
         description: "Existing release tag to upload assets to, for example v1.0.0"
         required: false
         type: string
+      sign_windows:
+        description: "Request a signed Windows review build from SignPath"
+        type: boolean
+        default: false
   push:
     tags:
       - "v*"
@@ -47,6 +51,9 @@ jobs:
 
   build:
     needs: validate
+    permissions:
+      actions: read
+      contents: write
     strategy:
       fail-fast: false
       matrix:
@@ -80,17 +87,69 @@ jobs:
       - name: Build standalone
         run: python scripts/build_nuitka.py --clean --assume-yes --output-dir dist-nuitka
 
-      - name: Check packaged application (Windows)
+      - name: Identify Windows signing input
+        id: windows
         if: runner.os == 'Windows'
         shell: pwsh
         env:
-          XHS_DATA_DIR: ${{ runner.temp }}/xhs-package-smoke
-          QT_QPA_PLATFORM: offscreen
+          REQUEST_SIGNATURE: ${{ inputs.sign_windows || (vars.SIGNPATH_ENABLED == 'true' && (startsWith(github.ref, 'refs/tags/') || inputs.release_tag != '')) }}
         run: |
-          $app = Get-ChildItem dist-nuitka -Recurse -Filter XHS-AI-Publisher.exe | Select-Object -First 1
-          if (-not $app) { throw "Packaged executable missing" }
-          $process = Start-Process -FilePath $app.FullName -ArgumentList '--smoke-test' -Wait -PassThru
-          if ($process.ExitCode -ne 0) { throw "Packaged smoke test failed: $($process.ExitCode)" }
+          $apps = @(Get-ChildItem 'dist-nuitka/*.dist/XHS-AI-Publisher.exe' -File)
+          if ($apps.Count -ne 1) { throw "Expected a single Windows executable" }
+          $app = $apps[0]
+          $version = python -c "from scripts.build_nuitka import VERSION, windows_version; print(windows_version(VERSION))"
+          if ($LASTEXITCODE -ne 0 -or $app.VersionInfo.ProductName -ne 'XHS-AI-Publisher' -or
+              $app.VersionInfo.ProductVersion -ne $version -or $app.VersionInfo.FileVersion -ne $version) {
+            throw "Windows product name or version missing or incorrect"
+          }
+          if ($env:REQUEST_SIGNATURE -eq 'true' -and (git rev-parse HEAD) -ne $env:GITHUB_SHA) {
+            throw "Run signing from the same Git ref as the code being built"
+          }
+          "exe=$($app.FullName)" >> $env:GITHUB_OUTPUT
+          "sign=$env:REQUEST_SIGNATURE" >> $env:GITHUB_OUTPUT
+          "version=$version" >> $env:GITHUB_OUTPUT
+
+      - name: Stage only the project executable for SignPath
+        id: unsigned
+        if: steps.windows.outputs.sign == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-signing-input-${{ github.run_attempt }}
+          path: ${{ steps.windows.outputs.exe }}
+          if-no-files-found: error
+          retention-days: 1
+
+      - name: Request Windows signing and wait for approval
+        if: steps.windows.outputs.sign == 'true'
+        uses: signpath/github-action-submit-signing-request@a2c5b60d9c75f073142b653c354b632eedce097b # v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+          github-artifact-id: ${{ steps.unsigned.outputs.artifact-id }}
+          parameters: |
+            version: "${{ steps.windows.outputs.version }}"
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 3600
+          output-artifact-directory: signed-windows
+
+      - name: Check the signed executable before packaging
+        if: steps.windows.outputs.sign == 'true'
+        shell: pwsh
+        env:
+          TARGET_EXE: ${{ steps.windows.outputs.exe }}
+        run: |
+          $signed = Get-Item -LiteralPath 'signed-windows/XHS-AI-Publisher.exe' -ErrorAction Stop
+          $original = Get-Item -LiteralPath $env:TARGET_EXE
+          if ($signed.VersionInfo.ProductName -ne $original.VersionInfo.ProductName -or
+              $signed.VersionInfo.ProductVersion -ne $original.VersionInfo.ProductVersion) {
+            throw "The signed file does not match the requested product and version"
+          }
+          if ((Get-AuthenticodeSignature -LiteralPath $signed.FullName).Status -ne 'Valid') {
+            throw "The Windows executable has no valid Authenticode signature"
+          }
+          Copy-Item -LiteralPath $signed.FullName -Destination $original.FullName -Force
 
       - name: Check packaged application (Unix)
         if: runner.os != 'Windows'
@@ -114,6 +173,33 @@ jobs:
           $bundle = Get-ChildItem dist-nuitka -Directory -Filter *.dist | Select-Object -First 1
           if (-not $bundle) { throw "Standalone bundle missing" }
           Compress-Archive -Path $bundle.FullName -DestinationPath dist-release/XHS-AI-Publisher-${{ matrix.artifact }}.zip -Force
+
+      - name: Test the extracted Windows ZIP in a fresh directory
+        if: runner.os == 'Windows'
+        shell: pwsh
+        env:
+          REQUIRE_SIGNATURE: ${{ steps.windows.outputs.sign }}
+          XHS_DATA_DIR: ${{ runner.temp }}/xhs-package-smoke
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          $stage = Join-Path $env:RUNNER_TEMP "笔记 验收"
+          Expand-Archive -LiteralPath dist-release/XHS-AI-Publisher-windows-x64.zip -DestinationPath $stage
+          $app = Get-ChildItem $stage -Recurse -Filter XHS-AI-Publisher.exe | Select-Object -First 1
+          if (-not $app) { throw "Executable missing from ZIP" }
+          if ($env:REQUIRE_SIGNATURE -eq 'true') {
+            $signature = Get-AuthenticodeSignature -LiteralPath $app.FullName
+            if ($signature.Status -ne 'Valid' -or
+                (Get-FileHash -LiteralPath $app.FullName).Hash -ne (Get-FileHash -LiteralPath 'signed-windows/XHS-AI-Publisher.exe').Hash) {
+              throw "The extracted ZIP does not contain the verified signed executable"
+            }
+          }
+          $env:QT_QPA_FONTDIR = Join-Path $app.DirectoryName "assets/fonts"
+          if (-not (Test-Path -LiteralPath (Join-Path $env:QT_QPA_FONTDIR "NotoSansSC.ttf"))) { throw "Bundled Chinese font missing from ZIP" }
+          $process = Start-Process -FilePath $app.FullName -WorkingDirectory $stage -ArgumentList '--smoke-test' -PassThru -ErrorAction Stop
+          $null = $process.Handle
+          if (-not $process.WaitForExit(180000)) { $process.Kill(); throw "First-note export timed out" }
+          $process.Refresh()
+          if ($null -eq $process.ExitCode -or $process.ExitCode -ne 0) { throw "First-note export failed: $($process.ExitCode)" }
 
       - name: Archive Unix artifact
         if: runner.os != 'Windows'

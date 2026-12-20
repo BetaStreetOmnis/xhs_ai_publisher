@@ -13,32 +13,11 @@ Override:
 - `XHS_DATA_DIR`
 - `XHS_APP_DATA_DIR`
 
-The application stores settings, database files, logs, cookies, storage state, scheduled task assets, generated images, and Playwright browsers under this directory.
+The desktop editor keeps its current draft in the `editor/` subdirectory. The draft contains the text, source material and copies of its images. Generated pages go to `generated_imgs/` and processed images to a separate folder per job under `imgs/`. Keep this directory private and back it up before upgrading.
 
-## Playwright Browsers
+The rc.3 build bundles the Playwright driver. Local editing and export work without an installed browser. The desktop form assistant needs Chrome, Edge or a compatible Playwright Chromium installation.
 
-Default:
-
-- `${XHS_DATA_DIR}/ms-playwright`
-
-Override:
-
-- `PLAYWRIGHT_BROWSERS_PATH`
-
-Packaged desktop builds should not assume Chromium is bundled. The app checks this path at runtime and can guide the user to install Chromium if it is missing.
-
-Manual install:
-
-```bash
-PLAYWRIGHT_BROWSERS_PATH="$HOME/.xhs_system/ms-playwright" python -m playwright install chromium
-```
-
-On Windows PowerShell:
-
-```powershell
-$env:PLAYWRIGHT_BROWSERS_PATH="$HOME\.xhs_system\ms-playwright"
-python -m playwright install chromium
-```
+The optional “记住登录状态” setting creates a dedicated profile under `creator-browser/` for Xiaohongshu or `zhihu-browser/` for Zhihu in this data directory. Keep it private to the current OS user and exclude it from shared backups, sync and support bundles. The selected browser manages session data. The app records the browser channel, never imports your regular profile and does not expose a session API. To remove the dedicated profile, close the assistant browser and use 设置 → 浏览器 and select 清除小红书登录 or 清除知乎登录.
 
 ## Model Runtime
 
@@ -69,16 +48,6 @@ The desktop application is the primary packaged target. If the FastAPI web runti
 - `XHS_WEB_RELOAD`
 
 Do not expose the web runtime to an untrusted network without adding authentication and restrictive CORS settings.
-
-## Chrome Profile Runtime
-
-Relevant variables:
-
-- `XHS_USE_PERSISTENT_CONTEXT`
-- `XHS_CHROME_USER_DATA_DIR`
-- `XHS_CHROME_PROFILE_DIRECTORY`
-- `XHS_AUTO_IMPORT_SYSTEM_CHROME_STATE`
-- `XHS_ALLOW_CLEAR_COOKIES`
 
 ## Logs
 

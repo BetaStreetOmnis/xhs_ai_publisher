@@ -235,6 +235,10 @@ def test_home_keeps_marketing_images_instead_of_regenerating(monkeypatch,tmp_pat
     monkeypatch.setattr(home,'ImageProcessorThread',thread)
     field=SimpleNamespace(setText=lambda _:None,clear=lambda:None,setPlainText=lambda _:None,setPixmap=lambda _:None)
     page=SimpleNamespace(parent=SimpleNamespace(),title_input=field,subtitle_input=field,input_text=field,image_label=field,image_title=field,placeholder_photo=None,handle_image_processing_result=lambda _:None,handle_image_processing_error=lambda _:None)
+    page.leave_sample = lambda: None
+    page.archive_current_draft = lambda _reason: None
+    page.update_button_states = lambda: None
+    monkeypatch.setattr(home, "refresh_pager", lambda _: None)
     home.HomePage.update_ui_after_generate(page,'原稿','原文','cover.png',['page1.png','page2.png'],'素材',preserve_generated_images=True)
     assert calls==[('cover.png',['page1.png','page2.png'])]
     assert regenerated==[]

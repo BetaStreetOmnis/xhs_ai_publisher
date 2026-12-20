@@ -4,7 +4,7 @@ This project can be packaged with Nuitka in standalone mode. Build each operatin
 
 ## Supported Python
 
-Use Python 3.8-3.12. Python 3.11 or 3.12 is recommended.
+Use Python 3.10–3.12. Python 3.11 or 3.12 is recommended.
 
 Python 3.13 is not currently recommended for this project because PyQt5 and the test environment can fail in that runtime.
 
@@ -75,18 +75,6 @@ Packaged builds keep runtime data outside the application directory. See:
 docs/runtime-config.md
 ```
 
-## Playwright Chromium
+## Desktop dependencies
 
-Chromium is not bundled in the first standalone release. The app uses:
-
-```text
-${XHS_DATA_DIR}/ms-playwright
-```
-
-Users can install Chromium with:
-
-```bash
-PLAYWRIGHT_BROWSERS_PATH="$HOME/.xhs_system/ms-playwright" python -m playwright install chromium
-```
-
-Future release variants may provide a larger offline package with Chromium preinstalled.
+The rc.3 standalone build includes the Playwright driver for optional desktop form filling. The build excludes browser downloads and checks for the driver executable and CLI. The packaged smoke check starts the driver without starting a browser. Authors can use an installed Chrome, Edge or compatible Chromium. Drafts, reminders, local layout, and export do not need Chromium. Run the packaged executable with `--smoke-test` before distributing it. Check the [Windows signing policy](windows-signing.md) before preparing Windows builds.

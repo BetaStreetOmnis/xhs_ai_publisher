@@ -265,58 +265,10 @@
                 <label for="apiToken">访问令牌</label>
                 <input type="password" id="apiToken" autocomplete="off" placeholder="输入服务的访问令牌，仅在当前页面使用">
             </details>
-            <!-- 会话信息 -->
-            <div id="sessionInfo" class="session-info hidden">
-                <strong>会话ID:</strong> <span id="sessionId">-</span><br>
-                <strong>登录状态:</strong> <span id="loginStatus">未登录</span>
-            </div>
-
-            <!-- 步骤1: 登录 -->
-            <div class="step">
-                <div class="step-title">
-                    <span class="step-number">1</span>
-                    登录小红书账号
-                </div>
-                
-                <div class="form-group">
-                    <label for="phone">手机号码</label>
-                    <input type="tel" id="phone" placeholder="请输入手机号码" required>
-                </div>
-
-                <div class="form-group">
-                    <label for="countryCode">国家代码</label>
-                    <select id="countryCode">
-                        <option value="+86">+86 (中国大陆)</option>
-                        <option value="+852">+852 (香港)</option>
-                        <option value="+853">+853 (澳门)</option>
-                        <option value="+886">+886 (台湾)</option>
-                    </select>
-                </div>
-
-                <button id="loginBtn" class="btn">
-                    <span id="loginBtnText">发送验证码</span>
-                    <div id="loginLoading" class="loading hidden"></div>
-                </button>
-
-                <!-- 验证码输入区域 -->
-                <div id="verificationArea" class="hidden" style="margin-top: 20px;">
-                    <div class="form-group">
-                        <label for="verificationCode">验证码</label>
-                        <input type="text" id="verificationCode" placeholder="请输入收到的验证码" maxlength="6">
-                    </div>
-                    <button id="verifyBtn" class="btn btn-success">
-                        <span id="verifyBtnText">确认登录</span>
-                        <div id="verifyLoading" class="loading hidden"></div>
-                    </button>
-                </div>
-
-                <div id="loginMessage" class="status hidden"></div>
-            </div>
-
             <!-- 步骤2: 上传图片 -->
             <div class="step">
                 <div class="step-title">
-                    <span class="step-number">2</span>
+                    <span class="step-number">1</span>
                     上传图片 (可选)
                 </div>
 
@@ -335,7 +287,7 @@
             <!-- 步骤3: 编写内容 -->
             <div class="step">
                 <div class="step-title">
-                    <span class="step-number">3</span>
+                    <span class="step-number">2</span>
                     编写笔记内容
                 </div>
 
@@ -349,48 +301,8 @@
                     <textarea id="content" placeholder="分享你的精彩内容..." maxlength="1000"></textarea>
                 </div>
 
-                <div class="form-group">
-                    <label><input type="checkbox" id="reviewConfirmed" style="width:auto"> 已核对事实和亲身经历，文字、图片为本人所有或已获授权</label>
-                    <label for="aiUsage">内容是否使用 AI</label>
-                    <select id="aiUsage">
-                        <option value="unspecified">请选择</option>
-                        <option value="none">未使用 AI</option>
-                        <option value="assisted">AI 生成或润色</option>
-                    </select>
-                    <label><input type="checkbox" id="aiDisclosureConfirmed" style="width:auto"> 如使用 AI，将在平台发布页按要求如实声明</label>
-                    <p>下一步只填写发布页，最终发布由你手动完成。人工核对和 AI 声明不能保证通过审核。</p>
-                </div>
-            </div>
-
-            <!-- 步骤4: 发布 -->
-            <div class="step">
-                <div class="step-title">
-                    <span class="step-number">4</span>
-                    发布笔记
-                </div>
-
-                <button id="publishBtn" class="btn" style="font-size: 1.1rem; padding: 15px 30px;">
-                    <span id="publishBtnText">填写发布页</span>
-                    <div id="publishLoading" class="loading hidden"></div>
-                </button>
-
-                <div id="publishMessage" class="status hidden"></div>
-            </div>
-
-            <!-- 会话管理 -->
-            <div class="step">
-                <div class="step-title">
-                    <span class="step-number">⚙️</span>
-                    会话管理
-                </div>
-
-                <button id="closeSessionBtn" class="btn btn-danger">
-                    关闭当前会话
-                </button>
-
-                <button id="refreshStatusBtn" class="btn" style="margin-left: 10px;">
-                    刷新状态
-                </button>
+                <button id="saveBtn" class="btn">保存本机草稿</button>
+                <div id="saveMessage" class="status hidden" role="status"></div>
             </div>
         </div>
     </div>
@@ -405,7 +317,7 @@
 
         class XiaohongshuPublisher {
             constructor() {
-                this.sessionId = null;
+                this.uploading = false;
                 this.uploadedFiles = [];
                 this.init();
             }
@@ -415,15 +327,13 @@
             }
 
             bindEvents() {
-                // 登录相关
-                document.getElementById('loginBtn').addEventListener('click', () => this.login());
-                document.getElementById('verifyBtn').addEventListener('click', () => this.verifyCode());
-
                 // 文件上传相关
                 const fileUpload = document.getElementById('fileUpload');
                 const fileInput = document.getElementById('fileInput');
 
-                fileUpload.addEventListener('click', () => fileInput.click());
+                fileUpload.addEventListener('click', event => {
+                    if (event.target !== fileInput) fileInput.click();
+                });
                 fileUpload.addEventListener('dragover', (e) => {
                     e.preventDefault();
                     fileUpload.classList.add('dragover');
@@ -441,94 +351,11 @@
                     this.handleFiles(e.target.files);
                 });
 
-                // 发布相关
-                document.getElementById('publishBtn').addEventListener('click', () => this.publish());
-
-                // 会话管理
-                document.getElementById('closeSessionBtn').addEventListener('click', () => this.closeSession());
-                document.getElementById('refreshStatusBtn').addEventListener('click', () => this.refreshStatus());
-            }
-
-            async login() {
-                const phone = document.getElementById('phone').value.trim();
-                const countryCode = document.getElementById('countryCode').value;
-
-                if (!phone) {
-                    this.showMessage('loginMessage', '请输入手机号码', 'error');
-                    return;
-                }
-
-                this.setLoading('loginBtn', true);
-
-                try {
-                    const response = await apiFetch('/api/auth/login', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ phone, country_code: countryCode })
-                    });
-
-                    const data = await response.json();
-
-                    if (response.ok) {
-                        this.sessionId = data.session_id;
-                        this.showSessionInfo();
-                        this.showMessage('loginMessage', data.message, 'success');
-                        document.getElementById('verificationArea').classList.remove('hidden');
-                        document.getElementById('loginBtn').disabled = true;
-                    } else {
-                        this.showMessage('loginMessage', data.detail || '登录失败', 'error');
-                    }
-                } catch (error) {
-                    this.showMessage('loginMessage', '网络错误，请重试', 'error');
-                    console.error('Login error:', error);
-                } finally {
-                    this.setLoading('loginBtn', false);
-                }
-            }
-
-            async verifyCode() {
-                const code = document.getElementById('verificationCode').value.trim();
-
-                if (!code) {
-                    this.showMessage('loginMessage', '请输入验证码', 'error');
-                    return;
-                }
-
-                if (!this.sessionId) {
-                    this.showMessage('loginMessage', '请先发送验证码', 'error');
-                    return;
-                }
-
-                this.setLoading('verifyBtn', true);
-
-                try {
-                    const response = await apiFetch('/api/auth/verify', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ 
-                            session_id: this.sessionId, 
-                            code: code 
-                        })
-                    });
-
-                    const data = await response.json();
-
-                    if (response.ok && data.logged_in) {
-                        this.showMessage('loginMessage', '登录成功！', 'success');
-                        document.getElementById('verifyBtn').disabled = true;
-                        this.updateLoginStatus('已登录');
-                    } else {
-                        this.showMessage('loginMessage', data.message || '验证失败', 'error');
-                    }
-                } catch (error) {
-                    this.showMessage('loginMessage', '网络错误，请重试', 'error');
-                    console.error('Verify error:', error);
-                } finally {
-                    this.setLoading('verifyBtn', false);
-                }
+                document.getElementById('saveBtn').addEventListener('click', () => this.save());
             }
 
             async handleFiles(files) {
+                if (this.uploading || !files.length) return;
                 if (files.length > 9) {
                     this.showMessage('uploadMessage', '最多只能上传9张图片', 'error');
                     return;
@@ -543,6 +370,10 @@
                     formData.append('files', file);
                 }
 
+                this.uploading = true;
+                this.uploadedFiles = [];
+                document.getElementById('imagePreview').replaceChildren();
+                document.getElementById('saveBtn').disabled = true;
                 try {
                     const response = await apiFetch('/api/upload', {
                         method: 'POST',
@@ -552,6 +383,7 @@
                     const data = await response.json();
 
                     if (response.ok) {
+                        if (data.files.length !== files.length) throw new Error('部分图片未能上传');
                         this.uploadedFiles = data.files;
                         this.showMessage('uploadMessage', data.message, 'success');
                         this.showImagePreview(files);
@@ -561,6 +393,9 @@
                 } catch (error) {
                     this.showMessage('uploadMessage', '上传失败，请重试', 'error');
                     console.error('Upload error:', error);
+                } finally {
+                    this.uploading = false;
+                    document.getElementById('saveBtn').disabled = false;
                 }
             }
 
@@ -575,130 +410,28 @@
                 }
             }
 
-            async publish() {
+            async save() {
+                const button = document.getElementById('saveBtn');
                 const title = document.getElementById('title').value.trim();
                 const content = document.getElementById('content').value.trim();
-                const reviewConfirmed = document.getElementById('reviewConfirmed').checked;
-                const aiUsage = document.getElementById('aiUsage').value;
-                const aiDisclosureConfirmed = document.getElementById('aiDisclosureConfirmed').checked;
-                if (!reviewConfirmed || aiUsage === 'unspecified' || (aiUsage === 'assisted' && !aiDisclosureConfirmed)) {
-                    this.showMessage('publishMessage', '请完成事实、素材授权及 AI 使用核对', 'error');
-                    return;
-                }
-
                 if (!title || !content) {
-                    this.showMessage('publishMessage', '请填写标题和内容', 'error');
+                    this.showMessage('saveMessage', '请填写标题和正文', 'error');
                     return;
                 }
-
-                if (!this.sessionId) {
-                    this.showMessage('publishMessage', '请先登录', 'error');
-                    return;
-                }
-
-                this.setLoading('publishBtn', true);
-
+                button.disabled = true;
                 try {
-                    const response = await apiFetch('/api/publish', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({
-                            session_id: this.sessionId,
-                            title: title,
-                            content: content,
-                            image_files: this.uploadedFiles,
-                            auto_publish: false,
-                            review_confirmed: reviewConfirmed,
-                            ai_usage: aiUsage,
-                            ai_disclosure_confirmed: aiDisclosureConfirmed
-                        })
+                    const response = await apiFetch('/api/content', {
+                        method: 'POST', headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ title, content, images: this.uploadedFiles.map(file => file.path) })
                     });
-
-                    const data = await response.json();
-
-                    if (response.ok) {
-                        this.showMessage('publishMessage', data.message, 'success');
-
-                    } else {
-                        this.showMessage('publishMessage', data.detail || '发布失败', 'error');
-                    }
+                    const result = await response.json();
+                    if (!response.ok) throw new Error(result.detail || '保存失败');
+                    this.showMessage('saveMessage', '已保存本机草稿', 'success');
                 } catch (error) {
-                    this.showMessage('publishMessage', '请求结果不明，请先检查浏览器和任务状态，避免重复操作', 'error');
-                    console.error('Publish error:', error);
+                    this.showMessage('saveMessage', error.message, 'error');
                 } finally {
-                    this.setLoading('publishBtn', false);
+                    button.disabled = this.uploading;
                 }
-            }
-
-            async closeSession() {
-                if (!this.sessionId) {
-                    alert('没有活跃的会话');
-                    return;
-                }
-
-                try {
-                    await apiFetch(`/api/session/${this.sessionId}`, {
-                        method: 'DELETE'
-                    });
-                    
-                    this.sessionId = null;
-                    this.hideSessionInfo();
-                    this.resetForm();
-                    alert('会话已关闭');
-                } catch (error) {
-                    console.error('Close session error:', error);
-                    alert('关闭会话失败');
-                }
-            }
-
-            async refreshStatus() {
-                if (!this.sessionId) {
-                    return;
-                }
-
-                try {
-                    const response = await apiFetch(`/api/auth/status/${this.sessionId}`);
-                    const data = await response.json();
-
-                    if (response.ok) {
-                        this.updateLoginStatus(data.logged_in ? '已登录' : '未登录');
-                    }
-                } catch (error) {
-                    console.error('Refresh status error:', error);
-                }
-            }
-
-            showSessionInfo() {
-                document.getElementById('sessionInfo').classList.remove('hidden');
-                document.getElementById('sessionId').textContent = this.sessionId;
-            }
-
-            hideSessionInfo() {
-                document.getElementById('sessionInfo').classList.add('hidden');
-            }
-
-            updateLoginStatus(status) {
-                document.getElementById('loginStatus').textContent = status;
-            }
-
-            resetForm() {
-                document.getElementById('phone').value = '';
-                document.getElementById('verificationCode').value = '';
-                document.getElementById('title').value = '';
-                document.getElementById('content').value = '';
-                document.getElementById('reviewConfirmed').checked = false;
-                document.getElementById('aiUsage').value = 'unspecified';
-                document.getElementById('aiDisclosureConfirmed').checked = false;
-                document.getElementById('verificationArea').classList.add('hidden');
-                document.getElementById('loginBtn').disabled = false;
-                document.getElementById('verifyBtn').disabled = false;
-                document.getElementById('imagePreview').innerHTML = '';
-                this.uploadedFiles = [];
-                
-                // 清除所有消息
-                ['loginMessage', 'uploadMessage', 'publishMessage'].forEach(id => {
-                    document.getElementById(id).classList.add('hidden');
-                });
             }
 
             showMessage(elementId, message, type) {
@@ -708,21 +441,6 @@
                 element.classList.remove('hidden');
             }
 
-            setLoading(buttonId, loading) {
-                const button = document.getElementById(buttonId);
-                const text = document.getElementById(buttonId.replace('Btn', 'BtnText'));
-                const loader = document.getElementById(buttonId.replace('Btn', 'Loading'));
-
-                if (loading) {
-                    button.disabled = true;
-                    text.style.opacity = '0.7';
-                    loader.classList.remove('hidden');
-                } else {
-                    button.disabled = false;
-                    text.style.opacity = '1';
-                    loader.classList.add('hidden');
-                }
-            }
         }
 
         // 初始化应用

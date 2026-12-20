@@ -1,53 +1,35 @@
+"""The desktop no longer uses a browser page or an old token as evidence of login."""
+from unittest.mock import AsyncMock, Mock
+
 import pytest
 
 from src.core.auth_manager import AuthManager
+from src.core.services.publication_policy import PublicationNeedsReview
 
 
-class DummyPage:
-    def __init__(self, url: str, marker_result: bool = False):
-        self.url = url
-        self.marker_result = marker_result
-        self.goto_calls = []
-
-    async def goto(self, url, wait_until=None):
-        self.goto_calls.append((url, wait_until))
-        self.url = url
-
-    async def evaluate(self, script):
-        return self.marker_result
-
-
-class DummyBrowserManager:
-    def __init__(self, page):
-        self.page = page
-
-
-class DummyPoster:
-    def __init__(self, probe_result: bool):
-        self.context = object()
-        self.probe_result = probe_result
-
-    async def _is_creator_logged_in(self):
-        return self.probe_result
-
-
-@pytest.mark.unit
 @pytest.mark.asyncio
-async def test_is_logged_in_falls_back_to_workspace_page_when_probe_returns_false():
+@pytest.mark.parametrize("location", ["new/home", "login"])
+async def test_old_session_is_never_probed_or_reused(location):
+    page = Mock(url=f"https://creator.xiaohongshu.com/{location}")
+    page.evaluate = AsyncMock(return_value=True)
     manager = AuthManager()
-    page = DummyPage("https://creator.xiaohongshu.com/new/home", marker_result=True)
-    manager.browser_manager = DummyBrowserManager(page)
-    manager.poster = DummyPoster(probe_result=False)
-
-    assert await manager.is_logged_in() is True
-
-
-@pytest.mark.unit
-@pytest.mark.asyncio
-async def test_is_logged_in_returns_false_on_login_page():
-    manager = AuthManager()
-    page = DummyPage("https://creator.xiaohongshu.com/login", marker_result=True)
-    manager.browser_manager = DummyBrowserManager(page)
-    manager.poster = DummyPoster(probe_result=False)
-
+    manager.browser_manager = Mock(page=page)
+    manager.poster = Mock()
+    manager.poster._is_creator_logged_in = AsyncMock(return_value=True)
+    manager.token = "old-token"
     assert await manager.is_logged_in() is False
+    assert await manager.get_user_info() is None
+    await manager.cleanup()
+    page.evaluate.assert_not_called()
+    manager.poster._is_creator_logged_in.assert_not_called()
+    assert not manager.browser_manager.mock_calls
+
+
+@pytest.mark.asyncio
+async def test_legacy_auth_rejects_before_browser_io():
+    browser = Mock()
+    manager = AuthManager()
+    for call in (manager.initialize(browser), manager.login("test"), manager.logout()):
+        with pytest.raises(PublicationNeedsReview, match="账号登录"):
+            await call
+    assert not browser.mock_calls

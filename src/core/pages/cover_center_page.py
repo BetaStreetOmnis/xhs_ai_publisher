@@ -52,12 +52,12 @@ class CoverTemplateLibraryTab(QWidget):
 
     def _setup_ui(self):
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(20, 20, 20, 20)
-        layout.setSpacing(12)
+        layout.setContentsMargins(22, 15, 22, 12)
+        layout.setSpacing(9)
 
-        title = QLabel("🧩 封面模板库")
+        title = QLabel("封面模板库")
         title.setFont(QFont(get_ui_font_family(), 16, QFont.Bold))
-        title.setStyleSheet("color: #2c3e50;")
+        title.setObjectName("pageTitle")
         layout.addWidget(title)
 
         # 顶部操作区
@@ -67,21 +67,25 @@ class CoverTemplateLibraryTab(QWidget):
         self.dir_label.setStyleSheet("color: #666; font-size: 12px;")
         top_row.addWidget(self.dir_label, 1)
 
-        open_btn = QPushButton("📂 打开目录")
+        open_btn = QPushButton("打开目录")
         open_btn.clicked.connect(self.open_templates_dir)
         top_row.addWidget(open_btn)
 
-        refresh_btn = QPushButton("🔄 刷新")
+        refresh_btn = QPushButton("刷新")
         refresh_btn.clicked.connect(self.refresh_templates)
         top_row.addWidget(refresh_btn)
 
         layout.addLayout(top_row)
 
         splitter = QSplitter(Qt.Horizontal)
+        splitter.setChildrenCollapsible(False)
+        splitter.setHandleWidth(14)
 
         # 左侧列表
         self.template_list = QListWidget()
-        self.template_list.setMinimumWidth(280)
+        self.template_list.setMinimumWidth(240)
+        self.template_list.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self.template_list.setIconSize(QSize(45, 60))
         self.template_list.currentItemChanged.connect(self.on_template_changed)
         splitter.addWidget(self.template_list)
 
@@ -93,7 +97,7 @@ class CoverTemplateLibraryTab(QWidget):
 
         self.preview_label = QLabel("选择一个模板查看预览")
         self.preview_label.setAlignment(Qt.AlignCenter)
-        self.preview_label.setMinimumSize(420, 420)
+        self.preview_label.setMinimumSize(300, 310)
         self.preview_label.setStyleSheet(
             "QLabel { background: #ffffff; border: 1px solid #e5e7eb; border-radius: 10px; }"
         )
@@ -173,21 +177,16 @@ class CoverTemplateLibraryTab(QWidget):
         right_layout.addLayout(page_buttons)
         self._sync_page_assets_ui()
 
-        apply_btn = QPushButton("✅ 应用到首页")
-        apply_btn.setStyleSheet(
-            "QPushButton { background-color: #FF2442; color: white; border: none; padding: 10px 14px; border-radius: 8px; font-weight: bold; }"
-            "QPushButton:hover { background-color: #E91E63; }"
-        )
+        apply_btn = QPushButton("应用到笔记")
+        apply_btn.setProperty("primary", True)
         apply_btn.clicked.connect(self.apply_current_template)
-        right_layout.addWidget(apply_btn)
+        actions = QHBoxLayout()
+        actions.addWidget(apply_btn, 1)
 
-        clear_btn = QPushButton("🧹 恢复默认")
-        clear_btn.setStyleSheet(
-            "QPushButton { background-color: #f3f4f6; color: #111827; border: 1px solid #e5e7eb; padding: 10px 14px; border-radius: 8px; font-weight: bold; }"
-            "QPushButton:hover { background-color: #e5e7eb; }"
-        )
+        clear_btn = QPushButton("恢复默认")
         clear_btn.clicked.connect(self.clear_selection)
-        right_layout.addWidget(clear_btn)
+        actions.addWidget(clear_btn)
+        right_layout.insertLayout(2, actions)
 
         right_scroll = QScrollArea()
         right_scroll.setWidgetResizable(True)
@@ -215,7 +214,7 @@ class CoverTemplateLibraryTab(QWidget):
         self.template_list.clear()
 
         showcase_dir = system_image_template_service.resolve_showcase_dir()
-        self.dir_label.setText(f"模板目录：{showcase_dir or '未检测到'}")
+        self.dir_label.setToolTip(str(showcase_dir or ""))
 
         try:
             selected_id = (Config().get_templates_config().get("selected_cover_template_id") or "").strip()
@@ -223,6 +222,7 @@ class CoverTemplateLibraryTab(QWidget):
             selected_id = ""
 
         templates = system_image_template_service.list_showcase_templates()
+        self.dir_label.setText(f"{len(templates)} 款内置模板，选择后可预览。")
         from src.core.services.poster_catalog import resolve_template_selection
         config = Config()
         settings = dict(config.get_templates_config())
@@ -255,6 +255,8 @@ class CoverTemplateLibraryTab(QWidget):
         for tpl in templates:
             display = tpl.get("display") or tpl.get("id") or "cover"
             item = QListWidgetItem(display)
+            if tpl.get("path"):
+                item.setIcon(QIcon(tpl["path"]))
             item.setData(Qt.UserRole, tpl)
             self.template_list.addItem(item)
 
@@ -266,7 +268,7 @@ class CoverTemplateLibraryTab(QWidget):
                     self.template_list.setCurrentRow(i)
                     return
 
-        self.template_list.setCurrentRow(0)
+        self.template_list.setCurrentRow(1 if templates else 0)
 
     def on_template_changed(self, current: Optional[QListWidgetItem], _previous: Optional[QListWidgetItem]):
         if not current:
@@ -287,7 +289,7 @@ class CoverTemplateLibraryTab(QWidget):
             self._sync_marketing_asset_ui()
         meta = data.get("display") or data.get("id") or "模板"
         category = data.get("category") or ""
-        suffix = f" · {category}" if category else ""
+        suffix = f" · {category}" if category and category != "featured" else ""
         self.meta_label.setText(f"{meta}{suffix} · 预览文字仅作排版示例，生成时替换为你的内容")
 
         layout_id = self.poster_layout.currentData()
@@ -296,15 +298,14 @@ class CoverTemplateLibraryTab(QWidget):
             preview = Path(__file__).resolve().parents[3] / 'assets' / filename
             if preview.exists():
                 pixmap = QPixmap(str(preview))
-                self.preview_label.setPixmap(pixmap.scaled(420, 420, Qt.KeepAspectRatio, Qt.SmoothTransformation))
-                self.preview_label.setText('')
+                self.preview_label.setPixmap(pixmap.scaled(300, 306, Qt.KeepAspectRatio, Qt.SmoothTransformation))
                 self.meta_label.setText('橙白立体 · 大标题与立体素材，生成时使用你的正文和配图' if layout_id == 'orange_paper' else '截图图文 · 图中为办公小镇演示素材，生成时使用你提供的文字和图片')
                 return
 
         # 默认模式：不展示图片预览
         if data.get("is_default") or not data.get("path"):
             self.preview_label.setPixmap(QPixmap())
-            self.preview_label.setText("默认模式：生成时使用系统默认封面样式")
+            self.preview_label.setText("选择左侧模板查看封面样例")
             return
 
         bg_path = data.get("path")
@@ -314,9 +315,8 @@ class CoverTemplateLibraryTab(QWidget):
         # 直接展示模板原图；生成效果在“生成内容”中预览更准确
         if os.path.exists(bg_path):
             pixmap = QPixmap(bg_path)
-            scaled = pixmap.scaled(420, 420, Qt.KeepAspectRatio, Qt.SmoothTransformation)
+            scaled = pixmap.scaled(300, 306, Qt.KeepAspectRatio, Qt.SmoothTransformation)
             self.preview_label.setPixmap(scaled)
-            self.preview_label.setText("")
         else:
             self.preview_label.setText("模板文件不存在")
 
@@ -531,6 +531,10 @@ class CoverCenterPage(QWidget):
             # 选择后直接回到首页，让用户一键生成内容
             if self.parent and hasattr(self.parent, "switch_page"):
                 self.parent.switch_page(0)
+                editor = self.parent.home_page
+                editor.write_tab.click()
+                if all(part.strip() for part in editor.text_pair()) and editor.kind != "original":
+                    editor.layout_note(use_template=True)
         except Exception as e:
             QMessageBox.warning(self, "提示", f"保存模板选择失败: {e}")
 

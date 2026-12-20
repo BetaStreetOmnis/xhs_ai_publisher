@@ -3,6 +3,8 @@ import re
 import time
 import os
 import uuid
+from src.core.services.runtime_paths import get_data_dir
+from src.core.services.note_export import artwork_options
 from PyQt5.QtCore import QThread, pyqtSignal
 
 # 导入备用生成器
@@ -302,8 +304,7 @@ class ContentGeneratorThread(QThread):
                     page_count=page_count,
                     cover_heading=image_brief["cover_heading"],
                     cover_description=image_brief["cover_description"],
-                    cover_asset_image_path=str(asset_config.get('marketing_poster_asset_path') or ''),
-                    page_asset_paths=asset_config.get('poster_page_asset_paths') or [],
+                    **artwork_options(system_image_template_service, asset_config),
                 )
                 if generated:
                     cover_path, content_paths = generated
@@ -328,6 +329,7 @@ class ContentGeneratorThread(QThread):
                 'content_pages': pages or [],
                 'input_text': self.input_text,
                 'generator': 'llm',
+                'rendered': image_source == 'system_templates',
                 'image_brief': image_brief,
                 'info_reason': (
                     "🤖 已使用大模型生成文案"
@@ -441,19 +443,7 @@ class ContentGeneratorThread(QThread):
                 return ""
 
         def _format_head(head: str) -> str:
-            h = (head or "").strip()
-            if not h:
-                return ""
-            # 去掉 markdown 标题前缀
-            h = re.sub(r"^#+\\s*", "", h).strip()
-            if not h:
-                return ""
-            if (h.startswith("【") and h.endswith("】")) or (h.startswith("[") and h.endswith("]")):
-                return h
-            # 短标题用「【】」更像小红书的分段样式
-            if len(h) <= 18 and not re.search(r"[。！？!?，,;；]", h):
-                return f"【{h}】"
-            return h
+            return re.sub(r"^#{1,6}\s+", "", head.strip()).strip()
 
         def _is_tag_head(h: str) -> bool:
             h = (h or "").strip()
@@ -668,7 +658,7 @@ class ContentGeneratorThread(QThread):
         except Exception as e:
             raise Exception(f"Pillow 未安装或不可用: {e}")
 
-        base_dir = os.path.join(os.path.expanduser('~'), '.xhs_system', 'generated_imgs')
+        base_dir = str(get_data_dir() / 'generated_imgs')
         os.makedirs(base_dir, exist_ok=True)
 
         def _make_image(path: str, label: str):

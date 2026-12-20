@@ -2,7 +2,7 @@
 """
 提醒与热点草稿弹窗
 
-- 关联账号（可选）
+- 任务仅保存在本机
 - 选择提醒或生成时间
 - 内容到点提醒；热点生成一次本地草稿
 """
@@ -50,19 +50,16 @@ class ScheduledPublishDialog(QDialog):
         default_task_type: str = "fixed",
     ):
         super().__init__(parent)
-        self.setWindowTitle("⏰ 提醒与草稿")
+        self.setWindowTitle("提醒与草稿")
         self.setModal(True)
-        self.setFixedSize(660, 720)
+        self.resize(660, 660)
 
-        self._users = users or []
-        self._default_user_id = default_user_id
         self._default_interval_hours = max(1, int(default_interval_hours or 2))
         self._initial_title = str(initial_title or "")
         self._initial_content = str(initial_content or "")
         self._initial_images = [p for p in (initial_images or []) if isinstance(p, str) and p]
         self._default_task_type = str(default_task_type or "fixed").strip() or "fixed"
 
-        self.user_combo = QComboBox()
         self.datetime_edit = QDateTimeEdit()
         self.mode_combo = QComboBox()
         self.fixed_container = QWidget()
@@ -77,16 +74,16 @@ class ScheduledPublishDialog(QDialog):
         self.hotspot_context_check = QCheckBox("保存搜索摘要供核对（不是事实核验）")
 
         self._setup_ui()
-        self._load_users()
+        self._select_default_mode()
 
     def _setup_ui(self):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(18, 18, 18, 18)
-        layout.setSpacing(12)
+        layout.setSpacing(8)
 
-        title = QLabel("⏰ 创建提醒或热点草稿")
+        title = QLabel("创建提醒或热点草稿")
         title.setFont(QFont(get_ui_font_family(), 16, QFont.Bold))
-        title.setAlignment(Qt.AlignCenter)
+        title.setObjectName("pageTitle")
         layout.addWidget(title)
 
         hint = QLabel("软件需保持运行。内容任务到点提醒；热点任务仅生成一次本地草稿，之后由你核对。")
@@ -105,15 +102,6 @@ class ScheduledPublishDialog(QDialog):
         self.mode_combo.currentIndexChanged.connect(self._on_mode_changed)
         mode_row.addWidget(self.mode_combo, 1)
         layout.addLayout(mode_row)
-
-        # 用户选择
-        user_row = QHBoxLayout()
-        user_row.setSpacing(10)
-        user_label = QLabel("关联账号：")
-        user_label.setFixedWidth(90)
-        user_row.addWidget(user_label)
-        user_row.addWidget(self.user_combo, 1)
-        layout.addLayout(user_row)
 
         # 时间选择
         time_row = QHBoxLayout()
@@ -151,7 +139,7 @@ class ScheduledPublishDialog(QDialog):
 
         self.fixed_content_edit.setPlaceholderText("可输入正文内容（支持换行）")
         self.fixed_content_edit.setText(self._initial_content)
-        self.fixed_content_edit.setMinimumHeight(160)
+        self.fixed_content_edit.setMinimumHeight(76)
         fixed_layout.addWidget(self.fixed_content_edit)
 
         images_title_row = QHBoxLayout()
@@ -175,7 +163,7 @@ class ScheduledPublishDialog(QDialog):
         images_title_row.addStretch()
         fixed_layout.addLayout(images_title_row)
 
-        self.images_list.setMinimumHeight(120)
+        self.images_list.setMinimumHeight(60)
         fixed_layout.addWidget(self.images_list)
 
         img_hint = QLabel("图片随内容保存。到点只提醒，不生成占位图，也不发布。")
@@ -231,10 +219,7 @@ class ScheduledPublishDialog(QDialog):
         btn_row.addWidget(cancel_btn)
 
         ok_btn = QPushButton("创建任务")
-        ok_btn.setStyleSheet(
-            "QPushButton { background-color: #FF2442; color: white; border: none; padding: 8px 14px; border-radius: 8px; font-weight: bold; }"
-            "QPushButton:hover { background-color: #E91E63; }"
-        )
+        ok_btn.setProperty("primary", True)
         ok_btn.clicked.connect(self.accept)
         btn_row.addWidget(ok_btn)
 
@@ -296,37 +281,7 @@ class ScheduledPublishDialog(QDialog):
         self._fixed_images = []
         self._refresh_images_list()
 
-    def _load_users(self):
-        self.user_combo.clear()
-        self.user_combo.addItem("暂不关联账号", None)
-
-        selected_index = 0
-        for idx, u in enumerate(self._users):
-            try:
-                user_id = int(getattr(u, "id"))
-            except Exception:
-                continue
-
-            phone = str(getattr(u, "phone", "") or "").strip()
-            username = str(getattr(u, "username", "") or "").strip()
-            display_name = str(getattr(u, "display_name", "") or "").strip()
-            is_current = bool(getattr(u, "is_current", False))
-            is_logged_in = bool(getattr(u, "is_logged_in", False))
-
-            name = display_name or username or phone or f"用户{user_id}"
-            current_tag = " ⭐" if is_current else ""
-            login_tag = " ✅" if is_logged_in else " ❌"
-            label = f"{name}{current_tag}{login_tag}"
-            if phone:
-                label += f"  ({phone})"
-
-            self.user_combo.addItem(label, user_id)
-            if self._default_user_id and user_id == int(self._default_user_id):
-                selected_index = self.user_combo.count() - 1
-
-        if self.user_combo.count() > 0:
-            self.user_combo.setCurrentIndex(selected_index)
-
+    def _select_default_mode(self):
         # 默认任务类型
         try:
             if self._default_task_type == "hotspot":
@@ -338,11 +293,8 @@ class ScheduledPublishDialog(QDialog):
         self._on_mode_changed(self.mode_combo.currentIndex())
 
     def get_user_id(self) -> Optional[int]:
-        try:
-            val = self.user_combo.currentData()
-            return int(val) if val is not None else None
-        except Exception:
-            return None
+        """Older callers may still supply users. New local tasks never bind an account."""
+        return None
 
     def get_schedule_time(self):
         dt = self.datetime_edit.dateTime()

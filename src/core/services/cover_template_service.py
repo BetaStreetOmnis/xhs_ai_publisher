@@ -2,7 +2,7 @@ import os
 import json
 import time
 from typing import List, Dict, Optional
-from PIL import Image, ImageDraw, ImageFont, ImageFilter
+from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageColor
 from src.core.models.cover_template import CoverTemplate, Base
 from src.config.database import db_manager
 
@@ -460,15 +460,36 @@ class CoverTemplateService:
         draw.text((60, 85), "商务", fill='white', font=font)
         draw.text((60, 110), "模板", fill='white', font=font)
     
-    def generate_cover(self, template_id: int, title: str, subtitle: str = "", 
-                      background_image: str = None) -> Optional[str]:
-        """根据模板生成封面"""
+    def generate_cover(self, template_id: int = None, title: str = "", subtitle: str = "", 
+                      background_image: str = None, template_name: str = None,
+                      output_path: str = None, custom_colors: Dict = None,
+                      custom_font_size: int = None, quality: int = 95) -> Optional[str]:
+        """根据模板生成封面，兼容旧版按名称和输出路径调用方式。"""
         try:
-            template = self.get_template(template_id)
+            if template_id is None and template_name:
+                template = next(
+                    (item for item in self.get_templates() if item.get("name") == template_name),
+                    None,
+                )
+            else:
+                template = self.get_template(template_id)
             if not template:
                 return None
             
             config = template['config']
+            if custom_colors:
+                for key, value in custom_colors.items():
+                    try:
+                        ImageColor.getrgb(value)
+                    except (TypeError, ValueError) as exc:
+                        raise ValueError(f"无效颜色值: {value}") from exc
+                config = {**config, **custom_colors}
+            if custom_font_size is not None:
+                if not isinstance(custom_font_size, int) or not 12 <= custom_font_size <= 160:
+                    raise ValueError("字体大小应在 12 到 160 之间")
+                config = {**config, "font_size": custom_font_size}
+            if not isinstance(quality, int) or not 1 <= quality <= 100:
+                raise ValueError("图片质量应在 1 到 100 之间")
             style_type = template['style_type']
             
             # 创建封面图片 (1080x1080 小红书标准尺寸)
@@ -492,11 +513,14 @@ class CoverTemplateService:
             
             # 保存生成的封面
             timestamp = int(time.time())
-            cover_path = os.path.join(self.template_dir, f'cover_{timestamp}.jpg')
-            cover.save(cover_path, 'JPEG', quality=95)
+            cover_path = output_path or os.path.join(self.template_dir, f'cover_{timestamp}.jpg')
+            os.makedirs(os.path.dirname(os.path.abspath(cover_path)), exist_ok=True)
+            cover.save(cover_path, 'JPEG', quality=quality)
             
             return cover_path
             
+        except ValueError:
+            raise
         except Exception as e:
             print(f"❌ 生成封面失败: {str(e)}")
             return None

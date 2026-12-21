@@ -17,7 +17,7 @@ is_working_python() {
 
 is_recommended_python() {
   local candidate="$1"
-  "$candidate" -c 'import sys; raise SystemExit(0 if (3,8) <= sys.version_info[:2] < (3,13) else 1)' >/dev/null 2>&1
+  "$candidate" -c 'import sys; raise SystemExit(0 if (3,10) <= sys.version_info[:2] < (3,13) else 1)' >/dev/null 2>&1
 }
 
 choose_system_python() {
@@ -57,7 +57,7 @@ if [[ -z "$PYTHON_CMD" ]]; then
 fi
 
 if ! is_recommended_python "$PYTHON_CMD"; then
-  echo "⚠️ 当前 Python 版本不在推荐范围内（建议 3.8 - 3.12）。若启动异常，请先运行 ./install.sh 重新创建环境。"
+  echo "⚠️ 当前 Python 版本不在推荐范围内（建议 3.10 - 3.12）。若启动异常，请先运行 ./install.sh 重新创建环境。"
 fi
 
 exec "$PYTHON_CMD" main.py

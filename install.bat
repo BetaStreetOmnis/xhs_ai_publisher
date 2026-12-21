@@ -1,6 +1,6 @@
 @echo off
 chcp 65001 >nul 2>&1
-setlocal enabledelayedexpansion
+setlocal
 
 cd /d "%~dp0"
 
@@ -29,43 +29,33 @@ if exist "venv" (
   )
 )
 
-set "VENV_PY=venv\\Scripts\\python.exe"
+set "VENV_PY=venv\Scripts\python.exe"
 
-if not exist "%VENV_PY%" (
-  set "PYTHON_CMD="
-  where py >nul 2>&1 && set "PYTHON_CMD=py -3"
-  if "%PYTHON_CMD%"=="" (
-    where python >nul 2>&1 && set "PYTHON_CMD=python"
-  )
-  if "%PYTHON_CMD%"=="" (
-    where python3 >nul 2>&1 && set "PYTHON_CMD=python3"
-  )
-
-  if "%PYTHON_CMD%"=="" (
-    echo ❌ Python not found. Please install Python 3.11/3.12 (64-bit recommended) first.
-    exit /b 1
-  )
-
-  echo ✅ Using Python to create venv: %PYTHON_CMD%
-  %PYTHON_CMD% -V
-
-  echo 🐍 Creating venv\ ...
-  %PYTHON_CMD% -m venv venv
-  if errorlevel 1 goto :error
-)
-
+if exist "%VENV_PY%" goto :venv_ready
+set "PYTHON_CMD="
+where py >nul 2>&1 && set "PYTHON_CMD=py -3"
+if defined PYTHON_CMD goto :python_found
+where python >nul 2>&1 && set "PYTHON_CMD=python"
+if defined PYTHON_CMD goto :python_found
+where python3 >nul 2>&1 && set "PYTHON_CMD=python3"
+if not defined PYTHON_CMD goto :no_python
+:python_found
+echo Creating virtual environment with %PYTHON_CMD% ...
+%PYTHON_CMD% -m venv venv
+if errorlevel 1 goto :error
+:venv_ready
 if not exist "%VENV_PY%" goto :error
 
-for /f "tokens=1,2" %%A in ('"%VENV_PY%" -c "import sys; print(sys.version_info[0], sys.version_info[1])"') do (
+for /f "tokens=1,2" %%A in ('%VENV_PY% -c "import sys; print(sys.version_info[0], sys.version_info[1])"') do (
   set "PY_MAJOR=%%A"
   set "PY_MINOR=%%B"
 )
 if "%PY_MAJOR%"=="" goto :badpython
 if not "%PY_MAJOR%"=="3" goto :badpython
-if %PY_MINOR% LSS 8 goto :badpython
+if %PY_MINOR% LSS 10 goto :badpython
 if %PY_MINOR% GEQ 13 goto :pytoonew
 
-for /f "delims=" %%A in ('"%VENV_PY%" -c "import platform; print(platform.architecture()[0])"') do set "PY_ARCH=%%A"
+for /f "delims=" %%A in ('%VENV_PY% -c "import platform; print(platform.architecture()[0])"') do set "PY_ARCH=%%A"
 if /I not "%PY_ARCH%"=="64bit" goto :py32bit
 
 echo ✅ Using venv: "%VENV_PY%" (v%PY_MAJOR%.%PY_MINOR%, %PY_ARCH%)
@@ -94,19 +84,7 @@ if %SKIP_BROWSER%==1 goto :done_browser
 if "%PLAYWRIGHT_BROWSERS_PATH%"=="" set "PLAYWRIGHT_BROWSERS_PATH=%USERPROFILE%\\.xhs_system\\ms-playwright"
 if "%PLAYWRIGHT_DOWNLOAD_HOST%"=="" set "PLAYWRIGHT_DOWNLOAD_HOST=https://npmmirror.com/mirrors/playwright"
 
-set NEED_BROWSER=0
-if %WITH_BROWSER%==1 set NEED_BROWSER=1
-
-if %NEED_BROWSER%==0 (
-  call :check_playwright
-  set "PW_RC=%ERRORLEVEL%"
-  if not "%PW_RC%"=="0" set NEED_BROWSER=1
-)
-
-if %NEED_BROWSER%==1 (
-  echo 🌐 Installing Playwright Chromium ...
-  echo    PLAYWRIGHT_BROWSERS_PATH=%PLAYWRIGHT_BROWSERS_PATH%
-  echo    PLAYWRIGHT_DOWNLOAD_HOST=%PLAYWRIGHT_DOWNLOAD_HOST%
+if %WITH_BROWSER%==1 (
   "%VENV_PY%" -m playwright install chromium
   if errorlevel 1 goto :error
 )
@@ -126,7 +104,7 @@ pause
 exit /b 1
 
 :badpython
-echo ❌ Python 3.8–3.12 required. Recommended: Python 3.11/3.12 (64-bit).
+echo ❌ Python 3.10–3.12 required. Recommended: Python 3.11/3.12 (64-bit).
 if exist "%VENV_PY%" (
   "%VENV_PY%" -V
 ) else if not "%PYTHON_CMD%"=="" (
@@ -157,37 +135,7 @@ if exist "%VENV_PY%" (
 pause
 exit /b 1
 
-:check_playwright
-set "PW_CHECK_FILE=%TEMP%\\xhs_pw_check_%RANDOM%.py"
-> "%PW_CHECK_FILE%" (
-  echo import sys
-  echo from playwright.sync_api import sync_playwright
-  echo
-  echo def main^(^) ^-^> int:
-  echo ^    with sync_playwright^(^) as p:
-  echo ^        try:
-  echo ^            b = p.chromium.launch^(headless=True, timeout=30000^)
-  echo ^            b.close^(^)
-  echo ^            return 0
-  echo ^        except Exception as e:
-  echo ^            msg = str^(e^)
-  echo ^            if "Executable doesn't exist" not in msg and "not found" not in msg.lower^(^) and "找不到" not in msg:
-  echo ^                return 1
-  echo
-  echo ^        for channel in ^("chrome", "msedge"^):
-  echo ^            try:
-  echo ^                b = p.chromium.launch^(channel=channel, headless=True, timeout=30000^)
-  echo ^                b.close^(^)
-  echo ^                return 0
-  echo ^            except Exception:
-  echo ^                pass
-  echo
-  echo ^    return 2
-  echo
-  echo if __name__ == "__main__":
-  echo ^    sys.exit^(main^(^)^)
-)
-"%VENV_PY%" "%PW_CHECK_FILE%" >nul 2>&1
-set "PW_RC=%ERRORLEVEL%"
-del /q "%PW_CHECK_FILE%" >nul 2>&1
-exit /b %PW_RC%
+
+:no_python
+echo Python was not found. Install 64-bit Python 3.11 or 3.12 for a source checkout.
+goto :error

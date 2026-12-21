@@ -1,4 +1,4 @@
-"""Human review before filling a third-party publication form."""
+"""Optional local checklist. No account or publishing action."""
 from PyQt5.QtWidgets import (
     QCheckBox, QComboBox, QDialog, QDialogButtonBox, QLabel, QVBoxLayout,
 )
@@ -9,7 +9,7 @@ from src.core.services.publication_policy import PUBLICATION_REVIEW_NOTICE
 class PublicationReviewDialog(QDialog):
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.setWindowTitle("填写前核对")
+        self.setWindowTitle("发布前核对")
         self.setMinimumWidth(460)
         layout = QVBoxLayout(self)
         notice = QLabel(PUBLICATION_REVIEW_NOTICE)
@@ -24,13 +24,13 @@ class PublicationReviewDialog(QDialog):
         self.disclosure_check = QCheckBox("将在小红书发布页按平台要求如实声明 AI 使用情况")
         for widget in (self.facts_check, self.rights_check, self.ai_usage, self.disclosure_check):
             layout.addWidget(widget)
-        note = QLabel("下一步只填写发布页。请再次检查目标账号和页面内容，最终发布由你手动完成。")
+        note = QLabel("这里只做自查。可选择「发布到」或导出笔记，最终由你在平台上发布。")
         note.setWordWrap(True)
         layout.addWidget(note)
         buttons = QDialogButtonBox(QDialogButtonBox.Cancel)
         buttons.button(QDialogButtonBox.Cancel).setText("取消")
         buttons.rejected.connect(self.reject)
-        self.continue_button = buttons.addButton("继续填写发布页", QDialogButtonBox.AcceptRole)
+        self.continue_button = buttons.addButton("完成核对", QDialogButtonBox.AcceptRole)
         self.continue_button.clicked.connect(self.accept)
         layout.addWidget(buttons)
         for check in (self.facts_check, self.rights_check, self.disclosure_check):

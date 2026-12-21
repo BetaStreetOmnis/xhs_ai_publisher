@@ -5,7 +5,7 @@ from PyQt5.QtCore import QThread, pyqtSignal
 import os
 import requests
 
-from PyQt5.QtGui import QPixmap, QImage
+from PyQt5.QtGui import QImage
 
 
 from PIL import Image
@@ -23,13 +23,9 @@ class ImageProcessorThread(QThread):
         self.cover_image_url = cover_image_url
         self.content_image_urls = content_image_urls
         self.referer_url = str(referer_url or "").strip()
-        # 获取用户主目录
-        img_dir = os.path.join(os.path.expanduser('~'), '.xhs_system')
-        if not os.path.exists(img_dir):
-            os.makedirs(img_dir)
-
-        # 配置文件路径
-        self.img_dir = os.path.join(img_dir, 'imgs')
+        from src.core.services.runtime_paths import get_data_dir
+        from uuid import uuid4
+        self.img_dir = str(get_data_dir() / "imgs" / uuid4().hex)
 
     def run(self):
         try:
@@ -66,6 +62,9 @@ class ImageProcessorThread(QThread):
                         images.append(img_path)
                         image_list.append(pixmap_info)
 
+            if len(images) != len(futures):
+                self.error.emit("有图片未能载入。请检查素材后重试，或重新排版。")
+                return
             self.finished.emit(images, image_list)
         except Exception as e:
             self.error.emit(str(e))
@@ -79,7 +78,7 @@ class ImageProcessorThread(QThread):
                     with open(local_path, 'rb') as f:
                         content = f.read()
                 else:
-                    # 添加SSL验证跳过和更长的超时时间；部分站点需要 UA/Referer 才能拉取图片
+                    # 部分站点需要 UA/Referer 才能拉取图片
                     headers = {
                         "User-Agent": (
                             "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
@@ -94,7 +93,6 @@ class ImageProcessorThread(QThread):
                     response = requests.get(
                         url,
                         headers=headers,
-                        verify=False,
                         timeout=30,
                         allow_redirects=True,
                     )
@@ -107,7 +105,7 @@ class ImageProcessorThread(QThread):
                 img_path = os.path.join(self.img_dir, f'{title}{ext}')
                 os.makedirs(os.path.dirname(img_path), exist_ok=True)
 
-                # 保存原始图片（保持现有行为：覆盖同名文件）
+                # 保存到此笔记的独立目录
                 with open(img_path, 'wb') as f:
                     f.write(content)
 
@@ -131,18 +129,17 @@ class ImageProcessorThread(QThread):
                 offset = ((target_w - new_width) // 2, (target_h - new_height) // 2)
                 background.paste(image, offset)
 
-                # 转换为QPixmap
+                # 在线程中只构造 QImage，主线程负责显示
                 img_bytes = io.BytesIO()
                 background.save(img_bytes, format='PNG')
                 img_data = img_bytes.getvalue()
 
                 qimage = QImage.fromData(img_data)
-                pixmap = QPixmap.fromImage(qimage)
 
-                if pixmap.isNull():
+                if qimage.isNull():
                     raise Exception("无法创建有效的图片预览")
 
-                return img_path, {'pixmap': pixmap, 'title': title}
+                return img_path, {'image': qimage, 'title': title}
 
             except Exception as e:
                 retries -= 1

@@ -1,4 +1,6 @@
 # 定义所有全局常量
-VERSION = "1.1.6"
+from src.version import __version__
+
+VERSION = __version__
 
 

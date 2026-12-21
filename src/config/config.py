@@ -19,8 +19,8 @@ class Config:
         self.default_config = {
             "app": "debug",
             "title_edit": {
-                "author": "小红书",
-                "title": "测试标题",
+                "author": "",
+                "title": "",
             },
             "phone": "18888888888",
             "country_code": "+86",

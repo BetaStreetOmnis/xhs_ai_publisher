@@ -15,6 +15,7 @@ application = QApplication([])
 def test_review_dialog_requires_facts_rights_and_ai_disclosure():
     from src.core.pages.publication_review_dialog import PublicationReviewDialog
     dialog = PublicationReviewDialog()
+    assert dialog.continue_button.text() == "完成核对"
     assert not dialog.continue_button.isEnabled()
     dialog.facts_check.setChecked(True)
     dialog.rights_check.setChecked(True)
@@ -31,7 +32,10 @@ def test_review_dialog_requires_facts_rights_and_ai_disclosure():
 
 def test_task_dialog_accepts_reminder_without_any_account():
     from src.core.pages.scheduled_publish_dialog import ScheduledPublishDialog
-    dialog = ScheduledPublishDialog(users=[], initial_content="本人核实后的内容")
+    from types import SimpleNamespace
+    previous = SimpleNamespace(id=1, phone="old-phone", is_logged_in=True)
+    dialog = ScheduledPublishDialog(users=[previous], default_user_id=1, initial_content="本人核实后的内容")
+    assert not hasattr(dialog, "user_combo")
     assert dialog.get_user_id() is None
     assert dialog.get_interval_hours() == 0
     assert "提醒" in dialog.mode_combo.currentText()
@@ -45,7 +49,8 @@ def test_task_dialog_accepts_reminder_without_any_account():
 test_review_dialog_requires_facts_rights_and_ai_disclosure()
 test_task_dialog_accepts_reminder_without_any_account()
 from src.core.pages.home import HomePage
-from PyQt5.QtWidgets import QLineEdit, QTextEdit, QPushButton
+from PyQt5.QtWidgets import QWidget
+from src.config.config import Config
 from PyQt5.QtGui import QPixmap
 from types import SimpleNamespace
 from pathlib import Path
@@ -53,15 +58,19 @@ image = Path(os.environ["XHS_DATA_DIR"]) / "draft.png"
 pixmap = QPixmap(50, 50)
 pixmap.fill()
 assert pixmap.save(str(image))
-button = QPushButton()
-editor = SimpleNamespace(title_input=QLineEdit(), subtitle_input=QTextEdit(), images=[],
-                         show_current_image=lambda: None, findChild=lambda *args: button)
+parent = QWidget()
+parent.config = Config()
+editor = HomePage(parent)
+button = editor.export_btn
+assert not button.isEnabled()
 task = SimpleNamespace(title="待核实标题", content="草稿正文", images=[str(image)])
 assert HomePage.load_local_draft(editor, task)
 assert editor.title_input.text() == task.title
 assert editor.subtitle_input.toPlainText() == task.content
 assert editor.images == task.images
 assert button.isEnabled()
+assert editor.flush_draft()
+parent.close()
 import shutil
 shutil.rmtree(os.environ["XHS_DATA_DIR"])
 """

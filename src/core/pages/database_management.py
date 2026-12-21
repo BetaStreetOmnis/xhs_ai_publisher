@@ -75,9 +75,9 @@ class DatabaseManagementPage(QWidget):
         layout.setSpacing(20)
         
         # 标题
-        title = QLabel("🛠️ 数据库管理工具")
+        title = QLabel("数据库管理")
         title.setFont(QFont(get_ui_font_family(), 24, QFont.Bold))
-        title.setAlignment(Qt.AlignCenter)
+        title.setObjectName("pageTitle")
         layout.addWidget(title)
         
         # 创建选项卡
@@ -85,15 +85,15 @@ class DatabaseManagementPage(QWidget):
         
         # 健康检查选项卡
         self.health_tab = self.create_health_tab()
-        tab_widget.addTab(self.health_tab, "🏥 健康检查")
+        tab_widget.addTab(self.health_tab, "健康检查")
         
         # 数据库修复选项卡
         self.repair_tab = self.create_repair_tab()
-        tab_widget.addTab(self.repair_tab, "🔧 数据库修复")
+        tab_widget.addTab(self.repair_tab, "数据库修复")
         
         # 数据库信息选项卡
         self.info_tab = self.create_info_tab()
-        tab_widget.addTab(self.info_tab, "📊 数据库信息")
+        tab_widget.addTab(self.info_tab, "数据库信息")
         
         layout.addWidget(tab_widget)
     
@@ -104,10 +104,10 @@ class DatabaseManagementPage(QWidget):
         layout.setSpacing(15)
         
         # 状态显示区域
-        status_group = QGroupBox("📋 数据库健康状态")
+        status_group = QGroupBox("数据库健康状态")
         status_layout = QVBoxLayout(status_group)
         
-        self.health_status_label = QLabel("🔄 正在检查...")
+        self.health_status_label = QLabel("正在检查...")
         self.health_status_label.setFont(QFont(get_ui_font_family(), 12, QFont.Bold))
         status_layout.addWidget(self.health_status_label)
         
@@ -121,11 +121,11 @@ class DatabaseManagementPage(QWidget):
         # 操作按钮
         button_layout = QHBoxLayout()
         
-        self.check_health_btn = QPushButton("🔍 立即检查")
+        self.check_health_btn = QPushButton("立即检查")
         self.check_health_btn.clicked.connect(self.check_health)
         button_layout.addWidget(self.check_health_btn)
         
-        self.auto_check_btn = QPushButton("⏰ 开启自动检查")
+        self.auto_check_btn = QPushButton("开启自动检查")
         self.auto_check_btn.clicked.connect(self.toggle_auto_check)
         button_layout.addWidget(self.auto_check_btn)
         
@@ -141,7 +141,7 @@ class DatabaseManagementPage(QWidget):
         layout.setSpacing(15)
         
         # 修复操作区域
-        repair_group = QGroupBox("🔧 数据库修复操作")
+        repair_group = QGroupBox("数据库修复操作")
         repair_layout = QVBoxLayout(repair_group)
         
         # 修复说明
@@ -157,11 +157,11 @@ class DatabaseManagementPage(QWidget):
         # 操作按钮
         button_layout = QHBoxLayout()
         
-        self.quick_fix_btn = QPushButton("🚀 快速修复")
+        self.quick_fix_btn = QPushButton("快速修复")
         self.quick_fix_btn.clicked.connect(self.quick_fix)
         button_layout.addWidget(self.quick_fix_btn)
         
-        self.force_init_btn = QPushButton("🔄 强制初始化")
+        self.force_init_btn = QPushButton("强制初始化")
         self.force_init_btn.clicked.connect(self.force_init)
         button_layout.addWidget(self.force_init_btn)
         
@@ -189,7 +189,7 @@ class DatabaseManagementPage(QWidget):
         layout.setSpacing(15)
         
         # 基本信息
-        info_group = QGroupBox("📊 数据库基本信息")
+        info_group = QGroupBox("数据库基本信息")
         info_layout = QVBoxLayout(info_group)
         
         self.db_info_display = QTextEdit()
@@ -197,14 +197,14 @@ class DatabaseManagementPage(QWidget):
         info_layout.addWidget(self.db_info_display)
         
         # 刷新按钮
-        refresh_btn = QPushButton("🔄 刷新信息")
+        refresh_btn = QPushButton("刷新信息")
         refresh_btn.clicked.connect(self.refresh_db_info)
         info_layout.addWidget(refresh_btn)
         
         layout.addWidget(info_group)
         
         # 表统计信息
-        tables_group = QGroupBox("📋 数据表统计")
+        tables_group = QGroupBox("数据表统计")
         tables_layout = QVBoxLayout(tables_group)
         
         self.tables_table = QTableWidget()
@@ -222,7 +222,7 @@ class DatabaseManagementPage(QWidget):
             QMessageBox.warning(self, "操作进行中", "请等待当前操作完成")
             return
         
-        self.health_status_label.setText("🔄 正在检查健康状态...")
+        self.health_status_label.setText("正在检查健康状态...")
         self.health_details.clear()
         self.check_health_btn.setEnabled(False)
         
@@ -302,10 +302,10 @@ class DatabaseManagementPage(QWidget):
         """切换自动检查"""
         if self.auto_check_timer.isActive():
             self.auto_check_timer.stop()
-            self.auto_check_btn.setText("⏰ 开启自动检查")
+            self.auto_check_btn.setText("开启自动检查")
         else:
             self.auto_check_timer.start(30000)  # 30秒检查一次
-            self.auto_check_btn.setText("⏸️ 停止自动检查")
+            self.auto_check_btn.setText("停止自动检查")
     
     def quick_fix(self):
         """快速修复"""

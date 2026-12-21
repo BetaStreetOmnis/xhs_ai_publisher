@@ -1,5 +1,4 @@
 """Publication regression tests. Browser/account I/O is replaced; source is imported normally."""
-import asyncio
 import importlib
 import json
 import logging
@@ -10,7 +9,6 @@ from unittest.mock import AsyncMock
 
 import httpx
 import pytest
-from fastapi import BackgroundTasks, HTTPException
 
 from src.core.services.publication_policy import PublicationNeedsReview
 
@@ -38,226 +36,42 @@ def runtime(monkeypatch, tmp_path, qt_application):
     web.config.app.data_dir = str(tmp_path)
     manager = web.ContentManager()
     web.content_manager = manager
-    web.publication_lock = asyncio.Lock()
-    web.runtime_lock = asyncio.Lock()
-    web.browser_generation = 0
-    web.auth_manager = SimpleNamespace(is_logged_in=AsyncMock(return_value=True))
     monkeypatch.setattr(web, "ensure_basic_managers", lambda: None)
-    monkeypatch.setattr(web, "ensure_browser_runtime", AsyncMock())
-    poster = FakePublisher()
-    web.publisher = poster
-    result = SimpleNamespace(web=web, manager=manager, poster=poster,
+    result = SimpleNamespace(web=web, manager=manager,
                              poster_class=poster_module.XiaohongshuPoster,
                              scheduler=scheduler, directory=tmp_path, application=qt_application)
     yield result
-
-
-class FakePublisher:
-    def __init__(self):
-        self.last_publish_status = "submitted"
-        self._submission_attempted = False
-        self.active = 0
-        self.max_active = 0
-        self.calls = []
-        self.error = None
-        self.false_result = False
-
-    async def post_article(self, **payload):
-        self.active += 1
-        self.max_active = max(self.active, self.max_active)
-        self.calls.append(payload)
-        self._submission_attempted = payload["auto_publish"]
-        try:
-            await asyncio.sleep(0.01)
-            if self.error:
-                raise self.error
-            return not self.false_result
-        finally:
-            self.active -= 1
 
 
 def draft(runtime, title="真实项目记录", body="这是准备发布的真实项目记录"):
     return runtime.manager.create_content(title, body)
 
 
-async def enqueue(runtime, content_id, automatic=False):
-    tasks = BackgroundTasks()
-    result = await runtime.web.publish_content(runtime.web.PublishRequest(content_id=content_id, auto_publish=automatic, review_confirmed=True, ai_usage="none"), tasks)
-    return tasks, result
-
-
 @pytest.mark.asyncio
-async def test_http_manual_fill_stays_draft(runtime):
-    content_id = draft(runtime)
+@pytest.mark.parametrize("endpoint,payload", [
+    ("/api/auth/login", {"phone": "test"}), ("/api/auth/logout", {}),
+    ("/api/publish", {"title": "标题", "content": "正文", "auto_publish": True}),
+    ("/api/publish", {"review_confirmed": True, "ai_usage": "none"}),
+])
+async def test_retired_account_routes_leave_drafts_untouched(runtime, endpoint, payload):
+    existing = draft(runtime)
     async with httpx.AsyncClient(transport=httpx.ASGITransport(app=runtime.web.app), base_url="http://localhost") as client:
-        response = await client.post("/api/publish", json={"content_id": content_id, "review_confirmed": True, "ai_usage": "none"})
-        assert response.status_code == 200
-        stored = (await client.get(f"/api/content/{content_id}")).json()["data"]
-        assert stored["status"] == "draft"
-        assert stored["published_at"] is None
-    assert len(runtime.poster.calls) == 1
-    assert runtime.poster.calls[0]["auto_publish"] is False
+        response = await client.post(endpoint, json=payload)
+        assert response.status_code == 410
+        assert (await client.get("/api/auth/status")).json()["data"]["logged_in"] is False
+    assert [item.id for item in runtime.manager.list_contents()] == [existing]
+    assert runtime.manager.get_content(existing).status == "draft"
 
 
 @pytest.mark.asyncio
-async def test_http_requires_configured_token_before_publication(runtime, monkeypatch):
+async def test_local_draft_api_with_service_token(runtime, monkeypatch):
     monkeypatch.setenv("XHS_WEB_API_TOKEN", "test-access-token")
-    content_id = draft(runtime)
-    payload = {"content_id": content_id, "auto_publish": False, "review_confirmed": True, "ai_usage": "none"}
     async with httpx.AsyncClient(transport=httpx.ASGITransport(app=runtime.web.app), base_url="http://localhost") as client:
-        rejected = await client.post("/api/publish", json=payload)
-        assert rejected.status_code == 401
-        assert not runtime.poster.calls
-        accepted = await client.post("/api/publish", json=payload,
-                                     headers={"Authorization": "Bearer test-access-token"})
-        assert accepted.status_code == 200
-    assert len(runtime.poster.calls) == 1
-
-
-@pytest.mark.asyncio
-async def test_two_distinct_http_requests_serialize_browser_calls(runtime):
-    first, second = draft(runtime), draft(runtime, title="另一个项目记录")
-    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=runtime.web.app), base_url="http://localhost") as client:
-        responses = await asyncio.gather(*(client.post("/api/publish", json={"content_id": key, "auto_publish": False, "review_confirmed": True, "ai_usage": "none"})
-                                           for key in (first, second)))
-    assert all(response.status_code == 200 for response in responses)
-    assert len(runtime.poster.calls) == 2
-    assert runtime.poster.max_active == 1
-
-
-@pytest.mark.asyncio
-async def test_queued_request_already_blocks_duplicate(runtime):
-    content_id = draft(runtime)
-    tasks, _ = await enqueue(runtime, content_id)
-    with pytest.raises(HTTPException) as error:
-        await enqueue(runtime, content_id)
-    assert error.value.status_code == 409
-    await tasks()
-    assert len(runtime.poster.calls) == 1
-
-
-@pytest.mark.asyncio
-async def test_raw_payload_duplicates_are_rejected(runtime):
-    tasks = BackgroundTasks()
-    request = runtime.web.PublishRequest(title="实际开发记录", content="项目的实际开发记录", auto_publish=False, review_confirmed=True, ai_usage="none")
-    await runtime.web.publish_content(request, tasks)
-    with pytest.raises(HTTPException) as error:
-        await runtime.web.publish_content(request, BackgroundTasks())
-    assert error.value.status_code == 409
-    await tasks()
-    assert len(runtime.poster.calls) == 1
-
-
-@pytest.mark.asyncio
-@pytest.mark.parametrize("status", ["submitted", "under_review", "published", "unknown", "needs_review"])
-async def test_unverified_or_accepted_posts_cannot_be_resubmitted(runtime, status):
-    content_id = draft(runtime)
-    runtime.manager.update_content_status(content_id, status)
-    with pytest.raises(HTTPException) as error:
-        await enqueue(runtime, content_id)
-    assert error.value.status_code == 409
-    assert not runtime.poster.calls
-
-
-@pytest.mark.asyncio
-async def test_content_modified_while_queued_is_not_sent(runtime):
-    content_id = draft(runtime)
-    tasks, _ = await enqueue(runtime, content_id)
-    runtime.manager.update_content(content_id, content="排队后修改了正文")
-    await tasks()
-    assert runtime.manager.get_content(content_id).status == "needs_review"
-    assert not runtime.poster.calls
-
-
-@pytest.mark.asyncio
-async def test_deleted_queued_content_is_not_sent(runtime):
-    content_id = draft(runtime)
-    tasks, _ = await enqueue(runtime, content_id)
-    runtime.manager.delete_content(content_id)
-    await tasks()
-    assert not runtime.poster.calls
-
-
-@pytest.mark.asyncio
-async def test_login_change_while_queued_stops_publication(runtime):
-    content_id = draft(runtime)
-    tasks, _ = await enqueue(runtime, content_id)
-    runtime.web.auth_manager.is_logged_in.return_value = False
-    await tasks()
-    assert runtime.manager.get_content(content_id).status == "needs_review"
-    assert not runtime.poster.calls
-
-
-@pytest.mark.asyncio
-async def test_logout_then_relogin_cannot_redirect_queued_post_to_new_account(runtime):
-    content_id = draft(runtime)
-    tasks, _ = await enqueue(runtime, content_id)
-    runtime.web.auth_manager.logout = AsyncMock(return_value=True)
-    runtime.web.session_manager = SimpleNamespace(get_current_session=lambda: None)
-    await runtime.web.logout()
-    # Model a new signed-in account: a boolean login check would still pass.
-    runtime.web.auth_manager.is_logged_in.return_value = True
-    await tasks()
-    assert runtime.manager.get_content(content_id).status == "needs_review"
-    assert not runtime.poster.calls
-
-
-@pytest.mark.asyncio
-async def test_image_removed_while_queued_is_not_sent(runtime):
-    content_id = draft(runtime)
-    image = runtime.directory / "image.jpg"
-    image.write_bytes(b"synthetic fixture")
-    runtime.manager.add_image_to_content(content_id, str(image))
-    tasks, _ = await enqueue(runtime, content_id)
-    image.unlink()
-    await tasks()
-    assert runtime.manager.get_content(content_id).status == "needs_review"
-    assert not runtime.poster.calls
-
-
-@pytest.mark.asyncio
-@pytest.mark.parametrize("error", [PublicationNeedsReview("人工核验"), RuntimeError("click timed out")])
-async def test_post_submit_errors_stay_blocked(runtime, error):
-    content_id = draft(runtime)
-    runtime.poster.error = error
-    tasks, _ = await enqueue(runtime, content_id)
-    await tasks()
-    assert runtime.manager.get_content(content_id).status == "needs_review"
-    with pytest.raises(HTTPException):
-        await enqueue(runtime, content_id)
-    assert len(runtime.poster.calls) == 1
-
-
-@pytest.mark.asyncio
-async def test_false_result_is_not_a_retryable_failure(runtime):
-    content_id = draft(runtime)
-    runtime.poster.false_result = True
-    tasks, _ = await enqueue(runtime, content_id)
-    await tasks()
-    assert runtime.manager.get_content(content_id).status == "needs_review"
-
-
-@pytest.mark.asyncio
-async def test_manual_preview_stays_draft(runtime):
-    content_id = draft(runtime)
-    tasks, _ = await enqueue(runtime, content_id, automatic=False)
-    await tasks()
-    assert runtime.manager.get_content(content_id).status == "draft"
-    assert runtime.poster.calls[0]["auto_publish"] is False
-
-
-@pytest.mark.asyncio
-async def test_failed_reservation_write_never_starts_background_task(runtime, monkeypatch):
-    content_id = draft(runtime)
-    def fail():
-        raise OSError("disk full")
-    monkeypatch.setattr(runtime.manager, "_save_contents", fail)
-    tasks = BackgroundTasks()
-    with pytest.raises(HTTPException) as error:
-        await runtime.web.publish_content(runtime.web.PublishRequest(content_id=content_id, auto_publish=False, review_confirmed=True, ai_usage="none"), tasks)
-    assert error.value.status_code == 500
-    assert not tasks.tasks
-    assert not runtime.poster.calls
+        payload = {"title": "离线笔记", "content": "正文"}
+        assert (await client.post("/api/content", json=payload)).status_code == 401
+        response = await client.post("/api/content", json=payload, headers={"Authorization": "Bearer test-access-token"})
+    assert response.status_code == 200
+    assert response.json()["data"]["status"] == "draft"
 
 
 def test_web_restart_requires_verification_for_interrupted_tasks(runtime):
@@ -439,41 +253,14 @@ def test_hotspot_model_failure_cannot_return_fallback_payload(runtime, monkeypat
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("payload", [
-    {"auto_publish": True, "review_confirmed": True, "ai_usage": "none"},
-    {},
-    {"review_confirmed": True},
-    {"review_confirmed": True, "ai_usage": "unknown"},
-    {"review_confirmed": True, "ai_usage": "assisted"},
-])
-async def test_http_rejects_unattended_or_unreviewed_calls_before_io(runtime, payload):
-    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=runtime.web.app), base_url="http://localhost") as client:
-        response = await client.post("/api/publish", json={"title": "标题", "content": "正文", **payload})
-        assert response.status_code == 400
-    runtime.web.ensure_browser_runtime.assert_not_awaited()
-    assert not runtime.manager.list_contents()
-    assert not runtime.poster.calls
-
-
-@pytest.mark.asyncio
-async def test_api_allows_reviewed_ai_draft_for_manual_fill(runtime):
-    tasks = BackgroundTasks()
-    request = runtime.web.PublishRequest(content_id=draft(runtime), review_confirmed=True,
-                                         ai_usage="assisted", ai_disclosure_confirmed=True)
-    result = await runtime.web.publish_content(request, tasks)
-    await tasks()
-    assert result["auto_publish"] is False
-    assert runtime.poster.calls[0]["auto_publish"] is False
-
-
-@pytest.mark.asyncio
-async def test_core_blocks_legacy_autopublish_before_browser_io(runtime, monkeypatch):
+@pytest.mark.parametrize("automatic", [True, False])
+async def test_core_blocks_browser_fill_before_browser_io(runtime, monkeypatch, automatic):
     monkeypatch.setenv("XHS_ENABLE_STEALTH_SCRIPT", "true")
     monkeypatch.setenv("XHS_ENABLE_FORCE_DOM_ACTIONS", "true")
     poster = runtime.poster_class.__new__(runtime.poster_class)
     poster.ensure_browser = AsyncMock()
     with pytest.raises(PublicationNeedsReview, match="自动提交已停用"):
-        await poster.post_article("标题", "正文", [], auto_publish=True)
+        await poster.post_article("标题", "正文", [], auto_publish=automatic)
     poster.ensure_browser.assert_not_awaited()
     assert not poster._allow_force_dom_actions(manual_mode=True)
 
@@ -656,3 +443,65 @@ def test_hotspot_builder_keeps_sources_and_avoids_second_marketing_generation(ru
     assert payload["content"] == "待核实正文"
     assert payload["source_url"] == "https://example.com/list"
     assert payload["reference_snippets"] == snippets
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("automatic", [True, False])
+async def test_old_poster_entrypoints_never_start_a_session(automatic):
+    from src.core.content_publisher import ContentPublisher
+    from src.core.write_xiaohongshu_tep import XiaohongshuPoster
+    from src.core.xiaohongshu_poster_v2 import XiaohongshuPosterV2, quick_publish, with_browser_session
+
+    callback = AsyncMock()
+    publisher = ContentPublisher()
+    v2 = XiaohongshuPosterV2()
+    old = XiaohongshuPoster()
+    for call in (old.initialize(), old.ensure_browser(), old.login("test"),
+                 old.post_article("标题", "正文", auto_publish=automatic),
+                 v2.start_session(), v2.login("test"),
+                 v2.post_article("标题", "正文", auto_publish=automatic),
+                 quick_publish("test", "标题", "正文", auto_publish=automatic),
+                 with_browser_session(callback), publisher.initialize(object()),
+                 publisher.publish_article("标题", "正文", auto_publish=automatic)):
+        with pytest.raises(PublicationNeedsReview, match="自动提交已停用"):
+            await call
+    with pytest.raises(PublicationNeedsReview):
+        old.attach_browser_session(page=callback)
+    with pytest.raises(PublicationNeedsReview):
+        async with v2:
+            pytest.fail("must not start a session")
+    assert not (await v2.get_login_status())["logged_in"]
+    callback.assert_not_called()
+
+
+def test_disabled_profile_import_leaves_browser_and_disk_alone(tmp_path, qt_application):
+    from src.core.processor.chrome_session_import import ChromeSessionImportThread
+    from src.core.services.chrome_login_state_service import import_login_state_from_system_chrome
+
+    with pytest.raises(PublicationNeedsReview):
+        import_login_state_from_system_chrome(
+            target_storage_dir=str(tmp_path/"export"), chrome_user_data_dir=str(tmp_path/"profile"),
+            allow_manual_wait=True, allow_when_chrome_running=True)
+    errors, results = [], []
+    worker = ChromeSessionImportThread(phone="test", chrome_user_data_dir=str(tmp_path/"profile"))
+    worker.error.connect(errors.append)
+    worker.finished.connect(results.append)
+    worker.run()
+    assert len(errors) == 1 and "已停用" in errors[0] and not results
+    assert not list(tmp_path.iterdir())
+
+
+@pytest.mark.asyncio
+async def test_web_does_not_read_return_or_delete_legacy_sessions(runtime):
+    web = runtime.web
+    old_file = runtime.directory / "sessions.json"
+    previous = '{"old": {"browser_data": "old-browser-state"}}'
+    old_file.write_text(previous)
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=web.app), base_url="http://localhost") as client:
+        assert (await client.get("/api/sessions")).status_code == 410
+        assert (await client.delete("/api/sessions/old")).status_code == 410
+        status = (await client.get("/api/status")).json()["data"]
+        assert status["current_session"] is None
+        assert not status["logged_in"] and not status["browser_ready"]
+        assert "old-browser-state" not in json.dumps(status)
+    assert old_file.read_text() == previous

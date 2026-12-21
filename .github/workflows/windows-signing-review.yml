@@ -1,0 +1,95 @@
+name: Windows signing review
+on:
+  push:
+    branches: [review/windows-signing-rc3]
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  review:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    environment: windows-signing-review
+    env:
+      QT_QPA_PLATFORM: offscreen
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.12'
+      - name: Verify source and install dependencies
+        run: |
+          if ((git rev-parse HEAD) -ne $env:GITHUB_SHA) { throw 'Source mismatch' }
+          python -m pip install -r requirements.txt -r requirements-build.txt pytest pytest-asyncio
+      - name: Run maintained tests
+        run: python scripts/test_release.py
+      - name: Build standalone Windows application
+        run: python scripts/build_nuitka.py --clean --assume-yes --output-dir dist-nuitka
+      - name: Verify unsigned binary and version
+        id: binary
+        run: |
+          $apps = @(Get-ChildItem 'dist-nuitka/*.dist/XHS-AI-Publisher.exe' -File)
+          if ($apps.Count -ne 1) { throw 'Expected one executable' }
+          $app = $apps[0]
+          $version = python -c "from scripts.build_nuitka import VERSION, windows_version; print(windows_version(VERSION))"
+          if ($version -ne '2.0.0.3' -or $app.VersionInfo.ProductName -cne 'XHS-AI-Publisher' -or
+              $app.VersionInfo.ProductVersion -ne $version -or $app.VersionInfo.FileVersion -ne $version) {
+            throw 'Unexpected product metadata'
+          }
+          "exe=$($app.FullName)" >> $env:GITHUB_OUTPUT
+          "version=$version" >> $env:GITHUB_OUTPUT
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        id: unsigned
+        with:
+          name: signing-input-${{ github.run_attempt }}
+          path: ${{ steps.binary.outputs.exe }}
+          if-no-files-found: error
+          retention-days: 1
+      - name: Submit for test signing with GitHub provenance
+        id: signing
+        uses: signpath/github-action-submit-signing-request@f6fab66967157cd0cb21458b70a4dcf0d0c273eb # v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: 067ef8ba-ad6d-465e-a4c9-12662c8ccfc2
+          project-slug: xhs_ai_publisher
+          signing-policy-slug: test-signing
+          artifact-configuration-slug: windows-github-zip
+          github-artifact-id: ${{ steps.unsigned.outputs.artifact-id }}
+          parameters: |
+            version: "${{ steps.binary.outputs.version }}"
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 1200
+          output-artifact-directory: signed-windows
+      - name: Verify the test certificate and exercise the signed app
+        env:
+          APP: ${{ steps.binary.outputs.exe }}
+          XHS_DATA_DIR: ${{ runner.temp }}/signed-review-data
+        run: |
+          $file = Get-Item 'signed-windows/XHS-AI-Publisher.exe'
+          $sig = Get-AuthenticodeSignature -LiteralPath $file.FullName
+          if ($sig.SignerCertificate.Thumbprint -ne '1F015808C8F38C3F6F2BB53CE2F0145ACBC29C5A') { throw 'Unexpected test certificate' }
+          # Use the pinned test leaf only for this verification. Never modify the trust store.
+          python -m pip install lief==1.0.0
+          if ($LASTEXITCODE) { throw 'Cannot install PE verifier' }
+          python -c "import lief; b=lief.PE.parse('signed-windows/XHS-AI-Publisher.exe'); assert len(b.signatures)==1 and b.verify_signature(lief.PE.Signature.VERIFICATION_CHECKS.HASH_ONLY)==lief.PE.Signature.VERIFICATION_FLAGS.OK"
+          if ($LASTEXITCODE) { throw 'Invalid Authenticode image digest' }
+          $bytes = [IO.File]::ReadAllBytes($file.FullName)
+          $pe = [BitConverter]::ToInt32($bytes,60)
+          $pos = [BitConverter]::ToInt32($bytes,($pe+168))
+          $size = [BitConverter]::ToInt32($bytes,$pos)
+          $cms = [Security.Cryptography.Pkcs.SignedCms]::new()
+          $cms.Decode([byte[]]$bytes[($pos+8)..($pos+$size-1)])
+          $cms.CheckSignature($true)
+          if ($cms.SignerInfos.Count -ne 1 -or $cms.SignerInfos[0].Certificate.Thumbprint -ne $sig.SignerCertificate.Thumbprint) { throw 'Signer mismatch' }
+          Copy-Item -LiteralPath $file.FullName -Destination $env:APP -Force
+          $env:QT_QPA_FONTDIR = Join-Path (Split-Path $env:APP) 'assets/fonts'
+          $p = Start-Process -FilePath $env:APP -ArgumentList '--smoke-test' -PassThru
+          $null = $p.Handle
+          if (!$p.WaitForExit(180000)) { $p.Kill(); throw 'Smoke test timeout' }
+          $p.Refresh()
+          if ($p.ExitCode -ne 0) { throw 'Signed executable failed' }
+          Get-FileHash $env:APP -Algorithm SHA256 | Format-List

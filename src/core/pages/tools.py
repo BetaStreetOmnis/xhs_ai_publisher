@@ -12,7 +12,6 @@ from PyQt5.QtGui import QPixmap
 
 from src.core.alert import TipWindow
 from .database_management import DatabaseManagementPage
-from src.core.ui.qt_font import get_ui_text_font_family_css
 
 
 class VideoProcessThread(QThread):
@@ -142,49 +141,23 @@ class ToolsPage(QWidget):
         self.download_thread = None
         self.batch_download_thread = None
         self.video_process_thread = None
-        self.progress_label = None  # 添加进度标签属性
 
     def setup_ui(self):
         """设置UI"""
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setContentsMargins(22, 12, 22, 16)
         layout.setSpacing(0)
 
         # 创建选项卡容器
         tab_widget = QTabWidget()
-        tab_widget.setStyleSheet("""
-            QTabWidget::pane {
-                border: none;
-                background-color: #f8f9fa;
-            }
-            QTabWidget::tab-bar {
-                alignment: center;
-            }
-            QTabBar::tab {
-                background-color: #e9ecef;
-                color: #495057;
-                padding: 8px 16px;
-                margin-right: 2px;
-                border-top-left-radius: 4px;
-                border-top-right-radius: 4px;
-                font-weight: bold;
-            }
-            QTabBar::tab:selected {
-                background-color: white;
-                color: #2c3e50;
-            }
-            QTabBar::tab:hover {
-                background-color: #dee2e6;
-            }
-        """)
-
+        tab_widget.setMinimumHeight(320)
         # 添加视频工具选项卡
         video_tools_widget = self.create_video_tools_widget()
-        tab_widget.addTab(video_tools_widget, "🎬 视频工具")
+        tab_widget.addTab(video_tools_widget, "视频工具")
 
         # 添加数据库管理选项卡
         database_widget = DatabaseManagementPage(self)
-        tab_widget.addTab(database_widget, "🛠️ 数据库管理")
+        tab_widget.addTab(database_widget, "数据库管理")
 
         # 将选项卡添加到主布局
         layout.addWidget(tab_widget)
@@ -199,30 +172,6 @@ class ToolsPage(QWidget):
         # 创建滚动区域
         scroll_area = QScrollArea()
         scroll_area.setWidgetResizable(True)
-        scroll_area.setStyleSheet("""
-            QScrollArea {
-                border: none;
-                background-color: transparent;
-            }
-            QScrollBar:vertical {
-                border: none;
-                background: #f1f1f1;
-                width: 8px;
-                margin: 0px;
-            }
-            QScrollBar::handle:vertical {
-                background: #888;
-                min-height: 20px;
-                border-radius: 4px;
-            }
-            QScrollBar::add-line:vertical {
-                height: 0px;
-            }
-            QScrollBar::sub-line:vertical {
-                height: 0px;
-            }
-        """)
-
         # 创建内容容器
         content_widget = QWidget()
         content_layout = QVBoxLayout(content_widget)
@@ -231,93 +180,28 @@ class ToolsPage(QWidget):
 
         # 创建视频去水印工具区域
         watermark_frame = QFrame()
-        watermark_frame.setStyleSheet(f"""
-            QFrame {{
-                padding: 8px;  /* 减小内边距 */
-                background-color: white;
-                border: none;
-                border-radius: 8px;
-            }}
-            QLabel {{
-                font-family: {get_ui_text_font_family_css()};
-                font-size: 12pt;
-                color: #2c3e50;
-            }}
-            QLineEdit {{
-                font-family: {get_ui_text_font_family_css()};
-                padding: 4px;  /* 减小输入框内边距 */
-                font-size: 12pt;
-                border: 1px solid #ddd;
-                border-radius: 4px;
-                background-color: white;
-            }}
-            QPushButton {{
-                font-family: {get_ui_text_font_family_css()};
-                padding: 6px;  /* 减小按钮内边距 */
-                font-size: 14pt;
-                font-weight: bold;
-                background-color: #4a90e2;
-                color: white;
-                border: none;
-                border-radius: 4px;
-                margin-top: 8px;  /* 减小上边距 */
-            }}
-            QPushButton:hover {{
-                background-color: #357abd;
-            }}
-        """)
         watermark_layout = QVBoxLayout(watermark_frame)
-        watermark_layout.setSpacing(3)  # 减小组件间距
-        watermark_layout.setContentsMargins(8, 3, 8, 3)  # 减小内边距
+        watermark_layout.setSpacing(12)
+        watermark_layout.setContentsMargins(12, 16, 12, 12)
 
         # 添加标题
-        title_label = QLabel("⚡ 视频平台水印去除工具")
-        title_label.setStyleSheet("""
-            font-size: 16pt;
-            font-weight: bold;
-            color: #2c3e50;
-            margin-bottom: 8px;  /* 减小下边距 */
-        """)
+        title_label = QLabel("视频平台水印去除工具")
+        title_label.setObjectName("pageTitle")
         watermark_layout.addWidget(title_label)
 
         url_input = QTextEdit()
-        url_input.setPlaceholderText("请输入平台对应的 URL 地址 ~")
-        url_input.setMinimumWidth(600)
-        url_input.setFixedHeight(40)  # 设置固定高度为35px
-        url_input.setStyleSheet("""
-            QTextEdit {
-                padding: 4px;  /* 减小内边距 */
-                font-size: 12pt;
-                border: 1px solid #ddd;
-                border-radius: 4px;
-                background-color: white;
-                min-width: 600px;
-                max-height: 40px;  /* 限制最大高度 */
-            }
-        """)
+        url_input.setPlaceholderText("粘贴视频链接")
+        url_input.setFixedHeight(72)
+        url_input.setAcceptRichText(False)
         watermark_layout.addWidget(url_input)
 
         # 处理按钮
-        process_btn = QPushButton("⚡ 开始处理")
-        process_btn.setStyleSheet("""
-            QPushButton {
-                padding: 6px;  /* 减小内边距 */
-                font-size: 14pt;
-                font-weight: bold;
-                background-color: #4a90e2;
-                color: white;
-                border: none;
-                border-radius: 4px;
-                margin-top: 8px;  /* 减小上边距 */
-            }
-            QPushButton:hover {
-                background-color: #357abd;
-            }
-        """)
+        process_btn = QPushButton("开始处理")
+        process_btn.setProperty("primary", True)
         self.url_input = url_input
         self.process_btn = process_btn  # 保存为类属性
         process_btn.clicked.connect(self.process_video)
-        watermark_layout.addWidget(process_btn)
+        watermark_layout.addWidget(process_btn, 0, Qt.AlignRight)
 
         # 在process_btn下方添加进度标签
         self.progress_label = QLabel("")
@@ -334,27 +218,6 @@ class ToolsPage(QWidget):
 
         # 创建结果展示区域
         result_frame = QFrame()
-        result_frame.setStyleSheet(f"""
-            QFrame {{
-                margin-top: 8px;
-                padding: 12px;
-                background-color: white;
-                border: none;
-            }}
-            QLabel {{
-                font-family: {get_ui_text_font_family_css()};
-                color: #2c3e50;
-                border: none;
-            }}
-            QTextEdit {{
-                font-family: {get_ui_text_font_family_css()};
-                font-size: 11pt;
-                line-height: 1.4;
-                padding: 8px;
-                background-color: white;
-                border: none;
-            }}
-        """)
         result_layout = QVBoxLayout(result_frame)
         result_layout.setSpacing(2)  # 减小组件间距
         result_layout.setContentsMargins(0, 0, 0, 0)
@@ -363,30 +226,14 @@ class ToolsPage(QWidget):
         self.result_layout = result_layout
 
         # 添加结果标题
-        result_title = QLabel("📋 解析结果")
-        result_title.setStyleSheet("""
-            font-size: 16pt;
-            font-weight: bold;
-            color: #1a1a1a;
-            border: none;
-            margin-bottom: 5px;  /* 减小下边距 */
-        """)
+        result_title = QLabel("解析结果")
+        result_title.setObjectName("pageTitle")
         result_layout.addWidget(result_title)
 
         # 创建结果文本展示区
         self.result_text = QTextEdit()
         self.result_text.setReadOnly(True)
-        self.result_text.setStyleSheet(f"""
-            QTextEdit {{
-                font-family: {get_ui_text_font_family_css()};
-                font-size: 11pt;
-                line-height: 1.5;  /* 减小行高 */
-                padding: 10px;  /* 减小内边距 */
-                background-color: white;
-                border: none;
-            }}
-        """)
-        self.result_text.setMinimumHeight(300)  # 减小最小高度
+        self.result_text.setMinimumHeight(155)
         result_layout.addWidget(self.result_text)
 
         # 将结果区域添加到水印工具布局中
@@ -445,7 +292,7 @@ class ToolsPage(QWidget):
 
     def reset_ui_state(self):
         """重置UI状态"""
-        self.process_btn.setText("⚡ 开始处理")
+        self.process_btn.setText("开始处理")
         self.process_btn.setEnabled(True)
         if self.progress_label is not None:
             self.progress_label.setText("")
@@ -763,7 +610,7 @@ class ToolsPage(QWidget):
                 item.widget().deleteLater()
         
         # 重新添加结果标题
-        result_title = QLabel("📋 解析结果")
+        result_title = QLabel("解析结果")
         result_title.setStyleSheet("""
             font-size: 16pt;
             font-weight: bold;

@@ -59,11 +59,19 @@ class WechatArticleImportThread(QThread):
             if self.max_images > 0:
                 images = images[: self.max_images]
 
+            blocks = []
+            for kind, value in getattr(article, "blocks", ()):
+                if kind == "image":
+                    if value not in images:
+                        continue
+                    value = images.index(value)
+                blocks.append((kind, value))
             self.finished.emit(
                 {
                     "url": article.url,
                     "title": article.title,
                     "content": article.content_text,
+                    "blocks": tuple(blocks),
                     "author": article.author,
                     "publish_time": article.publish_time,
                     "image_urls": images,

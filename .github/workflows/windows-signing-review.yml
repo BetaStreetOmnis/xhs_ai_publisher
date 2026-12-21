@@ -24,10 +24,12 @@ jobs:
       - name: Verify source and install dependencies
         run: |
           if ((git rev-parse HEAD) -ne $env:GITHUB_SHA) { throw 'Source mismatch' }
-          python -m pip install -r requirements.txt -r requirements-build.txt pytest pytest-asyncio
+          python -m pip install -r requirements.txt -r requirements-build.txt nuitka==4.4.4 pytest pytest-asyncio
       - name: Run maintained tests
         run: python scripts/test_release.py
       - name: Build standalone Windows application
+        env:
+          XHS_WINDOWS_REVIEW_BUILD: "1"
         run: python scripts/build_nuitka.py --clean --assume-yes --output-dir dist-nuitka
       - name: Verify unsigned binary and version
         id: binary

@@ -131,6 +131,9 @@ def build_command(args: argparse.Namespace) -> list[str]:
     system = platform.system()
     if system == "Windows":
         version = windows_version(VERSION)
+        # Use the Acer-tested toolchain and limit memory use on hosted runners.
+        if os.getenv("XHS_WINDOWS_REVIEW_BUILD") == "1":
+            cmd.extend(["--mingw64", "--jobs=3", "--lto=no"])
         cmd.extend([
             f"--product-name={APP_NAME}",
             f"--product-version={version}",

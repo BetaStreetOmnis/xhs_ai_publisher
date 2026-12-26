@@ -1,0 +1,11 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 使用手册与在线试用
+    url: https://xhs.koudaimao.top/guide
+    about: 先查看安装、模型配置、MCP 和常见问题说明
+  - name: 在线排版试用
+    url: https://xhs.koudaimao.top/template
+    about: 不安装桌面端也可以先试用模板和图片导出
+  - name: 商业定制咨询
+    url: https://github.com/BetaStreetOmnis/xhs_ai_publisher/issues/new?template=commercial_custom.yml
+    about: 品牌模板、私有工作流或部署支持请使用商业咨询表单

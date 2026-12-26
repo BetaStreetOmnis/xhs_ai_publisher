@@ -1,0 +1,60 @@
+name: Bug 反馈
+description: 报告可复现的安装、排版、导出或浏览器辅助问题
+title: "[Bug] "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        先查看[使用手册](https://xhs.koudaimao.top/guide)。请不要在表单中填写 API Key、登录 Cookie、手机号或完整个人草稿。
+  - type: input
+    id: version
+    attributes:
+      label: 程序版本或提交号
+      placeholder: v2.0.0-rc.3 / commit SHA
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: 系统与架构
+      options:
+        - Windows x64
+        - macOS Apple Silicon
+        - macOS Intel
+        - Linux x64
+        - 在线试用 / MCP
+    validations:
+      required: true
+  - type: dropdown
+    id: run_mode
+    attributes:
+      label: 运行方式
+      options:
+        - 预编译桌面包
+        - 从源码运行
+        - 在线试用
+        - MCP 客户端
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      description: 请按顺序描述操作，以及预期结果和实际结果
+      placeholder: |
+        1. ...
+        2. ...
+        预期：...
+        实际：...
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: 脱敏报错日志
+      description: 只贴相关几行。删除 API Key、Cookie、手机号、邮箱、文件路径和私密内容
+      render: text
+    validations:
+      required: true

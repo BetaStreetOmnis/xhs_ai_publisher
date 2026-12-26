@@ -1,6 +1,6 @@
 # Release Build
 
-This project can be packaged with Nuitka in standalone mode. Build each operating system on that operating system; do not rely on cross-compilation for desktop releases.
+The release workflow uses Nuitka on Windows and Linux and PyInstaller on both macOS architectures. Run the native builds on their respective target systems.
 
 ## Supported Python
 
@@ -8,7 +8,7 @@ Use Python 3.10–3.12. Python 3.11 or 3.12 is recommended.
 
 Python 3.13 is not currently recommended for this project because PyQt5 and the test environment can fail in that runtime.
 
-## Install Build Dependencies
+## Windows and Linux build dependencies
 
 ```bash
 python -m venv venv
@@ -44,28 +44,27 @@ Print the command without running Nuitka:
 python scripts/build_nuitka.py --dry-run
 ```
 
-On macOS, the default output directory is under `/tmp/xhs-nuitka-dist`. This avoids local Finder/provenance extended attributes in project directories breaking the mandatory app signing step. To force a project-local output directory:
+## macOS
+
+Use a clean Python 3.11 environment on the target architecture. Intel macOS may need Rust, Xcode command line tools and OpenSSL development files for a source build of cryptography. The Intel CI job locates OpenSSL using Homebrew. Keep PyQt5 at the tested version in requirements.txt. The macOS spec uses the release number for CFBundleShortVersionString, the Apple candidate format for CFBundleVersion (for example, 2.0.0fc3) and the full project version in CFBundleGetInfoString.
 
 ```bash
-python scripts/build_nuitka.py --clean --output-dir dist-nuitka
+python -m pip install -r requirements.txt -r requirements-macos.txt
+bash scripts/package_macos.sh dist-macos
+dist-macos/XHS-AI-Publisher.app/Contents/MacOS/XHS-AI-Publisher --smoke-test
 ```
 
-## Output
+A local review bundle is ad hoc signed. It can fail Gatekeeper. Use an isolated hosted runner for the production path. In the protected GitHub environment `macos-signing-release`, configure secrets `MAC_CERT_P12_BASE64`, `MAC_CERT_PASSWORD` and `APPLE_API_KEY_BASE64` (App Store Connect team API key in P8 format). Set variables `MAC_SIGN_IDENTITY` (full Developer ID Application identity), `APPLE_KEY_ID` and `APPLE_ISSUER_ID`. Keep private material out of git and logs. Require approval and restrict the environment to protected release tags.
 
-Nuitka writes outputs under:
+On a version tag the build signs the application and nested code, waits for an accepted notarization result, staples the ticket and checks the extracted bundle with codesign, stapler and Gatekeeper. Both architectures must pass.
 
-```text
-macOS: /tmp/xhs-nuitka-dist/
-Windows/Linux: dist-nuitka/
-```
+## Review and draft
 
-The first release target is standalone/onedir, not onefile. On macOS, Nuitka uses `app-dist`, which is standalone-style output packaged as a `.app` bundle because PyQt5 requires app mode in current Nuitka releases.
+Use **Desktop release candidate** on a branch, or push the designated `review/rc3-packages` branch for a review run. The `desktop-build` environment needs no secrets. The workflow runs offline regressions, smoke-tests the source and each extracted archive, requires all four package names and writes `SHA256SUMS.txt`. Branch runs only produce Actions artifacts.
 
-Onefile can be tested later:
+For full local integration tests install the complete Playwright Chromium package with `python -m playwright install chromium` and set `PLAYWRIGHT_BROWSERS_PATH` consistently for installation and tests. The persistent profile test checks for the browser executable as well as the headless shell.
 
-```bash
-python scripts/build_nuitka.py --clean --onefile
-```
+Only an exact version tag can open a new GitHub draft. First review [Windows signing](windows-signing.md), both Mac identities and the matching release notes. The draft job verifies checksums and the tag target. Publication stays manual. Never replace an existing public tag to retry a release.
 
 ## Runtime Data
 

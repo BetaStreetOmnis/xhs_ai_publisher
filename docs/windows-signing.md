@@ -1,6 +1,6 @@
 # Code signing policy
 
-The local Windows v2.0.0-rc.3 review build is unsigned. On a Windows 11 test PC, Smart App Control blocked its executable before startup. The source build passed the sample editing and export checks. Only releases explicitly marked as signed in their release notes should be treated as signed.
+The local Windows v2.0.0-rc.3 review build is unsigned. On 2026-12-21 the extracted ZIP passed launch, editing, draft recovery and export tests on Windows 11 with Smart App Control already off. Application Control blocked an earlier unsigned build on 2026-12-14. Testing the signed ZIP with Smart App Control enabled remains pending. Only releases explicitly marked as signed in their release notes should be treated as signed.
 
 ## Release process
 
@@ -15,7 +15,9 @@ To remove the portable app, quit it and delete the extracted folder. Keep the da
 ## Maintainer setup
 
 1. Confirm the signing roles, multi-factor authentication, project eligibility and publication requirements in the [SignPath Foundation terms](https://signpath.org/terms). Apply using the [project application](https://signpath.org/apply). Add the required provider attribution once approved.
-2. Configure the project's default artifact definition using [windows-signpath.xml](windows-signpath.xml). Enable GitHub build verification and manual approval. Restrict source refs to reviewed branches and release tags.
-3. Set the GitHub Actions secret `SIGNPATH_API_TOKEN` for a submitter and the variables `SIGNPATH_ORGANIZATION_ID`, `SIGNPATH_PROJECT_SLUG` and `SIGNPATH_SIGNING_POLICY_SLUG`.
-4. For a review build, select the reviewed **branch** in Release Nuitka, leave `release_tag` empty and check `sign_windows`. Approve the request in SignPath after reviewing its source commit and product version. Verify the Windows artifact on a PC with Smart App Control enabled.
-5. After a successful review, set the repository variable `SIGNPATH_ENABLED=true` to require this step for Windows releases. Launch release builds from the exact tag being built. Signing failures stop the Windows job before release upload. The standalone upstream libraries still need compatibility testing.
+2. In SignPath, name the [artifact definition](windows-signpath.xml) `windows-github-zip`. Require GitHub provenance, manual approval and protected version tags. Review the commit, product and four-part file version before approval.
+3. In the protected GitHub environment `windows-signing-release`, set the submitter secret `SIGNPATH_API_TOKEN` and variables `SIGNPATH_ORGANIZATION_ID`, `SIGNPATH_PROJECT_SLUG`, `SIGNPATH_SIGNING_POLICY_SLUG`. Use an approved publicly trusted production policy. Keep test credentials in the separate review environment.
+4. A branch build creates unsigned test artifacts only. Version tags always require signing. A missing policy, `test-signing`, a tag/checkout mismatch or an invalid Authenticode status stops the Windows package. The workflow compares the extracted file to the signed executable and runs the isolated export smoke test.
+5. Before publishing the draft, verify the final ZIP on a Windows PC with Smart App Control enabled. Check the publisher, all extracted libraries and the sample export. Never lower host protection for an acceptance test.
+
+The [December test signing run](https://github.com/BetaStreetOmnis/xhs_ai_publisher/actions/runs/50775359289) used a test certificate. It does not establish public trust for any downloadable ZIP.

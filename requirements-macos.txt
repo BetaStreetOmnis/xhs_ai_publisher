@@ -1,0 +1,2 @@
+# Pinned to the PyQt5 build tested with the rc.3 macOS bundle.
+pyinstaller==6.22.3

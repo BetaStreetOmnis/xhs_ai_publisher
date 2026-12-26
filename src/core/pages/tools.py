@@ -156,7 +156,7 @@ class ToolsPage(QWidget):
         tab_widget.addTab(video_tools_widget, "视频工具")
 
         # 添加数据库管理选项卡
-        database_widget = DatabaseManagementPage(self)
+        database_widget = self.database_page = DatabaseManagementPage(self)
         tab_widget.addTab(database_widget, "数据库管理")
 
         # 将选项卡添加到主布局

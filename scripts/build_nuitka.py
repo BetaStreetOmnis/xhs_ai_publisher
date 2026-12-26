@@ -131,6 +131,7 @@ def build_command(args: argparse.Namespace) -> list[str]:
     system = platform.system()
     if system == "Windows":
         version = windows_version(VERSION)
+        cmd.extend(["--mingw64", "--jobs=3", "--lto=no"])
         cmd.extend([
             f"--product-name={APP_NAME}",
             f"--product-version={version}",

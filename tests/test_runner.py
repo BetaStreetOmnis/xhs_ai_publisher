@@ -12,7 +12,7 @@ import tempfile
 from datetime import datetime
 from pathlib import Path
 
-class TestRunner:
+class ProjectTestRunner:
     """测试运行器"""
     
     def __init__(self):
@@ -257,5 +257,5 @@ class TestRunner:
         print("  4. 查看覆盖率: python -m pytest tests/ --cov=src --cov-report=html")
 
 if __name__ == '__main__':
-    runner = TestRunner()
+    runner = ProjectTestRunner()
     runner.run_all_tests()

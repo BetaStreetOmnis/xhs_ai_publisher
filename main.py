@@ -302,6 +302,10 @@ class XiaohongshuUI(QMainWindow):
                                     QMessageBox.Yes | QMessageBox.No, QMessageBox.No) != QMessageBox.Yes:
                 event.ignore()
                 return
+        if not self.tools_page.database_page.prepare_shutdown():
+            TipWindow(self, "数据库操作尚未完成，请稍后再退出。").show()
+            event.ignore()
+            return
         print("关闭应用")
         try:
             # 停止提醒与草稿调度器

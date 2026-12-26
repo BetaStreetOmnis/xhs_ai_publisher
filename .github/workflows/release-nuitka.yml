@@ -1,99 +1,124 @@
-name: Release Nuitka
-
+name: Desktop release candidate
 on:
   workflow_dispatch:
-    inputs:
-      release_tag:
-        description: "Existing release tag to upload assets to, for example v1.0.0"
-        required: false
-        type: string
-      sign_windows:
-        description: "Request a signed Windows review build from SignPath"
-        type: boolean
-        default: false
   push:
-    tags:
-      - "v*"
+    tags: ["v*"]
+    branches: ["review/rc3-packages"]
 
 permissions:
-  contents: write
+  contents: read
+
+env:
+  PYTHONUTF8: "1"
+
+concurrency:
+  group: desktop-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   validate:
-    # Review builds produce artifacts only and do not depend on the home runner.
-    runs-on: ${{ fromJSON(((github.event_name == 'workflow_dispatch' && inputs.release_tag == '') || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository)) && '["ubuntu-22.04"]' || '["self-hosted","Linux","X64","chenhao-ci-x64","ubuntu-22.04"]') }}
+    runs-on: ubuntu-22.04
     env:
       QT_QPA_PLATFORM: offscreen
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ inputs.release_tag || github.ref }}
-      - uses: actions/setup-python@v5
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.11"
-      - name: Install dependencies
+      - name: Verify release tag and notes
+        if: github.ref_type == 'tag'
+        run: |
+          version=$(python -c 'from src.version import __version__; print(__version__)')
+          test "$GITHUB_REF_NAME" = "v$version"
+          test -s "docs/releases/$GITHUB_REF_NAME.md"
+      - name: Test desktop source
         run: |
           sudo apt-get update
-          sudo apt-get install -y libegl1 libopengl0
+          sudo apt-get install -y libegl1 libopengl0 libatomic1 libxcomposite1
           python -m pip install -r requirements.txt pytest pytest-asyncio
-      - name: Verify version matches release tag
-        env:
-          RELEASE_TAG: ${{ inputs.release_tag || github.ref_name }}
-          IS_TAG: ${{ startsWith(github.ref, 'refs/tags/') || inputs.release_tag != '' }}
-        run: |
-          python -c 'import os; from src.version import __version__; assert os.environ["IS_TAG"] != "true" or os.environ["RELEASE_TAG"] == "v" + __version__'
-      - name: Run maintained offline regression suite
-        run: python scripts/test_release.py
-      - name: Check source assets and template rendering
-        env:
-          XHS_DATA_DIR: ${{ runner.temp }}/xhs-source-smoke
-        run: python main.py --smoke-test
+          python scripts/test_release.py
+          XHS_DATA_DIR="$RUNNER_TEMP/xhs-source-smoke" python main.py --smoke-test
 
   build:
     needs: validate
     permissions:
       actions: read
-      contents: write
+      contents: read
     strategy:
       fail-fast: false
       matrix:
         include:
           - os: windows-latest
             artifact: windows-x64
+            signing: windows-signing-release
           - os: macos-15-intel
             artifact: macos-x64
-          - os: macos-14
+            signing: macos-signing-release
+          - os: macos-15
             artifact: macos-arm64
+            signing: macos-signing-release
           - os: ubuntu-22.04
             artifact: linux-x64
-
-    runs-on: ${{ fromJSON((startsWith(matrix.os, 'ubuntu-') && !(github.event_name == 'workflow_dispatch' && inputs.release_tag == '') && !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository)) && '["self-hosted","Linux","X64","chenhao-ci-x64","ubuntu-22.04"]' || format('["{0}"]', matrix.os)) }}
-
+            signing: desktop-build
+    runs-on: ${{ matrix.os }}
+    environment: ${{ github.ref_type == 'tag' && matrix.signing || 'desktop-build' }}
+    timeout-minutes: 120
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ inputs.release_tag || github.ref }}
-
-      - uses: actions/setup-python@v5
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: "3.11"
-
+          python-version: ${{ runner.os == 'Windows' && '3.12' || '3.11' }}
       - name: Install dependencies
+        shell: bash
         run: |
+          if [[ "$RUNNER_OS" == Linux ]]; then
+            sudo apt-get update
+            sudo apt-get install -y libegl1 libopengl0 libatomic1 libxcomposite1 patchelf
+          fi
+          deps=requirements-build.txt
+          if [[ "$RUNNER_OS" == macOS ]]; then deps=requirements-macos.txt; fi
+          if [[ "$RUNNER_OS" == macOS && "$(uname -m)" == x86_64 ]]; then
+            export OPENSSL_DIR="$(brew --prefix openssl@3)"
+            test -f "$OPENSSL_DIR/include/openssl/ssl.h"
+            rustc --version
+          fi
           python -m pip install --upgrade pip setuptools wheel
-          pip install -r requirements.txt
-          pip install -r requirements-build.txt
+          python -m pip install -r requirements.txt -r "$deps"
 
       - name: Build standalone
+        if: runner.os != 'macOS'
         run: python scripts/build_nuitka.py --clean --assume-yes --output-dir dist-nuitka
+
+      - name: Build Mac application and notarize for release tags
+        if: runner.os == 'macOS'
+        env:
+          RELEASE_BUILD: ${{ github.ref_type == 'tag' }}
+          MAC_CERT_P12_BASE64: ${{ secrets.MAC_CERT_P12_BASE64 }}
+          MAC_CERT_PASSWORD: ${{ secrets.MAC_CERT_PASSWORD }}
+          MAC_SIGN_IDENTITY: ${{ vars.MAC_SIGN_IDENTITY }}
+          APPLE_API_KEY_BASE64: ${{ secrets.APPLE_API_KEY_BASE64 }}
+          APPLE_KEY_ID: ${{ vars.APPLE_KEY_ID }}
+          APPLE_ISSUER_ID: ${{ vars.APPLE_ISSUER_ID }}
+        run: bash scripts/package_macos.sh dist-macos
 
       - name: Identify Windows signing input
         id: windows
         if: runner.os == 'Windows'
         shell: pwsh
         env:
-          REQUEST_SIGNATURE: ${{ inputs.sign_windows || (vars.SIGNPATH_ENABLED == 'true' && (startsWith(github.ref, 'refs/tags/') || inputs.release_tag != '')) }}
+          POLICY: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+          ORG: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          PROJECT: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          REQUEST_SIGNATURE: ${{ github.ref_type == 'tag' }}
         run: |
+          if ($env:REQUEST_SIGNATURE -eq 'true' -and
+              (!$env:POLICY -or $env:POLICY -eq "test-signing" -or !$env:ORG -or !$env:PROJECT)) {
+            throw "Production SignPath settings required"
+          }
           $apps = @(Get-ChildItem 'dist-nuitka/*.dist/XHS-AI-Publisher.exe' -File)
           if ($apps.Count -ne 1) { throw "Expected a single Windows executable" }
           $app = $apps[0]
@@ -112,7 +137,7 @@ jobs:
       - name: Stage only the project executable for SignPath
         id: unsigned
         if: steps.windows.outputs.sign == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: windows-signing-input-${{ github.run_attempt }}
           path: ${{ steps.windows.outputs.exe }}
@@ -121,12 +146,13 @@ jobs:
 
       - name: Request Windows signing and wait for approval
         if: steps.windows.outputs.sign == 'true'
-        uses: signpath/github-action-submit-signing-request@a2c5b60d9c75f073142b653c354b632eedce097b # v3
+        uses: signpath/github-action-submit-signing-request@f6fab66967157cd0cb21458b70a4dcf0d0c273eb # v3
         with:
           api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
           organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
           project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
           signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+          artifact-configuration-slug: windows-github-zip
           github-artifact-id: ${{ steps.unsigned.outputs.artifact-id }}
           parameters: |
             version: "${{ steps.windows.outputs.version }}"
@@ -150,20 +176,6 @@ jobs:
             throw "The Windows executable has no valid Authenticode signature"
           }
           Copy-Item -LiteralPath $signed.FullName -Destination $original.FullName -Force
-
-      - name: Check packaged application (Unix)
-        if: runner.os != 'Windows'
-        env:
-          XHS_DATA_DIR: ${{ runner.temp }}/xhs-package-smoke
-          QT_QPA_PLATFORM: offscreen
-        run: |
-          if [ "${{ runner.os }}" = "macOS" ]; then
-            app="dist-nuitka/XHS-AI-Publisher.app/Contents/MacOS/XHS-AI-Publisher"
-          else
-            app=$(find dist-nuitka -path '*.dist/XHS-AI-Publisher' -type f -print -quit)
-            test -n "$app"
-          fi
-          "$app" --smoke-test
 
       - name: Archive Windows artifact
         if: runner.os == 'Windows'
@@ -201,33 +213,92 @@ jobs:
           $process.Refresh()
           if ($null -eq $process.ExitCode -or $process.ExitCode -ne 0) { throw "First-note export failed: $($process.ExitCode)" }
 
-      - name: Archive Unix artifact
+
+      - name: Archive Unix application and test the extracted package
         if: runner.os != 'Windows'
+        env:
+          XHS_DATA_DIR: ${{ runner.temp }}/xhs-package-smoke
+          QT_QPA_PLATFORM: offscreen
+          ARCHIVE: XHS-AI-Publisher-${{ matrix.artifact }}.tar.gz
+          RELEASE_BUILD: ${{ github.ref_type == 'tag' }}
         run: |
           mkdir -p dist-release
-          if [ "${{ runner.os }}" = "macOS" ]; then
-            bundle="XHS-AI-Publisher.app"
+          stage=$(mktemp -d)
+          if [[ "$RUNNER_OS" == macOS ]]; then
+            bundle=XHS-AI-Publisher.app
+            test "$(uname -m)" = "${{ matrix.artifact == 'macos-arm64' && 'arm64' || 'x86_64' }}"
+            COPYFILE_DISABLE=1 tar -czf "dist-release/$ARCHIVE" -C dist-macos "$bundle"
+            tar -xzf "dist-release/$ARCHIVE" -C "$stage"
+            codesign --verify --deep --strict "$stage/$bundle"
+            if [[ "$RELEASE_BUILD" == true ]]; then
+              xcrun stapler validate "$stage/$bundle"
+              spctl --assess --type execute --verbose "$stage/$bundle"
+            fi
+            app="$stage/$bundle/Contents/MacOS/XHS-AI-Publisher"
           else
-            bundle=$(find dist-nuitka -maxdepth 1 -type d -name '*.dist' -print -quit)
-            bundle=$(basename "$bundle")
+            bundles=(dist-nuitka/*.dist)
+            test "${#bundles[@]}" -eq 1
+            bundle=$(basename "${bundles[0]}")
+            tar -czf "dist-release/$ARCHIVE" -C dist-nuitka "$bundle"
+            tar -xzf "dist-release/$ARCHIVE" -C "$stage"
+            app="$stage/$bundle/XHS-AI-Publisher"
           fi
-          test -d "dist-nuitka/$bundle"
-          tar -czf dist-release/XHS-AI-Publisher-${{ matrix.artifact }}.tar.gz -C dist-nuitka "$bundle"
+          "$app" --smoke-test
 
-      - name: Upload artifact
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: XHS-AI-Publisher-${{ matrix.artifact }}
           path: dist-release/*
-          retention-days: 30
+          if-no-files-found: error
+          retention-days: 14
 
-      - name: Upload release assets
-        if: startsWith(github.ref, 'refs/tags/') || inputs.release_tag != ''
-        uses: softprops/action-gh-release@v2
+  assemble:
+    needs: build
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          files: dist-release/*
-          tag_name: ${{ inputs.release_tag || github.ref_name }}
-          overwrite_files: true
-          prerelease: ${{ contains(inputs.release_tag || github.ref_name, '-') }}
-          make_latest: ${{ !contains(inputs.release_tag || github.ref_name, '-') }}
-          body_path: docs/releases/${{ inputs.release_tag || github.ref_name }}.md
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: XHS-AI-Publisher-*
+          path: packages
+          merge-multiple: true
+      - run: |
+          python3 scripts/release_manifest.py packages
+          cd packages && sha256sum -c SHA256SUMS.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: desktop-bundle
+          path: packages/*
+          retention-days: 14
+
+  draft:
+    if: github.ref_type == 'tag'
+    needs: assemble
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: desktop-bundle
+          path: packages
+      - name: Create a new draft only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          (cd packages && sha256sum -c SHA256SUMS.txt)
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_REF_NAME" --jq .sha)" = "$GITHUB_SHA"
+          notes="docs/releases/$GITHUB_REF_NAME.md"
+          options=()
+          if [[ "$GITHUB_REF_NAME" == *-* ]]; then options+=(--prerelease); fi
+          gh release create "$GITHUB_REF_NAME" --verify-tag --draft "${options[@]}" \
+            --title "$(head -n 1 "$notes" | sed 's/^# //')" --notes-file "$notes" packages/*

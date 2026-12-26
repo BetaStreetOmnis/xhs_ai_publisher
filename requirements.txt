@@ -1,4 +1,4 @@
-PyQt5>=5.15.10,<5.16
+PyQt5==5.15.11
 SQLAlchemy>=2.0.23
 playwright>=1.40.0
 requests>=2.31.0

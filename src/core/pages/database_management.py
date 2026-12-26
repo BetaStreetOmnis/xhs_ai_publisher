@@ -63,12 +63,30 @@ class DatabaseManagementPage(QWidget):
         super().__init__(parent)
         self.worker = None
         self.init_ui()
-        self.auto_check_timer = QTimer()
+        self.auto_check_timer = QTimer(self)
         self.auto_check_timer.timeout.connect(self.auto_health_check)
         
-        # 启动后自动检查一次
-        QTimer.singleShot(1000, self.auto_health_check)
-    
+        self.pending_check = QTimer(self)
+        self.pending_check.setSingleShot(True)
+        self.pending_check.timeout.connect(self.auto_health_check)
+        self._first_visit = True
+        self._closing = False
+
+    def showEvent(self, event):
+        super().showEvent(event)
+        if self._first_visit:
+            self._first_visit = False
+            self.pending_check.start(1000)
+
+    def prepare_shutdown(self):
+        # A parent window closing does not dispatch closeEvent to every child.
+        if self.worker and self.worker.isRunning():
+            return False
+        self._closing = True
+        self.pending_check.stop()
+        self.auto_check_timer.stop()
+        return True
+
     def init_ui(self):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(20, 20, 20, 20)
@@ -277,6 +295,8 @@ class DatabaseManagementPage(QWidget):
     
     def auto_health_check(self):
         """自动健康检查（静默）"""
+        if self._closing:
+            return
         if self.worker and self.worker.isRunning():
             return
         
@@ -364,7 +384,8 @@ class DatabaseManagementPage(QWidget):
         if success:
             QMessageBox.information(self, "操作完成", result)
             # 重新检查健康状态
-            QTimer.singleShot(1000, self.auto_health_check)
+            if not self._closing:
+                self.pending_check.start(1000)
         else:
             QMessageBox.warning(self, "操作失败", result)
     
@@ -421,12 +442,7 @@ class DatabaseManagementPage(QWidget):
             self.db_info_display.setText(f"获取数据库信息失败: {result}")
     
     def closeEvent(self, event):
-        """关闭事件"""
-        if self.auto_check_timer.isActive():
-            self.auto_check_timer.stop()
-        
-        if self.worker and self.worker.isRunning():
-            self.worker.terminate()
-            self.worker.wait()
-        
-        event.accept()
+        if self.prepare_shutdown():
+            super().closeEvent(event)
+        else:
+            event.ignore()

@@ -1,6 +1,7 @@
 """Check bundled fonts, writing rules and rendered templates without publishing."""
 
 import json
+import sys
 from pathlib import Path
 import tempfile
 
@@ -49,7 +50,7 @@ def check_first_note_export(window_class, destination):
 
 
 def run_release_smoke(window_class) -> None:
-    if "__compiled__" in globals():
+    if "__compiled__" in globals() or getattr(sys, "frozen", False):
         # Start only the packaged driver, with no browser, account or network.
         from playwright.sync_api import sync_playwright
         with sync_playwright() as playwright:

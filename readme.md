@@ -4,7 +4,7 @@
 
 <h1>小红书 AI 发布助手</h1>
 
-<p><strong>离线高颜值图文排版 · 公众号一稿三发（小红书 / 知乎 / X）· 桌面半自动辅助填写 · 在线 MCP 渲染</strong></p>
+<p><strong>一篇公众号文章，改成小红书图文、知乎长文和 X 短帖。每份都能单独改，单独导出。</strong></p>
 
 <p>
   <a href="https://github.com/BetaStreetOmnis/xhs_ai_publisher/stargazers">
@@ -22,9 +22,9 @@
 
 <p>
   <a href="#-桌面版下载与免安装方式">桌面版下载</a> ·
-  <a href="https://xhs-ai-publisher.pages.dev/">在线排版试用</a> ·
+  <a href="https://xhs.koudaimao.top/">在线排版试用</a> ·
   <a href="#-在线-mcp-接入">在线 MCP 接入</a> ·
-  <a href="https://xhs-ai-publisher.pages.dev/guide">使用手册</a> ·
+  <a href="https://xhs.koudaimao.top/guide">使用手册</a> ·
   <a href="#-社区与定制支持">社区与定制</a> ·
   <a href="readme_en.md">English</a>
 </p>
@@ -125,7 +125,7 @@
 
 ## 📦 桌面版下载与免安装方式
 
-- **免安装即刻体验（推荐先试）**：直接打开 [在线排版试用页](https://xhs-ai-publisher.pages.dev/) 免登录生成 `1080 × 1440` 图文，或在 AI 客户端接入下方 [在线 MCP 渲染](#-在线-mcp-接入)。
+- **免安装即刻体验（推荐先试）**：直接打开 [在线排版试用页](https://xhs.koudaimao.top/) 免登录生成 `1080 × 1440` 图文，或在 AI 客户端接入下方 [在线 MCP 渲染](#-在线-mcp-接入)。
 - **体验最新 rc.3 完整功能 / 避免系统未签名拦截**：推荐直接 [从源码运行](#️-从源码运行--本机-web)（Windows / macOS 两步脚本即可启动，无需关闭系统安全策略）。
 - **预编译桌面包说明**：下方公开安装包为已发布的 **v2.0.0-rc.2**（仍含旧版发布功能）；本文档截图与“一稿三发 / 摄影封面 / 历史草稿归档”对应 **rc.3 候选版源码**。详见 [rc.3 版本差异](docs/releases/v2.0.0-rc.3.md) · [全部版本](https://github.com/BetaStreetOmnis/xhs_ai_publisher/releases)。
 
@@ -136,7 +136,7 @@
 | **macOS** | Intel · `.tar.gz` | [下载 macOS Intel 版](https://github.com/BetaStreetOmnis/xhs_ai_publisher/releases/download/v2.0.0-rc.2/XHS-AI-Publisher-macos-x64.tar.gz) |
 | **Linux** | x64 · `.tar.gz` | [下载 Linux 版](https://github.com/BetaStreetOmnis/xhs_ai_publisher/releases/download/v2.0.0-rc.2/XHS-AI-Publisher-linux-x64.tar.gz) |
 
-> 升级前请退出旧程序并备份 `~/.xhs_system/`（或 `XHS_DATA_DIR`）。macOS 安装包未经 Apple 公证；Windows 若提示应用被系统代码完整性策略拦截，请保留系统防护并查看 [Code signing policy](docs/windows-signing.md) 或直接改用上方源码运行。
+> 升级前请退出旧程序并备份 `~/.xhs_system/`（或 `XHS_DATA_DIR`）。若 macOS 拦截旧版未公证的安装包，请使用源码或在线试用。Windows 若被 Smart App Control 或代码完整性策略拦截，请保留系统防护，双击源码包里的 `install.bat`，再运行 `启动程序.bat`，不要下载来路不明的替代文件。
 
 ---
 
@@ -149,14 +149,14 @@
   "mcpServers": {
     "xhs-online": {
       "type": "http",
-      "url": "https://api.haomiaodata.com/xhs/mcp"
+      "url": "https://api.xhs.otterview.ai/xhs/mcp"
     }
   }
 }
 ```
 
 接入后可直接对助手说：*“先查看可用的海报样式，再把这段文字排成一组图文，保留原文并给我图片下载链接。”*  
-完整参数说明与限制见 [在线 MCP 使用手册](https://xhs-ai-publisher.pages.dev/guide#web-mcp)，也可以直接打开 [在线排版试用页](https://xhs-ai-publisher.pages.dev/) 免登录体验。
+完整参数说明与限制见 [在线 MCP 使用手册](https://xhs.koudaimao.top/guide#web-mcp)，也可以直接打开 [在线排版试用页](https://xhs.koudaimao.top/) 免登录体验。
 
 ---
 
@@ -176,6 +176,16 @@
 - **知乎**：整理段落并保留图表与署名，支持在独立浏览器辅助填写正文，或导出带表格和图片引用的 Markdown。
 - **X**：默认准备带原文链接的短帖，支持网址预填、手动复制、改用全文以及复制配图。
 - 在网页发布后回到助手点「我已发布，关闭网页并继续」，即可标记进度并切换到下一稿；关闭前可通过「更多 → 导出三份」保存全部改稿与配图。
+
+### 3. 让千问帮你改一版（可选）
+
+已经写好文案？直接离线排版就行。需要 AI 帮忙起稿或润色时，可以使用已有模型，也可以[开通阿里云百炼（推荐链接）](https://www.aliyun.com/product/bailian?source=5176.29345612&userCode=arsbu2yd)。
+
+1. 在百炼控制台选择北京地域，[创建自己的 API Key](https://help.aliyun.com/zh/model-studio/get-api-key)。
+2. 打开桌面版「设置 → 模型配置」，选择「阿里云（通义千问）」。默认模型是 `qwen-plus`。其他地域请使用匹配的端点。
+3. 在本机填写密钥并点「保存配置」。用一小段素材试写，查看[配置截图](docs/assets/bailian-rc3.png)。
+
+通过推荐链接开通服务，项目可能获得推广返佣。模型调用费用和额度以阿里云为准。密钥只在本机填写，写稿素材会发送给所选模型服务。
 
 <details>
 <summary><strong>查看桌面辅助填写、AI 模型配置与提醒说明</strong></summary>
@@ -243,15 +253,12 @@ python main.py --smoke-test
 
 <div align="center">
 
-<p>欢迎扫码交流使用经验与模板创意。<br/>如需 <strong>环境安装排障、品牌专属图文模板定制、或私有内容工作流部署</strong>，可在群内或公众号留言联系。</p>
+<p>欢迎交流使用经验与模板创意。<br/>如需 <strong>环境安装排障、品牌专属图文模板定制、或私有内容工作流部署</strong>，可通过下方表单或公众号留言联系。</p>
+
+[反馈问题](https://github.com/BetaStreetOmnis/xhs_ai_publisher/issues/new/choose) · [咨询模板定制与部署](https://github.com/BetaStreetOmnis/xhs_ai_publisher/issues/new?template=commercial_custom.yml)
 
 <table>
 <tr>
-<td align="center" width="200">
-  <img src="images/wechat_qr.jpg" width="150" alt="微信交流群二维码" /><br/>
-  <strong>微信交流群</strong><br/>
-  <sub>扫码加入讨论</sub>
-</td>
 <td align="center" width="200">
   <img src="images/mp_qr.jpg" width="150" alt="公众号二维码" /><br/>
   <strong>公众号</strong><br/>

@@ -4,7 +4,7 @@
 
 <h1>Xiaohongshu AI Publisher</h1>
 
-<p><strong>Offline Editorial Layout · WeChat-to-3-Platform Adaptation (Xiaohongshu / Zhihu / X) · Assisted Desktop Form Filling · Hosted MCP</strong></p>
+<p><strong>One WeChat article, three editable drafts. Export Xiaohongshu cards, Zhihu Markdown and a short post for X.</strong></p>
 
 <p>
   <a href="https://github.com/BetaStreetOmnis/xhs_ai_publisher/stargazers">
@@ -22,9 +22,9 @@
 
 <p>
   <a href="#-desktop-downloads">Desktop Downloads</a> ·
-  <a href="https://xhs-ai-publisher.pages.dev/">Online Cover Studio</a> ·
+  <a href="https://xhs.koudaimao.top/">Online Cover Studio</a> ·
   <a href="#-hosted-mcp-server">Hosted MCP</a> ·
-  <a href="https://xhs-ai-publisher.pages.dev/guide">Website Guide</a> ·
+  <a href="https://xhs.koudaimao.top/guide">Website Guide</a> ·
   <a href="#-community--custom-support">Support</a> ·
   <a href="readme.md">简体中文</a>
 </p>
@@ -125,7 +125,7 @@
 
 ## 📦 Desktop Downloads
 
-- **Zero-install options (try first)**: Render `1080 × 1440` poster sets in your browser via the [Online Cover Studio](https://xhs-ai-publisher.pages.dev/), or connect Claude Code / Codex to the [Hosted MCP Server](#-hosted-mcp-server) below.
+- **Zero-install options (try first)**: Render `1080 × 1440` poster sets in your browser via the [Online Cover Studio](https://xhs.koudaimao.top/), or connect Claude Code / Codex to the [Hosted MCP Server](#-hosted-mcp-server) below.
 - **Full rc.3 features / unsigned binary fallback**: To use the latest rc.3 workflows immediately — or if Windows Code Integrity / macOS Gatekeeper blocks unsigned binaries — [run directly from source](#️-run-from-source--local-web-service) in two commands without lowering OS security settings.
 - **Release status**: The packages below are the published **v2.0.0-rc.2** preview builds (which still include older publishing features). The screenshots and rc.3 workflows on this page describe the **rc.3 source candidate**. See [Changes in rc.3](docs/releases/v2.0.0-rc.3.md) · [All releases](https://github.com/BetaStreetOmnis/xhs_ai_publisher/releases).
 
@@ -136,7 +136,7 @@
 | **macOS** | Intel · `.tar.gz` | [Download macOS x64](https://github.com/BetaStreetOmnis/xhs_ai_publisher/releases/download/v2.0.0-rc.2/XHS-AI-Publisher-macos-x64.tar.gz) |
 | **Linux** | x64 · `.tar.gz` | [Download Linux x64](https://github.com/BetaStreetOmnis/xhs_ai_publisher/releases/download/v2.0.0-rc.2/XHS-AI-Publisher-linux-x64.tar.gz) |
 
-> Quit older builds and back up `~/.xhs_system/` (or `XHS_DATA_DIR`) before upgrading. macOS builds are not Apple-notarized. If Windows blocks an unsigned executable, keep system protection enabled and see the [Code signing policy](docs/windows-signing.md) or run from source above.
+> Quit older builds and back up `~/.xhs_system/` (or `XHS_DATA_DIR`) before upgrading. If macOS blocks an older package, use the source or web editor. If Windows Smart App Control or code integrity blocks the unsigned executable, keep system protection enabled, run `install.bat`, then `启动程序.bat` from the source package. Do not download replacement files from unknown sources.
 
 ---
 
@@ -149,13 +149,13 @@ Connect an HTTP MCP client (such as Claude Code or Codex) to render your prepare
   "mcpServers": {
     "xhs-online": {
       "type": "http",
-      "url": "https://api.haomiaodata.com/xhs/mcp"
+      "url": "https://api.xhs.otterview.ai/xhs/mcp"
     }
   }
 }
 ```
 
-See the [MCP handbook](https://xhs-ai-publisher.pages.dev/guide#web-mcp) for tool schemas and quota limits, or try manual layout without sign-in in the [Online cover studio](https://xhs-ai-publisher.pages.dev/).
+See the [MCP handbook](https://xhs.koudaimao.top/guide#web-mcp) for tool schemas and quota limits, or try manual layout without sign-in in the [Online cover studio](https://xhs.koudaimao.top/).
 
 ---
 
@@ -172,6 +172,12 @@ See the [MCP handbook](https://xhs-ai-publisher.pages.dev/guide#web-mcp) for too
 - **Zhihu**: Preserves structure, tables and image captions; supports assisted web filling or Markdown export.
 - **X**: Prepares a short post with the source link, plus manual copy, full-text split and image copy actions.
 - After publishing manually on each site, mark progress in the dialog or export all three drafts with **更多 → 导出三份**.
+
+### 3. Optional editing with Qwen
+
+Layout and export work offline. For AI writing, use your existing provider or [open Alibaba Cloud Model Studio via the referral link](https://www.aliyun.com/product/bailian?source=5176.29345612&userCode=arsbu2yd). [Create a Beijing API key](https://help.aliyun.com/zh/model-studio/get-api-key). In **设置 → 模型配置**, choose **阿里云（通义千问）**, keep `qwen-plus`, enter the key locally and save. [View the settings screen](docs/assets/bailian-rc3.png).
+
+The project may receive a referral commission. Alibaba Cloud sets prices and quotas. AI writing sends the material you use to your selected provider.
 
 <details>
 <summary><strong>Form assistance, AI configuration and safety boundaries</strong></summary>
@@ -228,7 +234,7 @@ python main.py --smoke-test
 
 ## 💬 Community & Custom Support
 
-For setup assistance, brand-specific templates or private content workflow integration, reach out via [Issues](https://github.com/BetaStreetOmnis/xhs_ai_publisher/issues) or the WeChat community in the [Chinese README](readme.md#-社区与定制支持).
+For setup assistance, brand-specific templates or private content workflow integration, reach out via [Issues](https://github.com/BetaStreetOmnis/xhs_ai_publisher/issues) or the WeChat official account in the [Chinese README](readme.md#-社区与定制支持).
 
 <div align="center">
 

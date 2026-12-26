@@ -170,6 +170,7 @@
       color: #be123c;
     }
     .hero h1 {
+      white-space: pre-line;
       font-size: clamp(34px, 5vw, 56px);
       line-height: 1.14;
       letter-spacing: -0.03em;
@@ -437,6 +438,7 @@
       gap: 28px;
       box-shadow: var(--shadow-sm);
     }
+    .model-shell > * { min-width: 0; }
     .provider-tabs {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -476,7 +478,8 @@
       font-size: 12.5px;
       line-height: 1.7;
       overflow-x: auto;
-      white-space: pre;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
       margin-bottom: 14px;
     }
 
@@ -578,6 +581,20 @@
       .nav { display: none; }
       .dl-items { grid-template-columns: 1fr; }
     }
+    @media (max-width: 600px) {
+      .hero h1 { font-size: clamp(26px, 8vw, 34px); }
+      .model-shell { padding: 16px; gap: 18px; }
+      .provider-tab { padding: 10px; }
+      .provider-name { font-size: 12px; }
+      .provider-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .window-bar > :last-child { display: none; }
+      .topbar-inner { gap: 8px; padding: 0 14px; }
+      .brand { font-size: 14px; gap: 6px; }
+    }
+    @media (max-width: 360px) {
+      .topbar-actions .btn { display: none; }
+      .container { padding: 0 16px; }
+    }
   </style>
 </head>
 <body>
@@ -606,13 +623,11 @@
     <section class="hero">
       <div class="container">
         <div class="pill-row">
-          <span class="pill pill-live" data-i18n="badge_rc">v2.0.0-rc.3 · 公众号一稿三发上线</span>
+          <span class="pill pill-live" data-i18n="badge_rc">v2.0.0-rc.3 · 一稿三发预览</span>
           <span class="pill" data-i18n="badge_stars">GitHub 2.1k+ Stars · Apache-2.0 开源</span>
         </div>
-        <h1 data-i18n="hero_title">本机排好小红书图文，&#10;公众号链接一键一稿三发。</h1>
-        <p class="hero-sub" data-i18n="hero_sub">
-          100% 离线渲染 3:4 高清封面与多页正文长图，支持把微信公众号文章一键拆成小红书、知乎与 X 三份稿件。告别高风险后台代发，用可见独立浏览器辅助填表，最后由你亲自核对发布。
-        </p>
+        <h1 data-i18n="hero_title">一篇公众号文章，&#10;三份各有写法的草稿。</h1>
+        <p class="hero-sub" data-i18n="hero_sub">把自己的文章链接贴进桌面版，选出小红书的封面，保留知乎的长文，摘几句发到 X。每份都能单独改、单独导出，由你决定何时发布。</p>
         <div class="hero-cta">
           <a href="#studio" class="btn btn-accent" data-i18n="hero_btn1">免费试用：在线排一张 3:4 封面</a>
           <a href="#download" class="btn btn-ghost" data-i18n="hero_btn2">下载桌面客户端 (Win / Mac / Linux)</a>
@@ -622,7 +637,7 @@
         <div class="window-frame">
           <div class="window-bar">
             <div class="mac-dots"><span></span><span></span><span></span></div>
-            <span data-i18n="win_title">小红书 AI 发布助手 · v2.0.0-rc.3 桌面编辑器实拍</span>
+            <span data-i18n="win_title">小红书 AI 发布助手 · rc.3 编辑器实拍</span>
             <span>1080 × 1440</span>
           </div>
           <img src="assets/editor-rc3.png" alt="rc.3 桌面编辑器实拍截图" />
@@ -772,8 +787,8 @@
       <div class="container">
         <div class="sec-head">
           <div class="sec-eyebrow" data-i18n="mod_eyebrow">需要 AI 写作与润色时再用</div>
-          <h2 data-i18n="mod_title">30 秒生成桌面端模型配置（国内直连）</h2>
-          <p class="sec-desc" data-i18n="mod_desc">选好常用大模型厂商，一键复制右侧 .env 配置粘贴到桌面端「设置 → 模型配置」即可。</p>
+          <h2 data-i18n="mod_title">想让千问帮你改第一稿？</h2>
+          <p class="sec-desc" data-i18n="mod_desc">离线排版、导出都免费。需要 AI 写稿时，选一个模型，在桌面端「设置 → 模型配置」填入自己的密钥。</p>
         </div>
 
         <div class="model-shell">
@@ -785,11 +800,11 @@
               </button>
               <button type="button" class="provider-tab" data-provider="hunyuan">
                 <span class="provider-name">腾讯云 (混元)</span>
-                <span class="provider-tag">国内直连 · 新客额度</span>
+                <span class="provider-tag">国内直连</span>
               </button>
               <button type="button" class="provider-tab" data-provider="302ai">
                 <span class="provider-name">302.AI (多模型聚合)</span>
-                <span class="provider-tag">一个 Key 用全模型</span>
+                <span class="provider-tag">兼容接口</span>
               </button>
               <button type="button" class="provider-tab" data-provider="ollama">
                 <span class="provider-name">本机 Ollama (纯本地)</span>
@@ -797,20 +812,17 @@
               </button>
             </div>
             <div class="provider-note" id="providerNote">
-              新用户开通阿里云百炼可领免费体验额度，支持同一把 Key 接入通义文本与生图能力。
+              选「阿里云（通义千问）」后，默认用北京地域的 qwen-plus。请在本机填入同地域的 Key。通过此链接开通服务，项目可能获得推广返佣，费用和额度以阿里云为准。
             </div>
-            <div class="field" style="margin-bottom:14px;">
-              <label for="apiKeyInput" data-i18n="lbl_apikey">填入你的 API Key（仅在本地生成文本，不上传）</label>
-              <input id="apiKeyInput" class="input" type="text" placeholder="sk-xxxxxxxxxxxxxxxx" />
-            </div>
-            <a id="providerLink" href="https://bailian.console.aliyun.com/" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm">
-              前往官方控制台领取新客额度 ↗
+
+            <a id="providerLink" href="https://www.aliyun.com/product/bailian?source=5176.29345612&userCode=arsbu2yd" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm">
+              开通阿里云百炼（推荐链接） ↗
             </a>
           </div>
 
           <div>
             <div class="code-panel" id="envPreview"></div>
-            <button type="button" id="copyEnvBtn" class="btn btn-primary" data-i18n="btn_copy_env">一键复制 .env 配置</button>
+            <button type="button" id="copyEnvBtn" class="btn btn-primary" data-i18n="btn_copy_env">复制配置模板（不含密钥）</button>
           </div>
         </div>
       </div>
@@ -827,9 +839,7 @@
         <div class="dl-grid">
           <div class="dl-card">
             <h3 data-i18n="dl_free_t">开源社区版（Apache-2.0 免费）</h3>
-            <p style="font-size:14px;color:var(--ink-muted);margin-top:6px;" data-i18n="dl_free_d">
-              源码与 GitHub Release 安装包永久免费。当前公开安装包为 v2.0.0-rc.2，最新 rc.3 可直接从源码脚本一键启动。
-            </p>
+            <p style="font-size:14px;color:var(--ink-muted);margin-top:6px;" data-i18n="dl_free_d">当前公开下载为 rc.2。一稿三发和摄影排版属于 rc.3 候选版。</p>
             <div class="dl-items">
               <a class="dl-link" href="https://github.com/BetaStreetOmnis/xhs_ai_publisher/releases" target="_blank" rel="noopener noreferrer">
                 <div><strong>Windows x64</strong><span>ZIP · Nuitka 打包</span></div>
@@ -844,27 +854,25 @@
                 <span>↓</span>
               </a>
               <a class="dl-link" href="https://github.com/BetaStreetOmnis/xhs_ai_publisher" target="_blank" rel="noopener noreferrer">
-                <div><strong>源码一键运行 (rc.3)</strong><span>install.bat / install.sh</span></div>
+                <div><strong>查看 GitHub 源码</strong><span>install.bat / install.sh</span></div>
                 <span>↗</span>
               </a>
             </div>
-            <div class="warn-note" data-i18n="dl_warn">
-              升级前请先退出旧版并备份 ~/.xhs_system/ 数据目录；macOS 未经 Apple 公证，Windows 未签名包若被系统拦截请优先使用源码运行。
-            </div>
+            <div class="warn-note" data-i18n="dl_warn">升级前请备份 ~/.xhs_system/。如果系统拦截旧安装包，请保留系统防护，改用源码或在线试用。</div>
           </div>
 
-          <div class="pro-card">
+          <div class="pro-card" id="package-support">
             <div>
               <span class="pill pill-live" style="margin-bottom:14px;" data-i18n="pro_badge">省时间可选 · 个人维护支持</span>
-              <h3 style="font-size:20px;" data-i18n="pro_t">创作者懒人包 & 商业封面模板库</h3>
+              <h3 style="font-size:20px;" data-i18n="pro_t">桌面安装包与模板支持</h3>
               <ul>
                 <li data-i18n="pro_1">✓ 免折腾 Python / 浏览器驱动，解压即用指引</li>
-                <li data-i18n="pro_2">✓ 精选高点击科普 / 测评 / 种草扩展封面模板</li>
+                <li data-i18n="pro_2">✓ 科普、测评和好物分享封面模板</li>
                 <li data-i18n="pro_3">✓ 公众号一稿三发实战排版预设与模型排查</li>
               </ul>
             </div>
-            <a href="https://github.com/BetaStreetOmnis/xhs_ai_publisher/issues" target="_blank" rel="noopener noreferrer" class="btn btn-accent" data-i18n="pro_btn">
-              查看获取方式与更新日志 ↗
+            <a href="#download" class="btn btn-accent" data-package-link data-i18n="pro_btn">
+              查看安装包 ↗
             </a>
           </div>
         </div>
@@ -886,6 +894,8 @@
 
   <script>
     (function () {
+      const PACKAGE_DOWNLOAD_URL = "https://xhs.koudaimao.top/#downloads";
+
       const i18n = {
         zh: {
           brand: "小红书 AI 发布助手",
@@ -894,13 +904,13 @@
           nav_models: "30秒配模型",
           nav_download: "下载桌面端",
           nav_cta: "获取桌面端",
-          badge_rc: "v2.0.0-rc.3 · 公众号一稿三发上线",
+          badge_rc: "v2.0.0-rc.3 · 一稿三发预览",
           badge_stars: "GitHub 2.1k+ Stars · Apache-2.0 开源",
-          hero_title: "本机排好小红书图文，\n公众号链接一键一稿三发。",
-          hero_sub: "100% 离线渲染 3:4 高清封面与多页正文长图，支持把微信公众号文章一键拆成小红书、知乎与 X 三份稿件。告别高风险后台代发，用可见独立浏览器辅助填表，最后由你亲自核对发布。",
+          hero_title: "一篇公众号文章，\n三份各有写法的草稿。",
+          hero_sub: "把自己的文章链接贴进桌面版，选出小红书的封面，保留知乎的长文，摘几句发到 X。每份都能单独改、单独导出，由你决定何时发布。",
           hero_btn1: "免费试用：在线排一张 3:4 封面",
           hero_btn2: "下载桌面客户端 (Win / Mac / Linux)",
-          win_title: "小红书 AI 发布助手 · v2.0.0-rc.3 桌面编辑器实拍",
+          win_title: "小红书 AI 发布助手 · rc.3 编辑器实拍",
           gal_eyebrow: "真实桌面端渲染样张 · 所见即所得",
           gal_title: "5 款摄影封面 + 13 款精选图文模板",
           gal_desc: "按中文标点与实际字宽智能断行，彻底告别网页截图的模糊与乱码；所有图片均在本地直接导出 1080×1440 高清原图。",
@@ -926,21 +936,20 @@
           f3_t: "彻底告别高风控后台代发",
           f3_d: "已停用旧版后台脚本与 Chrome 登录态导入，改为可见独立浏览器辅助传图填表，最后由你本人核对内容并点击发布。",
           mod_eyebrow: "需要 AI 写作与润色时再用",
-          mod_title: "30 秒生成桌面端模型配置（国内直连）",
-          mod_desc: "选好常用大模型厂商，一键复制右侧 .env 配置粘贴到桌面端「设置 → 模型配置」即可。",
-          lbl_apikey: "填入你的 API Key（仅在本地生成文本，不上传）",
-          btn_copy_env: "一键复制 .env 配置",
+          mod_title: "想让千问帮你改第一稿？",
+          mod_desc: "离线排版、导出都免费。需要 AI 写稿时，选一个模型，在桌面端「设置 → 模型配置」填入自己的密钥。",
+          btn_copy_env: "复制配置模板（不含密钥）",
           dl_eyebrow: "获取桌面客户端",
           dl_title: "选择适合你的版本",
           dl_free_t: "开源社区版（Apache-2.0 免费）",
-          dl_free_d: "源码与 GitHub Release 安装包永久免费。当前公开安装包为 v2.0.0-rc.2，最新 rc.3 可直接从源码脚本一键启动。",
-          dl_warn: "升级前请先退出旧版并备份 ~/.xhs_system/ 数据目录；macOS 未经 Apple 公证，Windows 未签名包若被系统拦截请优先使用源码运行。",
+          dl_free_d: "当前公开下载为 rc.2。一稿三发和摄影排版属于 rc.3 候选版。",
+          dl_warn: "升级前请备份 ~/.xhs_system/。如果系统拦截旧安装包，请保留系统防护，改用源码或在线试用。",
           pro_badge: "省时间可选 · 个人维护支持",
-          pro_t: "创作者懒人包 & 商业封面模板库",
+          pro_t: "桌面安装包与模板支持",
           pro_1: "✓ 免折腾 Python / 浏览器驱动，解压即用指引",
-          pro_2: "✓ 精选高点击科普 / 测评 / 种草扩展封面模板",
+          pro_2: "✓ 科普、测评和好物分享封面模板",
           pro_3: "✓ 公众号一稿三发实战排版预设与模型排查",
-          pro_btn: "查看获取方式与更新日志 ↗"
+          pro_btn: "查看安装包 ↗"
         },
         en: {
           brand: "XHS AI Publisher",
@@ -949,13 +958,13 @@
           nav_models: "Model Setup",
           nav_download: "Download",
           nav_cta: "Get Desktop",
-          badge_rc: "v2.0.0-rc.3 · 1-to-3 Cross-Platform Drafting",
+          badge_rc: "v2.0.0-rc.3 · Three-draft preview",
           badge_stars: "GitHub 2.1k+ Stars · Apache-2.0",
-          hero_title: "Lay out Rednote pages offline.\nAdapt one article to three platforms.",
-          hero_sub: "Render crisp 3:4 covers and multi-page posts 100% locally. Turn a published WeChat article into Xiaohongshu cards, Zhihu Markdown, and X posts—with visible browser-assisted filling where you click Publish yourself.",
+          hero_title: "One article.\nThree distinct drafts.",
+          hero_sub: "Paste your WeChat article link into the desktop app. Pick a Xiaohongshu cover, keep the long read for Zhihu, and pull a short post for X. Edit and export each draft separately.",
           hero_btn1: "Try Free Browser Cover Studio",
           hero_btn2: "Download Desktop (Win / Mac / Linux)",
-          win_title: "XHS AI Publisher · v2.0.0-rc.3 Desktop Editor",
+          win_title: "XHS AI Publisher · rc.3 desktop preview",
           gal_eyebrow: "Real Desktop Output · 1080 × 1440",
           gal_title: "5 Photo Covers + 13 Classic Templates",
           gal_desc: "Smart CJK line wrapping with zero blurry screenshots. Export crisp portrait PNGs completely offline.",
@@ -981,21 +990,20 @@
           f3_t: "No Background Auto-Posting",
           f3_d: "Retired risky background scripts and Chrome profile imports in favor of visible, user-confirmed browser filling.",
           mod_eyebrow: "Optional AI Writing & Polish",
-          mod_title: "30-Second .env Model Configurator",
-          mod_desc: "Pick a provider and copy the generated .env config into Desktop Settings.",
-          lbl_apikey: "Your API Key (local only)",
-          btn_copy_env: "Copy .env Config",
+          mod_title: "Want a second pair of eyes on your draft?",
+          mod_desc: "Layout and export work offline. For AI writing, choose a model and enter your own key in the desktop model settings.",
+          btn_copy_env: "Copy template without a key",
           dl_eyebrow: "Desktop Client",
           dl_title: "Choose Your Edition",
           dl_free_t: "Open-Source Community (Apache-2.0)",
-          dl_free_d: "Forever free on GitHub. Latest packaged preview is v2.0.0-rc.2; run rc.3 from source via install scripts.",
-          dl_warn: "Back up ~/.xhs_system/ before upgrading. macOS builds are not notarized; run from source if Windows SmartScreen blocks unsigned binaries.",
+          dl_free_d: "The public download is rc.2. The three-draft workflow and photo layouts are in the rc.3 candidate.",
+          dl_warn: "Back up ~/.xhs_system/ before upgrading. If an older package is blocked, keep system protections on and use the source or web editor.",
           pro_badge: "Optional Time-Saver",
-          pro_t: "Creator Bundle & Pro Cover Templates",
+          pro_t: "Desktop packages & template support",
           pro_1: "✓ Hassle-free setup guide & pre-configured environment",
-          pro_2: "✓ Extra high-conversion editorial & review cover presets",
+          pro_2: "✓ Cover templates for explainers and reviews",
           pro_3: "✓ 1-to-3 workflow presets & model troubleshooting",
-          pro_btn: "View Details & Changelog ↗"
+          pro_btn: "View desktop packages ↗"
         }
       };
 
@@ -1009,7 +1017,7 @@
           if (i18n[lang][key]) el.innerText = i18n[lang][key];
         });
       }
-      langBtn.addEventListener("click", () => applyLang(currentLang === "zh" ? "en" : "zh"));
+      langBtn.addEventListener("click", () => { applyLang(currentLang === "zh" ? "en" : "zh"); updateEnvPreview(); });
 
       function showToast(msg) {
         const t = document.getElementById("toast");
@@ -1301,20 +1309,20 @@
       const providers = {
         bailian: {
           baseUrl: "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions",
-          model: "qwen3-72b-instruct",
-          note: "新用户开通阿里云百炼可领免费体验额度，支持同一把 Key 接入通义文本与生图能力。",
-          url: "https://bailian.console.aliyun.com/"
+          model: "qwen-plus",
+          note: "选「阿里云（通义千问）」后，默认用北京地域的 qwen-plus。请在本机填入同地域的 Key。通过此链接开通服务，项目可能获得推广返佣，费用和额度以阿里云为准。",
+          url: "https://www.aliyun.com/product/bailian?source=5176.29345612&userCode=arsbu2yd"
         },
         hunyuan: {
           baseUrl: "https://api.lkeap.cloud.tencent.com/v1/chat/completions",
           model: "hunyuan-turbo",
-          note: "腾讯云混元国内直连稳定，新客可领取免费 Token 资源包。",
+          note: "在腾讯云控制台确认模型权限、计费和使用额度。",
           url: "https://cloud.tencent.com/product/hunyuan"
         },
         "302ai": {
           baseUrl: "https://api.302.ai/v1/chat/completions",
           model: "claude-3-5-sonnet-20241022",
-          note: "免海外信用卡，一个 Key 即可按量调用 Claude / GPT / Gemini 多款模型。",
+          note: "使用第三方兼容端点前，请核对它支持的模型和数据政策。",
           url: "https://302.ai/"
         },
         ollama: {
@@ -1326,21 +1334,30 @@
       };
 
       let currentProvider = "bailian";
-      const apiKeyInput = document.getElementById("apiKeyInput");
+
       const envPreview = document.getElementById("envPreview");
       const providerNote = document.getElementById("providerNote");
       const providerLink = document.getElementById("providerLink");
+      const packageLink = document.querySelector("[data-package-link]");
+      if (packageLink) packageLink.href = PACKAGE_DOWNLOAD_URL;
 
       function updateEnvPreview() {
         const p = providers[currentProvider];
-        const key = apiKeyInput.value.trim() || (currentProvider === "ollama" ? "ollama" : "sk-your-api-key-here");
-        providerNote.textContent = p.note;
+        const ali = currentProvider === "bailian";
+        const zh = currentLang === "zh";
+        providerNote.textContent = zh ? p.note : (ali
+          ? "Choose Alibaba Cloud and use a Beijing API key for qwen-plus. The project may earn a referral commission. Alibaba Cloud sets fees and quotas."
+          : "Check model access and pricing with your provider. Enter keys only on your device.");
         providerLink.href = p.url;
+        providerLink.rel = ali ? "sponsored noopener noreferrer" : "noopener noreferrer";
+        providerLink.textContent = ali
+          ? (zh ? "开通阿里云百炼（推荐链接） ↗" : "Open Model Studio (referral) ↗")
+          : (zh ? "前往提供商官网 ↗" : "Open provider website ↗");
         envPreview.textContent =
-          "# 复制到项目根目录 .env 文件，或在桌面端「设置 -> 模型配置」填入\n" +
+          (zh ? "# 源码版 .env 示例，密钥仅在本机填写" : "# Source .env example. Add your key locally.") + "\n" +
           "XHS_LLM_BASE_URL=" + p.baseUrl + "\n" +
           "XHS_LLM_MODEL=" + p.model + "\n" +
-          "XHS_LLM_API_KEY=" + key;
+          (ali ? "DASHSCOPE_API_KEY=" : "XHS_LLM_API_KEY=");
       }
 
       document.getElementById("providerTabs").addEventListener("click", (e) => {
@@ -1352,7 +1369,7 @@
         updateEnvPreview();
       });
 
-      apiKeyInput.addEventListener("input", updateEnvPreview);
+
       updateEnvPreview();
 
       document.getElementById("copyEnvBtn").addEventListener("click", () => {

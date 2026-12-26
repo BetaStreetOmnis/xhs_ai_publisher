@@ -106,7 +106,7 @@ class APIKeyManager:
                 json.dump(keys, f, indent=2)
             os.chmod(self.keys_file, 0o600)
         except Exception as e:
-            print(f"保存密钥失败: {e}")
+            raise OSError("密钥文件写入失败") from e
 
 # 全局单例
 api_key_manager = APIKeyManager()

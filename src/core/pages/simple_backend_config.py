@@ -23,6 +23,11 @@ from src.core.ai_integration.api_key_manager import api_key_manager
 from src.core.services.system_image_template_service import system_image_template_service
 from src.core.ui.qt_font import get_ui_font_family
 
+BAILIAN = "阿里云（通义千问）"
+BAILIAN_URL = "https://www.aliyun.com/product/bailian?source=5176.29345612&userCode=arsbu2yd"
+BAILIAN_KEY_HELP = "https://help.aliyun.com/zh/model-studio/get-api-key"
+
+
 class SimpleBackendConfigPage(QWidget):
     """简化的后台配置页面"""
     
@@ -46,7 +51,7 @@ class SimpleBackendConfigPage(QWidget):
         "OpenAI": "gpt-3.5-turbo",
         "智谱（GLM）": "glm-4.5-air",
         "Anthropic（Claude）": "claude-3-5-sonnet-20241022",
-        "阿里云（通义千问）": "qwen3-72b-instruct",
+        BAILIAN: "qwen-plus",
         "月之暗面（Kimi）": "kimi-k3",
         "Kimi Code（会员套餐）": "k3-256k",
         "字节跳动（豆包）": "doubao-pro-32k",
@@ -563,6 +568,28 @@ class SimpleBackendConfigPage(QWidget):
         writing_hint.setStyleSheet("color: #6b7280; font-size: 13px;")
         
         group_layout.addRow("提供商：", self.model_provider)
+        self.bailian_help = QWidget()
+        help_layout = QVBoxLayout(self.bailian_help)
+        help_layout.setContentsMargins(0, 0, 0, 0)
+        help_layout.setSpacing(6)
+        actions = QHBoxLayout()
+        self.bailian_open = QPushButton("开通阿里云百炼 ↗")
+        self.bailian_open.clicked.connect(lambda: QDesktopServices.openUrl(QUrl(BAILIAN_URL)))
+        key_help = QPushButton("如何获取 API Key ↗")
+        key_help.clicked.connect(lambda: QDesktopServices.openUrl(QUrl(BAILIAN_KEY_HELP)))
+        actions.addWidget(self.bailian_open)
+        actions.addWidget(key_help)
+        actions.addStretch()
+        help_layout.addLayout(actions)
+        self.bailian_notice = QLabel(
+            "默认使用北京地域的 qwen-plus。请填写同地域的 Key，离线排版无需开通。"
+            "通过开通链接购买服务，项目可能获得推广返佣。费用和额度以阿里云为准。"
+        )
+        self.bailian_notice.setWordWrap(True)
+        self.bailian_notice.setStyleSheet("color: #595959; font-size: 13px;")
+        help_layout.addWidget(self.bailian_notice)
+        self.bailian_help.hide()
+        group_layout.addRow("", self.bailian_help)
         group_layout.addRow("API密钥：", api_key_row)
         group_layout.addRow("", self.api_key_hint)
         group_layout.addRow("API端点：", self.api_endpoint)
@@ -956,6 +983,15 @@ class SimpleBackendConfigPage(QWidget):
     
     def on_provider_changed(self, provider):
         """当提供商改变时自动更新端点和模型名称"""
+        self.bailian_help.setVisible(provider == BAILIAN)
+        # Never transfer a pasted key to a different service.
+        self.api_key.clear()
+        self.show_api_key.setChecked(False)
+        self._api_key_name = "default"
+        self._api_key_placeholder_active = bool(api_key_manager.get_key(provider, "default"))
+        self.api_key.setPlaceholderText("已配置，留空保留" if self._api_key_placeholder_active else "请输入您的API密钥")
+        self.api_key_hint.setText("已使用本地加密存储。" if self._api_key_placeholder_active
+                                  else "请使用当前提供商的密钥。本地模型通常无需密钥。")
         # 自动更新端点和模型名称
         self.api_endpoint.setText(self.PROVIDER_ENDPOINTS.get(provider, ''))
         self.model_name.setText(self.PROVIDER_MODELS.get(provider, ''))
@@ -1144,22 +1180,9 @@ class SimpleBackendConfigPage(QWidget):
             api_key_name = (getattr(self, "_api_key_name", "") or "default").strip() or "default"
             api_key_plain = (self.api_key.text() or "").strip()
 
-            stored_in_keychain = False
-            if api_key_plain:
-                try:
-                    stored_in_keychain = bool(api_key_manager.add_key(provider, api_key_name, api_key_plain))
-                except Exception:
-                    stored_in_keychain = False
-
-            if stored_in_keychain:
-                api_key_to_save = ""
-            else:
-                # 用户手动输入但存储失败，则保底写入 settings.json，保证可用
-                api_key_to_save = api_key_plain
-
-            if not api_key_plain and getattr(self, "_api_key_placeholder_active", False):
-                # 留空表示保持加密存储中的 key，不改动
-                api_key_to_save = ""
+            if api_key_plain and not api_key_manager.add_key(provider, api_key_name, api_key_plain):
+                QMessageBox.warning(self, "密钥保存失败", "请检查本机数据目录写入权限。模型配置未保存。")
+                return
 
             previous_model = self.config.get_model_config()
             advanced = dict(previous_model.get('advanced') or {
@@ -1172,7 +1195,7 @@ class SimpleBackendConfigPage(QWidget):
                     advanced.setdefault('reasoning_effort', 'high')
             model_config = {
                 'provider': provider,
-                'api_key': api_key_to_save,
+                'api_key': '',
                 'api_key_name': api_key_name,
                 'api_endpoint': self.api_endpoint.text(),
                 'model_name': self.model_name.text(),

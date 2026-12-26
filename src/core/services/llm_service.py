@@ -94,6 +94,11 @@ class LLMService:
         updated = dict(model_config)
         if base_url:
             updated["api_endpoint"] = base_url
+            if urlparse(base_url).hostname == "dashscope.aliyuncs.com":
+                if updated.get("provider") not in ("阿里云（通义千问）", "Qwen3"):
+                    updated.pop("api_key", None)
+                    updated.pop("api_key_name", None)
+                updated["provider"] = "阿里云（通义千问）"
         if model:
             updated["model_name"] = model
         return updated
@@ -167,6 +172,7 @@ class LLMService:
         return aliases.get(provider, [])
 
     def _resolve_api_key(self, model_config: Dict[str, Any]) -> str:
+        model_config = self._apply_env_model_config_overrides(model_config)
         api_key = (model_config.get("api_key") or "").strip()
         if api_key:
             return api_key
@@ -183,7 +189,6 @@ class LLMService:
                 if alias_key:
                     return alias_key.strip()
 
-        model_config = self._apply_env_model_config_overrides(model_config)
         endpoint = (model_config.get("api_endpoint") or "").strip()
 
         if self._is_kimi_code_endpoint(endpoint):

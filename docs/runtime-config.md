@@ -19,6 +19,18 @@ The rc.3 build bundles the Playwright driver. Local editing and export work with
 
 The optional “记住登录状态” setting creates a dedicated profile under `creator-browser/` for Xiaohongshu or `zhihu-browser/` for Zhihu in this data directory. Keep it private to the current OS user and exclude it from shared backups, sync and support bundles. The selected browser manages session data. The app records the browser channel, never imports your regular profile and does not expose a session API. To remove the dedicated profile, close the assistant browser and use 设置 → 浏览器 and select 清除小红书登录 or 清除知乎登录.
 
+## Alibaba Cloud Model Studio
+
+For the Beijing region, select 阿里云（通义千问） under 设置 → 模型配置, enter a Beijing API key and save. The desktop preset uses `qwen-plus`. Other regions require their corresponding endpoint and key. See [Alibaba Cloud endpoint guidance](https://help.aliyun.com/zh/model-studio/compatibility-of-openai-with-dashscope).
+
+Source builds may instead use this local `.env` template. Set the last value on your own machine. Do not paste keys into a website, screenshot or issue. Existing custom model settings take precedence unless explicitly overridden.
+
+```dotenv
+XHS_LLM_BASE_URL=https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions
+XHS_LLM_MODEL=qwen-plus
+DASHSCOPE_API_KEY=
+```
+
 ## Model Runtime
 
 Common environment variables:

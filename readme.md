@@ -1,8 +1,10 @@
 <p align="center">
-  <picture>
-    <source media="(max-width: 600px)" srcset="docs/assets/sticker-hero-zh-mobile.jpg">
-    <img src="docs/assets/sticker-hero-zh.jpg" alt="小和尚 · AI 图文助手。今天写点啥？猫、早餐，或者昨晚读完的书。" width="880">
-  </picture>
+  <a href="https://raw.githubusercontent.com/BetaStreetOmnis/xhs_ai_publisher/main/docs/assets/sticker-hero-zh.jpg">
+    <picture>
+      <source media="(max-width: 600px)" srcset="docs/assets/sticker-hero-zh-mobile.jpg">
+      <img src="docs/assets/sticker-hero-zh.jpg" alt="小和尚 · AI 图文助手。今天写点啥？猫、早餐，或者昨晚读完的书。" width="880">
+    </picture>
+  </a>
 </p>
 
 <p align="center">
@@ -14,10 +16,12 @@
 ## <img src="docs/assets/sticker-01.svg" width="32" alt=""> 桌面版 rc.3
 
 <p align="center">
-  <picture>
-    <source media="(max-width: 600px)" srcset="docs/assets/sticker-cards-zh-mobile.png">
-    <img src="docs/assets/sticker-cards-zh.png" alt="摄影排版。5 款摄影封面，13 款模板，最多配 9 张照片。 草稿恢复。自动保存，随时找回最近 15 篇草稿。 一稿三发。小红书、知乎、X，各写一版，分别导出。 AI 改稿。用自己的模型改稿，中文润色可单独关闭。 定时提醒。设个提醒，或到点按热点生成本地草稿。 辅助填写。帮你上传图文，最后由你在网页确认发布。" width="880">
-  </picture>
+  <a href="https://raw.githubusercontent.com/BetaStreetOmnis/xhs_ai_publisher/main/docs/assets/sticker-cards-zh.png">
+    <picture>
+      <source media="(max-width: 600px)" srcset="docs/assets/sticker-cards-zh-mobile.png">
+      <img src="docs/assets/sticker-cards-zh.png" alt="摄影排版。5 款摄影封面，13 款模板，最多配 9 张照片。 草稿恢复。自动保存，随时找回最近 15 篇草稿。 一稿三发。小红书、知乎、X，各写一版，分别导出。 AI 改稿。用自己的模型改稿，中文润色可单独关闭。 定时提醒。设个提醒，或到点按热点生成本地草稿。 辅助填写。帮你上传图文，最后由你在网页确认发布。" width="880">
+    </picture>
+  </a>
 </p>
 
 ## <img src="docs/assets/sticker-02.svg" width="32" alt=""> 枕边书单
@@ -25,11 +29,11 @@
 > 枕边只留三本书。一本短篇，睡前读完一个故事。一本诗集，翻到哪页就读哪页。还有一本地图册，留给不想读字的晚上。
 
 <p align="center">
-  <a href="docs/assets/books-cover-rc3.png"><img src="docs/assets/books-cover-rc3.png" alt="枕边书单封面" width="47%" /></a> &nbsp; <a href="docs/assets/books-body-rc3.png"><img src="docs/assets/books-body-rc3.png" alt="枕边书单正文" width="47%" /></a>
+  <a href="https://raw.githubusercontent.com/BetaStreetOmnis/xhs_ai_publisher/main/docs/assets/books-cover-rc3.png"><img src="docs/assets/books-cover-rc3.png" alt="枕边书单封面" width="47%" /></a> &nbsp; <a href="https://raw.githubusercontent.com/BetaStreetOmnis/xhs_ai_publisher/main/docs/assets/books-body-rc3.png"><img src="docs/assets/books-body-rc3.png" alt="枕边书单正文" width="47%" /></a>
 </p>
 
 <p align="center">
-  <a href="docs/assets/books-note-rc3.txt">复制文案</a> · <a href="docs/assets/books.jpg">下载原图</a> · <a href="assets/samples/README.md">照片来源</a>
+  <a href="docs/assets/books-note-rc3.txt">复制文案</a> · <a href="https://raw.githubusercontent.com/BetaStreetOmnis/xhs_ai_publisher/main/docs/assets/books.jpg">下载原图</a> · <a href="assets/samples/README.md">照片来源</a>
 </p>
 
 ### 换张照片 · 猫的周一
@@ -39,11 +43,11 @@
 > 今天的监工到此结束。
 
 <p align="center">
-  <a href="docs/assets/cat-cover-rc3.png"><img src="docs/assets/cat-cover-rc3.png" alt="封面" width="47%" /></a> &nbsp; <a href="docs/assets/cat-body-rc3.png"><img src="docs/assets/cat-body-rc3.png" alt="正文" width="47%" /></a>
+  <a href="https://raw.githubusercontent.com/BetaStreetOmnis/xhs_ai_publisher/main/docs/assets/cat-cover-rc3.png"><img src="docs/assets/cat-cover-rc3.png" alt="封面" width="47%" /></a> &nbsp; <a href="https://raw.githubusercontent.com/BetaStreetOmnis/xhs_ai_publisher/main/docs/assets/cat-body-rc3.png"><img src="docs/assets/cat-body-rc3.png" alt="正文" width="47%" /></a>
 </p>
 
 <p align="center">
-  <a href="docs/assets/cat-note-rc3.txt">复制文案</a> · <a href="docs/assets/cat.jpg">下载原图</a> · <a href="assets/samples/README.md">照片来源</a>
+  <a href="docs/assets/cat-note-rc3.txt">复制文案</a> · <a href="https://raw.githubusercontent.com/BetaStreetOmnis/xhs_ai_publisher/main/docs/assets/cat.jpg">下载原图</a> · <a href="assets/samples/README.md">照片来源</a>
 </p>
 
 ## <img src="docs/assets/sticker-03.svg" width="32" alt=""> 3 分钟上手
@@ -52,7 +56,7 @@
 2. 在「全部模板」里选「橙色手账」，点「更新排版」，翻到第二页看正文。
 3. 点「导出笔记」，同一个文件夹里就有两张 1080 × 1440 的图片和 `笔记.txt`。长文会自动分页。
 
-![小和尚桌面编辑器，左侧编辑《猫的周一》，右侧预览封面](docs/assets/editor-rc3.png)
+[![小和尚桌面编辑器，左侧编辑《猫的周一》，右侧预览封面](docs/assets/editor-rc3.png)](https://raw.githubusercontent.com/BetaStreetOmnis/xhs_ai_publisher/main/docs/assets/editor-rc3.png)
 
 <p align="center"><sub>桌面版 rc.3 · 左边改稿，右边翻页看效果</sub></p>
 
@@ -75,13 +79,13 @@
 
 ### 发布前的核对
 
-在[一稿三发](docs/assets/three-drafts-rc3.png)里，小红书稿可以把对比表排成竖图，知乎稿可以导出带图表的 Markdown。
+在[一稿三发](https://raw.githubusercontent.com/BetaStreetOmnis/xhs_ai_publisher/main/docs/assets/three-drafts-rc3.png)里，小红书稿可以把对比表排成竖图，知乎稿可以导出带图表的 Markdown。
 
-rc.3 可以[帮你上传图片、填写文案](docs/xhs_tutorial.md)。它会另开一个浏览器窗口，不读取你平常用的 Chrome 登录状态。自己登录、确认账号，核对内容、图片授权和 AI 声明后，再到网页上点发布。网站改版或平台验证可能打断填写，账号仍受平台规则约束。[登录选项](docs/assets/desktop-login-rc3.png) · [确认上传](docs/assets/desktop-fill-confirm-rc3.png)
+rc.3 可以[帮你上传图片、填写文案](docs/xhs_tutorial.md)。它会另开一个浏览器窗口，不读取你平常用的 Chrome 登录状态。自己登录、确认账号，核对内容、图片授权和 AI 声明后，再到网页上点发布。网站改版或平台验证可能打断填写，账号仍受平台规则约束。[登录选项](https://raw.githubusercontent.com/BetaStreetOmnis/xhs_ai_publisher/main/docs/assets/desktop-login-rc3.png) · [确认上传](https://raw.githubusercontent.com/BetaStreetOmnis/xhs_ai_publisher/main/docs/assets/desktop-fill-confirm-rc3.png)
 
 工具栏的时钟可以设一次提醒，也可以到点按热点生成一份本地草稿。程序关掉或电脑休眠时收不到提醒。rc.3 不会定时发帖或自动互动。
 
-[怎么核对和发布](docs/xhs_tutorial.md) · [看内置咖啡样例的导出过程](docs/assets/desktop-coffee-export.gif)
+[怎么核对和发布](docs/xhs_tutorial.md) · [看内置咖啡样例的导出过程](https://raw.githubusercontent.com/BetaStreetOmnis/xhs_ai_publisher/main/docs/assets/desktop-coffee-export.gif)
 
 </details>
 
@@ -141,7 +145,7 @@ python main.py
 
 ### 用阿里云百炼改稿
 
-在百炼北京地域[创建 API Key](https://help.aliyun.com/zh/model-studio/get-api-key)，打开桌面版的「设置 → 模型配置」，选「阿里云（通义千问）」。模型默认是 `qwen-plus`，填入密钥后点「保存配置」。用其他地域时要换成对应的端点。[配置截图](docs/assets/bailian-rc3.png)
+在百炼北京地域[创建 API Key](https://help.aliyun.com/zh/model-studio/get-api-key)，打开桌面版的「设置 → 模型配置」，选「阿里云（通义千问）」。模型默认是 `qwen-plus`，填入密钥后点「保存配置」。用其他地域时要换成对应的端点。[配置截图](https://raw.githubusercontent.com/BetaStreetOmnis/xhs_ai_publisher/main/docs/assets/bailian-rc3.png)
 
 写稿素材会发给你选的模型服务。默认开启的[中文润色](docs/chinese-writing.md)会多调用一次模型，校验没通过时可能再试一次。想省掉这次调用，可以在设置里关闭「生成后再润色一次」。
 
@@ -187,7 +191,7 @@ python main.py
 ## <img src="docs/assets/sticker-06.svg" width="32" alt=""> 交流与反馈
 
 <p align="center">
-  <a href="images/wechat_qr.jpg"><img src="docs/assets/wechat-zh.png" width="47%" alt="微信交流 · 使用答疑 · 模板定制" /></a> &nbsp; <a href="images/mp_qr.jpg"><img src="docs/assets/official-zh.png" width="47%" alt="公众号 · 版本更新 · 使用技巧" /></a>
+  <a href="https://raw.githubusercontent.com/BetaStreetOmnis/xhs_ai_publisher/main/images/wechat_qr.jpg"><img src="docs/assets/wechat-zh.png" width="47%" alt="微信交流 · 使用答疑 · 模板定制" /></a> &nbsp; <a href="https://raw.githubusercontent.com/BetaStreetOmnis/xhs_ai_publisher/main/images/mp_qr.jpg"><img src="docs/assets/official-zh.png" width="47%" alt="公众号 · 版本更新 · 使用技巧" /></a>
 </p>
 
 <p align="center">

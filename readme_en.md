@@ -1,8 +1,10 @@
 <p align="center">
-  <picture>
-    <source media="(max-width: 600px)" srcset="docs/assets/sticker-hero-en-mobile.jpg">
-    <img src="docs/assets/sticker-hero-en.jpg" alt="Little Monk · AI Post Studio. What will you write today? Your cat, breakfast, or last night’s read." width="880">
-  </picture>
+  <a href="https://raw.githubusercontent.com/BetaStreetOmnis/xhs_ai_publisher/main/docs/assets/sticker-hero-en.jpg">
+    <picture>
+      <source media="(max-width: 600px)" srcset="docs/assets/sticker-hero-en-mobile.jpg">
+      <img src="docs/assets/sticker-hero-en.jpg" alt="Little Monk · AI Post Studio. What will you write today? Your cat, breakfast, or last night’s read." width="880">
+    </picture>
+  </a>
 </p>
 
 <p align="center">
@@ -14,10 +16,12 @@
 ## <img src="docs/assets/sticker-01.svg" width="32" alt=""> Desktop rc.3
 
 <p align="center">
-  <picture>
-    <source media="(max-width: 600px)" srcset="docs/assets/sticker-cards-en-mobile.png">
-    <img src="docs/assets/sticker-cards-en.png" alt="Photo layouts. 5 photo covers, 13 templates and up to 9 photos per post. Draft history. Auto-save as you type. Restore your last 15 drafts. Three drafts. Edit and export for Xiaohongshu, Zhihu and X. AI editing. Use your own model. Chinese polishing is optional. Reminders. Set a reminder or schedule a draft on a trending topic. Form filling. Upload photos and text, then review and publish on the site." width="880">
-  </picture>
+  <a href="https://raw.githubusercontent.com/BetaStreetOmnis/xhs_ai_publisher/main/docs/assets/sticker-cards-en.png">
+    <picture>
+      <source media="(max-width: 600px)" srcset="docs/assets/sticker-cards-en-mobile.png">
+      <img src="docs/assets/sticker-cards-en.png" alt="Photo layouts. 5 photo covers, 13 templates and up to 9 photos per post. Draft history. Auto-save as you type. Restore your last 15 drafts. Three drafts. Edit and export for Xiaohongshu, Zhihu and X. AI editing. Use your own model. Chinese polishing is optional. Reminders. Set a reminder or schedule a draft on a trending topic. Form filling. Upload photos and text, then review and publish on the site." width="880">
+    </picture>
+  </a>
 </p>
 
 ## <img src="docs/assets/sticker-02.svg" width="32" alt=""> Bedside reading
@@ -25,11 +29,11 @@
 > I keep three books by my bed. Short stories, so I can finish one before I fall asleep. Poems, so I can start on any page. And an atlas for nights when I don’t feel like reading.
 
 <p align="center">
-  <a href="docs/assets/books-cover-rc3.png"><img src="docs/assets/books-cover-rc3.png" alt="Bedside reading cover" width="47%" /></a> &nbsp; <a href="docs/assets/books-body-rc3.png"><img src="docs/assets/books-body-rc3.png" alt="Bedside reading text" width="47%" /></a>
+  <a href="https://raw.githubusercontent.com/BetaStreetOmnis/xhs_ai_publisher/main/docs/assets/books-cover-rc3.png"><img src="docs/assets/books-cover-rc3.png" alt="Bedside reading cover" width="47%" /></a> &nbsp; <a href="https://raw.githubusercontent.com/BetaStreetOmnis/xhs_ai_publisher/main/docs/assets/books-body-rc3.png"><img src="docs/assets/books-body-rc3.png" alt="Bedside reading text" width="47%" /></a>
 </p>
 
 <p align="center">
-  <a href="docs/assets/books-note-rc3.txt">Original Chinese text</a> · <a href="docs/assets/books.jpg">Download photo</a> · <a href="assets/samples/README.md">Photo credits</a>
+  <a href="docs/assets/books-note-rc3.txt">Original Chinese text</a> · <a href="https://raw.githubusercontent.com/BetaStreetOmnis/xhs_ai_publisher/main/docs/assets/books.jpg">Download photo</a> · <a href="assets/samples/README.md">Photo credits</a>
 </p>
 
 ### Another photo · Monday with the cat
@@ -39,11 +43,11 @@
 > That’s it for today’s supervision.
 
 <p align="center">
-  <a href="docs/assets/cat-cover-rc3.png"><img src="docs/assets/cat-cover-rc3.png" alt="Cover" width="47%" /></a> &nbsp; <a href="docs/assets/cat-body-rc3.png"><img src="docs/assets/cat-body-rc3.png" alt="Page two" width="47%" /></a>
+  <a href="https://raw.githubusercontent.com/BetaStreetOmnis/xhs_ai_publisher/main/docs/assets/cat-cover-rc3.png"><img src="docs/assets/cat-cover-rc3.png" alt="Cover" width="47%" /></a> &nbsp; <a href="https://raw.githubusercontent.com/BetaStreetOmnis/xhs_ai_publisher/main/docs/assets/cat-body-rc3.png"><img src="docs/assets/cat-body-rc3.png" alt="Page two" width="47%" /></a>
 </p>
 
 <p align="center">
-  <a href="docs/assets/cat-note-rc3.txt">Original Chinese text</a> · <a href="docs/assets/cat.jpg">Download photo</a> · <a href="assets/samples/README.md">Photo credits</a>
+  <a href="docs/assets/cat-note-rc3.txt">Original Chinese text</a> · <a href="https://raw.githubusercontent.com/BetaStreetOmnis/xhs_ai_publisher/main/docs/assets/cat.jpg">Download photo</a> · <a href="assets/samples/README.md">Photo credits</a>
 </p>
 
 ## <img src="docs/assets/sticker-03.svg" width="32" alt=""> Your first post in three minutes
@@ -52,7 +56,7 @@
 2. Choose Orange Journal (橙色手账) under 全部模板. Click 更新排版 and check page two.
 3. Click 导出笔记. You’ll find two 1080 × 1440 images and `笔记.txt` in one folder. Longer posts flow onto extra pages automatically.
 
-![Little Monk desktop editor with the cat story on the left and its cover on the right](docs/assets/editor-rc3.png)
+[![Little Monk desktop editor with the cat story on the left and its cover on the right](docs/assets/editor-rc3.png)](https://raw.githubusercontent.com/BetaStreetOmnis/xhs_ai_publisher/main/docs/assets/editor-rc3.png)
 
 <p align="center"><sub>Desktop rc.3 · Edit on the left and preview each page on the right.</sub></p>
 
@@ -75,13 +79,13 @@ The default [data folder](docs/runtime-config.md) is `~/.xhs_system/`. The curre
 
 ### Before publishing
 
-In the [three-draft editor](docs/assets/three-drafts-rc3.png), turn comparison tables into portrait graphics for Xiaohongshu or export Markdown with charts for Zhihu.
+In the [three-draft editor](https://raw.githubusercontent.com/BetaStreetOmnis/xhs_ai_publisher/main/docs/assets/three-drafts-rc3.png), turn comparison tables into portrait graphics for Xiaohongshu or export Markdown with charts for Zhihu.
 
-The desktop app can [upload images and fill in the text](docs/xhs_tutorial.md) in a separate browser window. Your regular Chrome session stays separate. Sign in, check the account, and review facts, image rights and AI disclosures before you click Publish. Site changes or verification prompts can interrupt filling. Platform rules still apply. [Sign-in options](docs/assets/desktop-login-rc3.png) · [Confirm upload](docs/assets/desktop-fill-confirm-rc3.png)
+The desktop app can [upload images and fill in the text](docs/xhs_tutorial.md) in a separate browser window. Your regular Chrome session stays separate. Sign in, check the account, and review facts, image rights and AI disclosures before you click Publish. Site changes or verification prompts can interrupt filling. Platform rules still apply. [Sign-in options](https://raw.githubusercontent.com/BetaStreetOmnis/xhs_ai_publisher/main/docs/assets/desktop-login-rc3.png) · [Confirm upload](https://raw.githubusercontent.com/BetaStreetOmnis/xhs_ai_publisher/main/docs/assets/desktop-fill-confirm-rc3.png)
 
 The clock sets a one-time reminder or creates a local draft from a trending topic at the time you choose. Keep the app running and the computer awake. rc.3 leaves posting and interactions to you.
 
-[Review and publish](docs/xhs_tutorial.md) · [Watch the built-in coffee sample export](docs/assets/desktop-coffee-export.gif)
+[Review and publish](docs/xhs_tutorial.md) · [Watch the built-in coffee sample export](https://raw.githubusercontent.com/BetaStreetOmnis/xhs_ai_publisher/main/docs/assets/desktop-coffee-export.gif)
 
 </details>
 
@@ -141,7 +145,7 @@ Under 设置 → 模型配置, choose Claude, Kimi, GLM, Ollama or an OpenAI-com
 
 ### Edit with Qwen
 
-[Create an API key](https://help.aliyun.com/zh/model-studio/get-api-key) in the Beijing region. Under 设置 → 模型配置, select 阿里云（通义千问）. The default model is `qwen-plus`. Enter the key on your computer and click 保存配置. For other regions, use the matching endpoint. [Settings screenshot](docs/assets/bailian-rc3.png)
+[Create an API key](https://help.aliyun.com/zh/model-studio/get-api-key) in the Beijing region. Under 设置 → 模型配置, select 阿里云（通义千问）. The default model is `qwen-plus`. Enter the key on your computer and click 保存配置. For other regions, use the matching endpoint. [Settings screenshot](https://raw.githubusercontent.com/BetaStreetOmnis/xhs_ai_publisher/main/docs/assets/bailian-rc3.png)
 
 AI writing sends your material to the provider you select. The default [Chinese editing pass](docs/chinese-writing.md) makes an extra request and may retry once if validation fails. To skip it, turn off 生成后再润色一次.
 
@@ -187,7 +191,7 @@ Run `python scripts/test_release.py` and `python main.py --smoke-test` before su
 ## <img src="docs/assets/sticker-06.svg" width="32" alt=""> Get in touch
 
 <p align="center">
-  <a href="images/wechat_qr.jpg"><img src="docs/assets/wechat-en.png" width="47%" alt="WeChat · Help and templates" /></a> &nbsp; <a href="images/mp_qr.jpg"><img src="docs/assets/official-en.png" width="47%" alt="Official account · Updates and tips" /></a>
+  <a href="https://raw.githubusercontent.com/BetaStreetOmnis/xhs_ai_publisher/main/images/wechat_qr.jpg"><img src="docs/assets/wechat-en.png" width="47%" alt="WeChat · Help and templates" /></a> &nbsp; <a href="https://raw.githubusercontent.com/BetaStreetOmnis/xhs_ai_publisher/main/images/mp_qr.jpg"><img src="docs/assets/official-en.png" width="47%" alt="Official account · Updates and tips" /></a>
 </p>
 
 <p align="center">

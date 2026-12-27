@@ -6,7 +6,7 @@ from PyQt5.QtWidgets import QToolButton, QVBoxLayout, QWidget
 
 from src.core.ui.qt_font import get_ui_text_font_family_css
 
-RED = "#e91c40"
+ACCENT = "#12715c"
 PATHS = {
     "check": "M5 12l5 5L20 7",
     "file": "M6 3h8l5 5v13H5V3h1m7 1v5h5M9 13h6m-6 4h4",
@@ -36,7 +36,7 @@ PATHS = {
 
 def icon(name, color="#555966"):
     result = QIcon()
-    for state, ink in [(QIcon.Off, color), (QIcon.On, RED)]:
+    for state, ink in [(QIcon.Off, color), (QIcon.On, ACCENT)]:
         svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">'
                f'<path d="{PATHS[name]}" stroke="{ink}" stroke-width="1.85" fill="none" '
                'stroke-linejoin="round" stroke-linecap="round"/></svg>')
@@ -88,40 +88,39 @@ def stylesheet():
     QLabel { background: transparent; border: none; }
     QLabel#pageTitle { font-weight: bold; font-size: 20px; }
     QFrame#studioBar { background: white; border-bottom: 1px solid #e9e9ef; }
-    QLabel#brand { font-size: 17px; font-weight: bold; }
-    QLabel#logo { background: #fa2345; border-radius: 9px; }
+    QLabel#brand { color: #173e33; font-size: 17px; font-weight: bold; }
     QLabel#subtle { color: #6b6e7b; font-size: 12px; }
     QWidget#sidebar { background: #fcfcfe; border-right: 1px solid #e8e9ee; }
     #sidebar QToolButton { border: 1px solid transparent; border-radius: 12px;
         color: #5c606d; font-weight: 600; font-size: 12px; background: transparent; }
     #sidebar QToolButton:hover { background: #f1f1f5; }
-    #sidebar QToolButton:checked { color: #e5193b; background: #ffedf0; }
+    #sidebar QToolButton:checked { color: #126953; background: #e2f4eb; }
     QPushButton { border: 1px solid #dddfe6; background: white; font-weight: 500;
         padding: 7px 12px; border-radius: 8px; }
     QPushButton:hover { background: #f6f6fa; border-color: #c9cbd4; }
     QPushButton:pressed { background: #f1f1f5; }
     QPushButton[flat="true"] { color: #565967; background: transparent; border-color: transparent; padding: 5px; }
     QPushButton[flat="true"]:hover { background: #f1f1f5; }
-    QPushButton[primary="true"] { color: white; background: #ed2142; border-color: #ed2142;
+    QPushButton[primary="true"] { color: white; background: #126953; border-color: #126953;
         font-weight: bold; padding: 8px 18px; }
-    QPushButton[primary="true"]:hover { background: #d51434; border-color: #d51434; }
+    QPushButton[primary="true"]:hover { background: #105543; border-color: #105543; }
     QPushButton:disabled, QPushButton[primary="true"]:disabled {
         color: #767985; background: #eeeff3; border-color: transparent; }
     QLineEdit, QTextEdit, QComboBox, QSpinBox, QDateTimeEdit, QListWidget, QTableWidget {
         padding: 7px; background: white; border: 1px solid #dfe1e8; border-radius: 7px;
-        selection-background-color: #ffe0e7; selection-color: #32151c;
+        selection-background-color: #c9eadd; selection-color: #173e33;
     }
     QLineEdit:focus, QTextEdit:focus, QComboBox:focus, QPushButton:focus, QToolButton:focus,
-    #sidebar QToolButton:focus { border-color: #ed647a; }
+    #sidebar QToolButton:focus { border-color: #4b9982; }
     QGroupBox { border: 1px solid #e6e7ed; border-radius: 10px; margin-top: 14px;
         padding: 8px; background: white; font-weight: 600; }
     QGroupBox::title { subcontrol-origin: margin; left: 12px; padding: 0 6px; }
     QTabWidget::pane { border: none; border-top: 1px solid #e9e9ee; background: white; }
     QTabBar::tab { padding: 12px 16px; color: #626675; background: white; border-bottom: 2px solid transparent; }
-    QTabBar::tab:selected { color: #20222b; border-bottom-color: #f42b49; font-weight: bold; }
-    QTabBar::tab:hover { color: #d31639; }
+    QTabBar::tab:selected { color: #20222b; border-bottom-color: #14735e; font-weight: bold; }
+    QTabBar::tab:hover { color: #126953; }
     QListWidget::item { padding: 7px; border-radius: 6px; }
-    QListWidget::item:selected { background: #ffedf0; color: #c71734; }
+    QListWidget::item:selected { background: #e2f4eb; color: #105845; }
     QHeaderView::section { background: #f7f7fa; padding: 7px; border: none; color: #606371; }
     QTableWidget { gridline-color: #edecf1; }
     QScrollBar:vertical { background: transparent; width: 10px; margin: 0; }

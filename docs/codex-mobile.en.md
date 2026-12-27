@@ -1,8 +1,8 @@
-# Use Codex to operate Xiaohongshu from your phone
+# Control Little Monk from your phone with Codex
 
 [中文](codex-mobile.zh.md)
 
-Run Codex and Xiaohongshu AI Publisher on the same Mac. Office Town sends instructions from your phone to the original Codex session. Codex calls the local tool and reports back in that session. The phone does not need direct access to the Xiaohongshu service.
+Run Codex and Little Monk on the same Mac. Office Town sends instructions from your phone to the original Codex session. Codex calls the local tool and reports back in that session. The phone does not need direct access to the Xiaohongshu service.
 
 This guide describes a setup using existing sessions and HTTP endpoints. The complete phone-to-publication workflow has not been verified on a physical device. Employee chat has no dedicated Xiaohongshu draft or image preview screen.
 
@@ -32,7 +32,7 @@ When `XHS_WEB_API_TOKEN` is configured, every `/api/` request needs an `Authoriz
 Send this to the dedicated session, replacing the path and URL:
 
 ```text
-Use the local Xiaohongshu AI Publisher.
+Use the local Little Monk.
 Project path: <absolute project path>
 Service URL: http://127.0.0.1:8000
 

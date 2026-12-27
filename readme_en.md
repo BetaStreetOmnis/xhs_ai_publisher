@@ -1,148 +1,158 @@
-<div align="center">
-
-<img src="docs/assets/logo.svg" alt="Xiaohongshu AI Publisher Logo" width="76" height="76" />
-
-<h1>Xiaohongshu AI Publisher</h1>
-
-<p><strong>One WeChat article, three editable drafts. Export Xiaohongshu cards, Zhihu Markdown and a short post for X.</strong></p>
-
-<p>
-  <a href="https://github.com/BetaStreetOmnis/xhs_ai_publisher/stargazers">
-    <img src="https://img.shields.io/github/stars/BetaStreetOmnis/xhs_ai_publisher?style=for-the-badge&color=ff2442" alt="GitHub Stars" />
-  </a>
-  <a href="https://github.com/BetaStreetOmnis/xhs_ai_publisher/releases">
-    <img src="https://img.shields.io/badge/Release-v2.0.0--rc.2-ff6b35?style=for-the-badge" alt="Release" />
-  </a>
-  <img src="https://img.shields.io/badge/Python-3.10--3.12-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python" />
-  <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux-1f2937?style=for-the-badge" alt="Platform" />
-  <a href="LICENSE">
-    <img src="https://img.shields.io/badge/License-Apache%202.0-16a34a?style=for-the-badge" alt="License" />
-  </a>
+<p align="center">
+  <picture>
+    <source media="(max-width: 600px)" srcset="docs/assets/sticker-hero-en-mobile.jpg">
+    <img src="docs/assets/sticker-hero-en.jpg" alt="Little Monk · AI Post Studio. What will you write today? Your cat, breakfast, or last night’s read." width="880">
+  </picture>
 </p>
-
-<p>
-  <a href="#-desktop-downloads">Desktop Downloads</a> ·
-  <a href="https://xhs.koudaimao.top/">Online Cover Studio</a> ·
-  <a href="#-hosted-mcp-server">Hosted MCP</a> ·
-  <a href="https://xhs.koudaimao.top/guide">Website Guide</a> ·
-  <a href="#-community--custom-support">Support</a> ·
-  <a href="readme.md">简体中文</a>
-</p>
-
-<br/>
-
-<img src="docs/assets/editor-rc3.png" alt="The rc.3 desktop editor with the coffee sample and live cover preview" width="900" />
-
-<p><sub>Shown above: the <strong>rc.3 source candidate</strong> — edit copy and photos on the left, preview and export pages locally on the right.</sub></p>
-
-</div>
-
----
-
-## ✨ Key Capabilities
-
-<table>
-<tr>
-<td width="50%" valign="top">
-
-### 🎨 Offline Editorial & Photo Layouts
-- **Works locally out of the box**: Write, lay out and export covers and numbered body pages with no model key or account sign-in
-- **5 photo layouts + 13 curated templates**: Editorial, magazine, minimal and card layouts built for Xiaohongshu aspect ratios
-- **Multi-image & auto-pagination**: Drop up to 9 photos, reorder freely and export text + numbered PNGs in one click
-- **Auto-saved draft & 15-snapshot history**: Edits save locally in real time, and up to 15 recent drafts are auto-archived before creating a new note, importing, generating or loading the coffee sample — restorable in one click from the toolbar
-
-</td>
-<td width="50%" valign="top">
-
-### 🔀 One Article, Three Platforms
-- **Local WeChat adaptation**: Paste a public WeChat article link to prepare independent drafts for **Xiaohongshu, Zhihu and X** locally
-- **Result cards & captions**: Extracts captions, tables, count/metric benchmarks and comparison charts without calling your writing model
-- **Manual tracking**: Review images, export all three drafts or fill each site one by one while keeping your main draft intact
-
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
-
-### 🤖 Optional AI Writing & Editing
-- **Bring your own model**: Works with OpenAI-compatible APIs, Claude, Kimi, GLM and Ollama; keys are encrypted locally
-- **Chinese editing pass**: Optional second pass to clean up stiff phrasing; toggleable in settings ([details](docs/chinese-writing.md))
-- **Trends & local reminders**: Browse cached trends and schedule one-time reminders or single local topic drafts
-
-</td>
-<td width="50%" valign="top">
-
-### 🌐 Assisted Form Fill & Hosted MCP
-- **Human-in-the-loop**: Desktop form assistance uploads images and fills fields in a visible browser; only you click Publish
-- **Isolated browser profile**: Never imports your everyday Chrome session; saved login can be cleared anytime in Settings
-- **Hosted MCP rendering**: Connect Claude Code, Codex or other HTTP MCP clients to render 1080 × 1440 PNG poster sets directly
-
-</td>
-</tr>
-</table>
-
----
-
-## 🖼️ Output & UI Showcase
-
-<table>
-<tr>
-<td align="center" width="33%">
-  <img src="docs/assets/coffee-cover-rc3.png" alt="Rendered photo cover example" width="260" /><br/>
-  <sub><strong>Photo Cover</strong> (offline export)</sub>
-</td>
-<td align="center" width="33%">
-  <img src="docs/assets/coffee-body-rc3.png" alt="Rendered body page example" width="260" /><br/>
-  <sub><strong>Body Page</strong> (auto layout)</sub>
-</td>
-<td align="center" width="33%">
-  <img src="docs/assets/desktop-coffee-export.gif" alt="Desktop editing and export workflow" width="260" /><br/>
-  <sub><strong>Edit & Export Flow</strong></sub>
-</td>
-</tr>
-</table>
-
-<table>
-<tr>
-<td align="center" width="50%">
-  <img src="docs/assets/quick-share-rc3.png" alt="Paste a WeChat article link to open three-platform adaptation" width="420" /><br/>
-  <sub><strong>Paste a WeChat link</strong> on an empty draft to open 一稿三发</sub>
-</td>
-<td align="center" width="50%">
-  <img src="docs/assets/three-drafts-rc3.png" alt="Independent drafts for Xiaohongshu, Zhihu and X" width="420" /><br/>
-  <sub><strong>Independent drafts</strong> for Xiaohongshu, Zhihu and X</sub>
-</td>
-</tr>
-</table>
 
 <p align="center">
-  <a href="docs/poster-layouts.md">Template guide (13 layouts)</a> ·
-  <a href="assets/samples/README.md">Photo credit & license</a> ·
-  <a href="docs/xhs_tutorial.md">Form assistance & troubleshooting</a>
+  <a href="https://xhs.koudaimao.top/template"><strong>Try online</strong></a> · <a href="#download">Desktop</a> · <a href="https://xhs.koudaimao.top/guide">Guide</a> · <a href="readme.md">中文</a>
 </p>
 
----
+**Little Monk** is an open-source desktop editor for Xiaohongshu. Write a post, add photos and export the finished pages offline.
 
-## 📦 Desktop Downloads
+## <img src="docs/assets/sticker-01.svg" width="32" alt=""> Desktop rc.3
 
-- **Zero-install options (try first)**: Render `1080 × 1440` poster sets in your browser via the [Online Cover Studio](https://xhs.koudaimao.top/), or connect Claude Code / Codex to the [Hosted MCP Server](#-hosted-mcp-server) below.
-- **Full rc.3 features / unsigned binary fallback**: To use the latest rc.3 workflows immediately — or if Windows Code Integrity / macOS Gatekeeper blocks unsigned binaries — [run directly from source](#️-run-from-source--local-web-service) in two commands without lowering OS security settings.
-- **Release status**: The packages below are the published **v2.0.0-rc.2** preview builds (which still include older publishing features). The screenshots and rc.3 workflows on this page describe the **rc.3 source candidate**. See [Changes in rc.3](docs/releases/v2.0.0-rc.3.md) · [All releases](https://github.com/BetaStreetOmnis/xhs_ai_publisher/releases).
+<p align="center">
+  <picture>
+    <source media="(max-width: 600px)" srcset="docs/assets/sticker-cards-en-mobile.png">
+    <img src="docs/assets/sticker-cards-en.png" alt="Photo layouts. 5 photo covers, 13 templates and up to 9 photos per post. Draft history. Auto-save as you type. Restore your last 15 drafts. Three drafts. Edit and export for Xiaohongshu, Zhihu and X. AI editing. Use your own model. Chinese polishing is optional. Reminders. Set a reminder or schedule a draft on a trending topic. Form filling. Upload photos and text, then review and publish on the site." width="880">
+  </picture>
+</p>
 
-| OS | Architecture / Archive | Download (v2.0.0-rc.2) |
-| --- | --- | --- |
-| **Windows** | x64 · `.zip` | [Download Windows x64](https://github.com/BetaStreetOmnis/xhs_ai_publisher/releases/download/v2.0.0-rc.2/XHS-AI-Publisher-windows-x64.zip) |
-| **macOS** | Apple silicon · `.tar.gz` | [Download macOS arm64](https://github.com/BetaStreetOmnis/xhs_ai_publisher/releases/download/v2.0.0-rc.2/XHS-AI-Publisher-macos-arm64.tar.gz) |
-| **macOS** | Intel · `.tar.gz` | [Download macOS x64](https://github.com/BetaStreetOmnis/xhs_ai_publisher/releases/download/v2.0.0-rc.2/XHS-AI-Publisher-macos-x64.tar.gz) |
-| **Linux** | x64 · `.tar.gz` | [Download Linux x64](https://github.com/BetaStreetOmnis/xhs_ai_publisher/releases/download/v2.0.0-rc.2/XHS-AI-Publisher-linux-x64.tar.gz) |
+## <img src="docs/assets/sticker-02.svg" width="32" alt=""> Bedside reading
 
-> Quit older builds and back up `~/.xhs_system/` (or `XHS_DATA_DIR`) before upgrading. If macOS blocks an older package, use the source or web editor. If Windows Smart App Control or code integrity blocks the unsigned executable, keep system protection enabled, run `install.bat`, then `启动程序.bat` from the source package. Do not download replacement files from unknown sources.
+> I keep three books by my bed. Short stories, so I can finish one before I fall asleep. Poems, so I can start on any page. And an atlas for nights when I don’t feel like reading.
 
----
+<p align="center">
+  <a href="docs/assets/books-cover-rc3.png"><img src="docs/assets/books-cover-rc3.png" alt="Bedside reading cover" width="47%" /></a> &nbsp; <a href="docs/assets/books-body-rc3.png"><img src="docs/assets/books-body-rc3.png" alt="Bedside reading text" width="47%" /></a>
+</p>
 
-## ⚡ Hosted MCP Server
+<p align="center">
+  <a href="docs/assets/books-note-rc3.txt">Original Chinese text</a> · <a href="docs/assets/books.jpg">Download photo</a> · <a href="assets/samples/README.md">Photo credits</a>
+</p>
 
-Connect an HTTP MCP client (such as Claude Code or Codex) to render your prepared text into `1080 × 1440` PNG poster sets without installing the desktop app or configuring a model key:
+### Another photo · Monday with the cat
+
+> At nine sharp, he reports for work.<br>
+> He watches me type three lines and yawns.<br>
+> That’s it for today’s supervision.
+
+<p align="center">
+  <a href="docs/assets/cat-cover-rc3.png"><img src="docs/assets/cat-cover-rc3.png" alt="Cover" width="47%" /></a> &nbsp; <a href="docs/assets/cat-body-rc3.png"><img src="docs/assets/cat-body-rc3.png" alt="Page two" width="47%" /></a>
+</p>
+
+<p align="center">
+  <a href="docs/assets/cat-note-rc3.txt">Original Chinese text</a> · <a href="docs/assets/cat.jpg">Download photo</a> · <a href="assets/samples/README.md">Photo credits</a>
+</p>
+
+## <img src="docs/assets/sticker-03.svg" width="32" alt=""> Your first post in three minutes
+
+1. Open 写笔记, paste the original Chinese cat story above and drag in the photo.
+2. Choose Orange Journal (橙色手账) under 全部模板. Click 更新排版 and check page two.
+3. Click 导出笔记. You’ll find two 1080 × 1440 images and `笔记.txt` in one folder. Longer posts flow onto extra pages automatically.
+
+![Little Monk desktop editor with the cat story on the left and its cover on the right](docs/assets/editor-rc3.png)
+
+<p align="center"><sub>Desktop rc.3 · Edit on the left and preview each page on the right.</sub></p>
+
+### Three drafts, separate approvals
+
+Open 发布到 → 一稿三发. Keep both photos on Xiaohongshu, add the story behind the shot on Zhihu and save just the punchline for X. Choose 更多 → 导出三份 to save each version separately.
+
+**Posting to X (Twitter)** — 填入 X opens the composer and prefills only the current post’s text. Use 更多 → 复制配图 to copy the first selected image and paste it yourself. Publish each part on X before clicking 下一条 for the next one. The app does not post threads automatically or schedule posts.
+
+<details>
+<summary>Draft recovery and publishing checks</summary>
+
+### Templates and draft history
+
+If you don’t have a photo handy, try 写笔记 → 咖啡样例. [Browse the templates](docs/poster-layouts.md)
+
+Reopen the app to pick up where you left off. The editor saves a copy before you start a note, replace the text with a generated draft or load a sample. The file icon opens the last 15 drafts. Export anything you want to keep longer.
+
+The default [data folder](docs/runtime-config.md) is `~/.xhs_system/`. The current draft lives in `editor/` and older drafts in `editor/history/`. When moving computers, back up your settings (`settings.json`) and reminders (`schedule_tasks.json`) too.
+
+### Before publishing
+
+In the [three-draft editor](docs/assets/three-drafts-rc3.png), turn comparison tables into portrait graphics for Xiaohongshu or export Markdown with charts for Zhihu.
+
+The desktop app can [upload images and fill in the text](docs/xhs_tutorial.md) in a separate browser window. Your regular Chrome session stays separate. Sign in, check the account, and review facts, image rights and AI disclosures before you click Publish. Site changes or verification prompts can interrupt filling. Platform rules still apply. [Sign-in options](docs/assets/desktop-login-rc3.png) · [Confirm upload](docs/assets/desktop-fill-confirm-rc3.png)
+
+The clock sets a one-time reminder or creates a local draft from a trending topic at the time you choose. Keep the app running and the computer awake. rc.3 leaves posting and interactions to you.
+
+[Review and publish](docs/xhs_tutorial.md) · [Watch the built-in coffee sample export](docs/assets/desktop-coffee-export.gif)
+
+</details>
+
+<a name="download"></a>
+
+## <img src="docs/assets/sticker-04.svg" width="32" alt=""> Get started
+
+**[Download rc.3 source ZIP](https://github.com/BetaStreetOmnis/xhs_ai_publisher/archive/refs/tags/source-v2.0.0-rc.3.zip)** · [Release notes](docs/releases/v2.0.0-rc.3.md)
+
+The screenshots show rc.3. The [rc.2 packages](https://github.com/BetaStreetOmnis/xhs_ai_publisher/releases/tag/v2.0.0-rc.2) below support layout and export but lack photo covers and the three-draft editor.
+
+| System | Download rc.2 |
+| --- | --- |
+| Windows | [x64](https://github.com/BetaStreetOmnis/xhs_ai_publisher/releases/download/v2.0.0-rc.2/XHS-AI-Publisher-windows-x64.zip) |
+| macOS | [Apple silicon](https://github.com/BetaStreetOmnis/xhs_ai_publisher/releases/download/v2.0.0-rc.2/XHS-AI-Publisher-macos-arm64.tar.gz) · [Intel](https://github.com/BetaStreetOmnis/xhs_ai_publisher/releases/download/v2.0.0-rc.2/XHS-AI-Publisher-macos-x64.tar.gz) |
+| Linux | [x64](https://github.com/BetaStreetOmnis/xhs_ai_publisher/releases/download/v2.0.0-rc.2/XHS-AI-Publisher-linux-x64.tar.gz) |
+
+[All releases](https://github.com/BetaStreetOmnis/xhs_ai_publisher/releases) · [Try online](https://xhs.koudaimao.top/template) · [Templates](docs/poster-layouts.md)
+
+<details>
+<summary>Install or upgrade</summary>
+
+### Before upgrading
+
+rc.2 still uses the older publishing workflow. Stop any old tasks, quit the app and back up `~/.xhs_system/` or the folder specified by `XHS_DATA_DIR` before upgrading.
+
+If Windows Smart App Control or a code integrity policy blocks the package, or macOS blocks an unnotarized build, keep OS protections on. Run from source or [use the web editor](https://xhs.koudaimao.top/).
+
+### Run rc.3 from source
+
+Use 64-bit Python 3.10 to 3.12. You can write, lay out pages and export offline without signing in or setting up a model.
+
+- On Windows, run `install.bat`, then `启动程序.bat`.
+- On macOS or Linux, run `bash install.sh`, then `bash 启动程序.sh` from the project directory.
+
+If you prefer to set up a virtual environment yourself, run these commands. On Windows, replace the second line with `venv\Scripts\activate`.
+
+```bash
+python -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+python main.py
+```
+
+</details>
+
+## <img src="docs/assets/sticker-05.svg" width="32" alt=""> AI editing and online layout
+
+Offline layout needs no key. To edit with AI, choose a model under 设置 → 模型配置. To create images in Codex, Claude Code or OpenClaw, connect to the hosted MCP server. It receives your text, so keep private material out of requests.
+
+To try Qwen, sign up for [Alibaba Cloud Model Studio](https://www.aliyun.com/product/bailian?source=5176.29345612&userCode=arsbu2yd). This is a referral link. The project may earn a commission. Alibaba Cloud sets rates and quotas.
+
+<details>
+<summary>AI model settings</summary>
+
+Under 设置 → 模型配置, choose Claude, Kimi, GLM, Ollama or an OpenAI-compatible endpoint. The example below uses Qwen.
+
+### Edit with Qwen
+
+[Create an API key](https://help.aliyun.com/zh/model-studio/get-api-key) in the Beijing region. Under 设置 → 模型配置, select 阿里云（通义千问）. The default model is `qwen-plus`. Enter the key on your computer and click 保存配置. For other regions, use the matching endpoint. [Settings screenshot](docs/assets/bailian-rc3.png)
+
+AI writing sends your material to the provider you select. The default [Chinese editing pass](docs/chinese-writing.md) makes an extra request and may retry once if validation fails. To skip it, turn off 生成后再润色一次.
+
+To configure a provider manually, copy `.env.example` to `.env` and set `XHS_LLM_BASE_URL`, `XHS_LLM_MODEL` and `XHS_LLM_API_KEY`. Keep real keys out of Git.
+
+</details>
+
+<details>
+<summary>Hosted MCP server</summary>
+
+Claude Code, Codex and OpenClaw can use this service to turn text into 1080 × 1440 PNGs without the desktop app or a model key. Keep private material out of requests to the hosted service.
 
 ```json
 {
@@ -155,91 +165,31 @@ Connect an HTTP MCP client (such as Claude Code or Codex) to render your prepare
 }
 ```
 
-See the [MCP handbook](https://xhs.koudaimao.top/guide#web-mcp) for tool schemas and quota limits, or try manual layout without sign-in in the [Online cover studio](https://xhs.koudaimao.top/).
-
----
-
-## 🚀 Quick Start
-
-### 1. Write, lay out and export locally
-1. Open **写笔记**, try **咖啡样例** or enter your own title and body text.
-2. Drop up to 9 photos and pick one of the 5 photo covers (or open **全部模板** for the 13 curated templates).
-3. Click **更新排版** to preview pages, switch to **笔记效果** for the local pre-publish checklist, then click **导出笔记** or **发布到 → 小红书**.
-
-### 2. Share a WeChat article on three platforms
-- Paste your public WeChat article link on an empty editor and press Enter (or open **发布到 → 一稿三发** from an existing note).
-- **Xiaohongshu**: Favors result paragraphs and builds portrait cards when matching test data and charts are present.
-- **Zhihu**: Preserves structure, tables and image captions; supports assisted web filling or Markdown export.
-- **X**: Prepares a short post with the source link, plus manual copy, full-text split and image copy actions.
-- After publishing manually on each site, mark progress in the dialog or export all three drafts with **更多 → 导出三份**.
-
-### 3. Optional editing with Qwen
-
-Layout and export work offline. For AI writing, use your existing provider or [open Alibaba Cloud Model Studio via the referral link](https://www.aliyun.com/product/bailian?source=5176.29345612&userCode=arsbu2yd). [Create a Beijing API key](https://help.aliyun.com/zh/model-studio/get-api-key). In **设置 → 模型配置**, choose **阿里云（通义千问）**, keep `qwen-plus`, enter the key locally and save. [View the settings screen](docs/assets/bailian-rc3.png).
-
-The project may receive a referral commission. Alibaba Cloud sets prices and quotas. AI writing sends the material you use to your selected provider.
-
-<details>
-<summary><strong>Form assistance, AI configuration and safety boundaries</strong></summary>
-
-- **Creator form filling (experimental, desktop only)**: Opens a dedicated browser window where you sign in, confirm the account and review the uploaded images, title, caption and topics before clicking Publish yourself. [Login options](docs/assets/desktop-login-rc3.png) · [Confirm upload](docs/assets/desktop-fill-confirm-rc3.png)
-- **Optional writing models**: Configure in Settings or copy `.env.example` to `.env` with `XHS_LLM_BASE_URL`, `XHS_LLM_MODEL` and `XHS_LLM_API_KEY`. Keep secrets out of git.
-- **Boundaries in rc.3**: Scheduled posting is replaced by local reminders, and trending topics save a single local draft. The app does not import Chrome login state, submit posts unattended or guarantee platform approval.
+Ask for the available templates first. Once you've chosen one, send your text and ask the client to keep the wording and return download links. [Parameters and limits](https://xhs.koudaimao.top/guide#web-mcp)
 
 </details>
 
----
-
-## 🛠️ Run from Source & Local Web Service
-
-Use **64-bit Python 3.10–3.12** (3.11 or 3.12 recommended; Chromium is not required for writing and layout):
-
-| OS | Install | Start |
-| --- | --- | --- |
-| **Windows** | `install.bat` | `启动程序.bat` |
-| **macOS / Linux** | `bash install.sh` | `bash 启动程序.sh` |
-
-Or run manually in a virtual environment:
-
-```bash
-python -m venv venv
-source venv/bin/activate        # Windows: venv\Scripts\activate
-pip install -r requirements.txt
-python main.py
-```
-
 <details>
-<summary><strong>Local Docker web editor and data directory</strong></summary>
+<summary>Local server and development</summary>
 
-- **Data directory**: `~/.xhs_system` (override with `XHS_DATA_DIR`), storing `editor/`, `editor/history/`, `settings.json` and `schedule_tasks.json`. The editor saves your active working draft automatically and archives up to 15 recent snapshots in `editor/history/` before creating a new note, importing an article, generating copy or loading the coffee sample (restorable anytime from the toolbar history icon). Export finished notes you want to archive permanently.
-- **Local Web service**: Run `docker compose up -d --build` and open `http://127.0.0.1:8000`. Remote access through a proxy or tunnel requires HTTPS, `XHS_WEB_API_TOKEN` and `Authorization: Bearer <token>`. Retired login, logout, browser session and publishing routes return HTTP 410 in rc.3.
+You can skip the web server if you only use the desktop app.
+
+Run `docker compose up -d --build` and open `http://127.0.0.1:8000`. For proxy or tunnel access, set `XHS_WEB_API_TOKEN`, use HTTPS and send `Authorization: Bearer <token>`. Legacy login, logout, publishing and browser-session endpoints return HTTP 410.
+
+### Contributing
+
+Run `python scripts/test_release.py` and `python main.py --smoke-test` before submitting a change. If you report a bug, include your OS, version and reproduction steps. Redact accounts, keys and private drafts.
+
+[Build guide](docs/release-build.md) · [Quality checks](docs/generation-quality-audit-20261011.md) · [Photo credit](assets/samples/README.md) · [Star history](https://star-history.com/#BetaStreetOmnis/xhs_ai_publisher&Date)
 
 </details>
 
----
+## <img src="docs/assets/sticker-06.svg" width="32" alt=""> Get in touch
 
-## 🤝 Feedback & Contributions
+<p align="center">
+  <a href="images/wechat_qr.jpg"><img src="docs/assets/wechat-en.png" width="47%" alt="WeChat · Help and templates" /></a> &nbsp; <a href="images/mp_qr.jpg"><img src="docs/assets/official-en.png" width="47%" alt="Official account · Updates and tips" /></a>
+</p>
 
-- [Report an issue](https://github.com/BetaStreetOmnis/xhs_ai_publisher/issues) with your OS, build, reproduction steps and expected result. Redact credentials, account details and private drafts.
-- Run offline tests and smoke checks before submitting changes:
-
-```bash
-python scripts/test_release.py
-python main.py --smoke-test
-```
-
-[Build guide](docs/release-build.md) · [Generation quality checks](docs/generation-quality-audit-20261011.md) · [Apache 2.0 license](LICENSE)
-
----
-
-## 💬 Community & Custom Support
-
-For setup assistance, brand-specific templates or private content workflow integration, reach out via [Issues](https://github.com/BetaStreetOmnis/xhs_ai_publisher/issues) or the WeChat official account in the [Chinese README](readme.md#-社区与定制支持).
-
-<div align="center">
-
-<a href="https://star-history.com/#BetaStreetOmnis/xhs_ai_publisher&Date">
-  <img src="https://api.star-history.com/svg?repos=BetaStreetOmnis/xhs_ai_publisher&type=Date" alt="Star History Chart" width="680" />
-</a>
-
-</div>
+<p align="center">
+  <a href="https://github.com/BetaStreetOmnis/xhs_ai_publisher/issues/new/choose">Report an issue</a> · <a href="https://github.com/BetaStreetOmnis/xhs_ai_publisher/issues/new?template=commercial_custom.yml">Custom templates</a> · <a href="LICENSE">Apache 2.0</a>
+</p>

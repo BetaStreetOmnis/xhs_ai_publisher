@@ -9,7 +9,7 @@ from PyQt5.QtWidgets import (
 
 from src.core.services.photo_layout import STYLES, SAMPLE, cover, photo
 from src.core.services.note_export import COFFEE_TITLE
-from src.core.ui.studio_theme import icon, RED
+from src.core.ui.studio_theme import icon, ACCENT
 
 
 def button(title, slot, glyph=None, *, tip="", flat=True, primary=False, name=""):
@@ -18,7 +18,7 @@ def button(title, slot, glyph=None, *, tip="", flat=True, primary=False, name=""
     item.setProperty("flat", flat and not primary)
     item.setProperty("primary", primary)
     if glyph:
-        item.setIcon(icon(glyph, "white" if primary else RED if glyph == "spark" else "#555966"))
+        item.setIcon(icon(glyph, "white" if primary else ACCENT if glyph == "spark" else "#555966"))
         item.setIconSize(QSize(17, 17))
     if tip:
         item.setToolTip(tip)
@@ -117,16 +117,16 @@ class Miniature(QAbstractButton):
         box = QRectF((self.width()-size.width())/2, (h-size.height())/2, size.width(), size.height())
         rounded_photo(p, self.pix, box, 6)
         if self.isChecked() or self.hasFocus() or self.underMouse():
-            p.setPen(QPen(QColor(RED if self.isChecked() else "#ababb8"), 2))
+            p.setPen(QPen(QColor(ACCENT if self.isChecked() else "#ababb8"), 2))
             p.drawRoundedRect(box.adjusted(-2, -2, 2, 2), 8, 8)
         if self.text():
             if self.isChecked():
                 x = int(box.right()) - 21
                 p.setPen(Qt.NoPen)
-                p.setBrush(QColor(RED))
+                p.setBrush(QColor(ACCENT))
                 p.drawEllipse(x, 7, 17, 17)
                 p.drawPixmap(x+2, 9, 13, 13, icon("check", "white").pixmap(26, 26))
-            p.setPen(QColor(RED if self.isChecked() else "#515563"))
+            p.setPen(QColor(ACCENT if self.isChecked() else "#515563"))
             f = self.font()
             f.setPixelSize(12)
             f.setBold(self.isChecked())

@@ -3,7 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>小红书AI发布器</title>
+    <link rel="icon" href="/static/monk.svg">
+    <title>小和尚 · AI 图文助手</title>
     <style>
         * {
             margin: 0;
@@ -13,7 +14,7 @@
 
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(135deg, #eef8ef 0%, #d3ecdf 100%);
             min-height: 100vh;
             padding: 20px;
         }
@@ -28,7 +29,7 @@
         }
 
         .header {
-            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+            background: linear-gradient(135deg, #176c57 0%, #103e33 100%);
             color: white;
             padding: 30px;
             text-align: center;
@@ -58,7 +59,7 @@
         }
 
         .step:hover {
-            border-color: #667eea;
+            border-color: #126953;
             transform: translateY(-2px);
             box-shadow: 0 10px 30px rgba(0,0,0,0.1);
         }
@@ -73,7 +74,7 @@
         }
 
         .step-number {
-            background: #667eea;
+            background: #126953;
             color: white;
             width: 30px;
             height: 30px;
@@ -107,8 +108,8 @@
 
         input:focus, textarea:focus, select:focus {
             outline: none;
-            border-color: #667eea;
-            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+            border-color: #126953;
+            box-shadow: 0 0 0 3px rgba(18, 105, 83, 0.1);
         }
 
         textarea {
@@ -117,7 +118,7 @@
         }
 
         .btn {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(135deg, #126953 0%, #164839 100%);
             color: white;
             border: none;
             padding: 12px 24px;
@@ -133,7 +134,7 @@
 
         .btn:hover {
             transform: translateY(-2px);
-            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+            box-shadow: 0 10px 30px rgba(18, 105, 83, 0.3);
         }
 
         .btn:disabled {
@@ -160,13 +161,13 @@
         }
 
         .file-upload:hover {
-            border-color: #667eea;
-            background: #f8f9ff;
+            border-color: #126953;
+            background: #f4faf7;
         }
 
         .file-upload.dragover {
-            border-color: #667eea;
-            background: #f0f4ff;
+            border-color: #126953;
+            background: #e6f6ed;
         }
 
         .status {
@@ -237,25 +238,20 @@
         }
 
         @media (max-width: 768px) {
-            .container {
-                margin: 10px;
-                border-radius: 15px;
-            }
-            
-            .content {
-                padding: 20px;
-            }
-            
-            .header h1 {
-                font-size: 2rem;
-            }
+            body { padding: 12px; }
+            .container { border-radius: 15px; }
+            .content, .step { padding: 16px; }
+            .header { padding: 24px 12px; }
+            .header h1 { font-size: clamp(19px, 5.8vw, 28px); }
+            .header img { width: 1.6em; height: 1.6em; }
+            .header p { font-size: 15px; }
         }
     </style>
 </head>
 <body>
     <div class="container">
         <div class="header">
-            <h1>🌸 小红书AI发布器</h1>
+            <h1><img src="/static/monk.svg" width="46" height="46" alt="" style="vertical-align:middle"> 小和尚 · AI 图文助手</h1>
             <p>本机编辑草稿，核对后手动发布</p>
         </div>
 

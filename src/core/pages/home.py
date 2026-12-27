@@ -197,7 +197,7 @@ class HomePage(QWidget):
             self.save_label.setToolTip(str(exc))
             return False
         self.dirty = False
-        self.save_label.setText("已保存到本机")
+        self.save_label.setText("已保存")
         self.save_label.setToolTip("")
         return True
 

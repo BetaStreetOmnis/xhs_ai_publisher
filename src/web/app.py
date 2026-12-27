@@ -14,11 +14,11 @@ sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from core.content_manager import ContentManager
 from core.logger import logger
 from core.config import config
-from src.version import __version__
+from src.version import DISPLAY_NAME, __version__
 from src.core.services.web_access import check_web_access
 
 app = FastAPI(
-    title="小红书AI发布器",
+    title=DISPLAY_NAME,
     description="本机图文草稿",
     version=__version__
 )
@@ -68,7 +68,7 @@ async def read_root():
         <!DOCTYPE html>
         <html>
         <head>
-            <title>小红书AI发布器</title>
+            <title>小和尚 · AI 图文助手</title>
             <meta charset="utf-8">
             <meta name="viewport" content="width=device-width, initial-scale=1">
             <style>
@@ -80,7 +80,7 @@ async def read_root():
         </head>
         <body>
             <div class="container">
-                <h1 class="title">小红书AI发布器</h1>
+                <h1 class="title">小和尚 · AI 图文助手</h1>
                 <div class="error">前端页面文件缺失，请检查 src/web/templates/index.html 文件</div>
                 <p>API文档：<a href="/docs">/docs</a></p>
             </div>

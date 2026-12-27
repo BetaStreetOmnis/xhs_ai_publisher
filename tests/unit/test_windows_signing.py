@@ -13,6 +13,9 @@ def test_windows_signing_input_matches_build_metadata(monkeypatch):
     command = build_nuitka.build_command(args)
     assert "--playwright-include-browser=none" in command
     assert "--include-package=playwright" in command
+    icon = build_nuitka.ROOT / "scripts/icons/icon.ico"
+    assert icon.is_file() and f"--windows-icon-from-ico={icon}" in command
+    assert f"--file-description={build_nuitka.DISPLAY_NAME} {__version__}" in command
     version = build_nuitka.windows_version(__version__)
     assert f"--product-version={version}" in command
     assert f"--file-version={version}" in command

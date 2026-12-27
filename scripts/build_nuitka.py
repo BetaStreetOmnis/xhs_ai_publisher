@@ -17,7 +17,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 APP_NAME = "XHS-AI-Publisher"
-VERSION = runpy.run_path(str(ROOT / "src/version.py"))["__version__"]
+metadata = runpy.run_path(str(ROOT / "src/version.py"))
+VERSION = metadata["__version__"]
+DISPLAY_NAME = metadata["DISPLAY_NAME"]
 DEFAULT_OUTPUT_DIR = (
     str(Path(tempfile.gettempdir()) / "xhs-nuitka-dist")
     if platform.system() == "Darwin"
@@ -136,11 +138,11 @@ def build_command(args: argparse.Namespace) -> list[str]:
             f"--product-name={APP_NAME}",
             f"--product-version={version}",
             f"--file-version={version}",
-            f"--file-description=Xiaohongshu AI Publisher {VERSION}",
+            f"--file-description={DISPLAY_NAME} {VERSION}",
         ])
         if not args.with_console:
             cmd.append("--windows-console-mode=disable")
-        icon = ROOT / "build" / "icon.ico"
+        icon = ROOT / "scripts" / "icons" / "icon.ico"
         if icon.exists():
             cmd.append(f"--windows-icon-from-ico={icon}")
     elif system == "Darwin" and not args.onefile:
@@ -149,7 +151,7 @@ def build_command(args: argparse.Namespace) -> list[str]:
                 f"--macos-app-name={APP_NAME}",
             ]
         )
-        icon = ROOT / "build" / "icon.icns"
+        icon = ROOT / "scripts" / "icons" / "icon.icns"
         if icon.exists():
             cmd.append(f"--macos-app-icon={icon}")
 

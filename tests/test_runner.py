@@ -24,7 +24,7 @@ class ProjectTestRunner:
     def print_banner(self):
         """打印测试横幅"""
         print("\033[96m" + "="*80)
-        print("🧪 小红书AI发布助手 - 功能测试套件")
+        print("🧪 小和尚 · AI 图文助手 - 功能测试套件")
         print("📊 全面测试所有功能模块")
         print("="*80 + "\033[0m")
         print()

@@ -234,9 +234,10 @@ from pathlib import Path
 import os
 from unittest.mock import patch
 from PIL import Image
-from PyQt5.QtWidgets import QApplication, QFileDialog, QMessageBox
+from PyQt5.QtWidgets import QApplication, QFileDialog, QLabel, QMessageBox
 from PyQt5.QtTest import QTest
 from main import XiaohongshuUI
+from src.version import BRAND_NAME, DISPLAY_NAME
 from src.core.pages.data_center_page import HotspotFetchThread
 from src.core.services.photo_layout import body_lines
 from src.core.services.editor_draft import EditorDraft
@@ -252,6 +253,9 @@ with patch("requests.sessions.Session.request", side_effect=AssertionError("offl
         w.resize(820, 540)
         w.show()
         h = w.home_page
+        assert DISPLAY_NAME in w.windowTitle() and not w.windowIcon().isNull()
+        assert h.bar.findChild(QLabel, "brand").text() == BRAND_NAME
+        assert not h.bar.findChild(QLabel, "logo").pixmap().isNull()
         w.data_center_page.auto_check.setChecked(False)
         h.sample_btn.click()
         app.processEvents()

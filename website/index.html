@@ -3,20 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>小红书 AI 发布助手 · 离线图文排版与公众号一稿三发</title>
+  <link rel="icon" href="assets/monk.svg">
+  <title>小和尚 · AI 图文助手 · 离线图文排版与公众号一稿三发</title>
   <style>
     :root {
-      --bg: #faf8f5;
+      --bg: #f7fbf7;
       --surface: #ffffff;
-      --surface-warm: #f4f1eb;
+      --surface-warm: #eaf5ee;
       --border: rgba(24, 24, 27, 0.09);
       --border-strong: rgba(24, 24, 27, 0.18);
       --ink: #171717;
       --ink-muted: #525252;
       --ink-subtle: #737373;
-      --accent: #ff2442;
-      --accent-hover: #e11d38;
-      --accent-soft: #fff1f2;
+      --accent: #126953;
+      --accent-hover: #103e33;
+      --accent-soft: #e2f4eb;
       --stage: #141416;
       --radius: 16px;
       --radius-sm: 10px;
@@ -66,18 +67,7 @@
       font-size: 15px;
       letter-spacing: -0.01em;
     }
-    .brand-dot {
-      width: 26px;
-      height: 26px;
-      border-radius: 8px;
-      background: var(--accent);
-      color: #fff;
-      display: grid;
-      place-items: center;
-      font-size: 11px;
-      font-weight: 800;
-      box-shadow: 0 4px 12px rgba(255, 36, 66, 0.28);
-    }
+    .brand-dot { width: 36px; height: 36px; }
     .nav {
       display: flex;
       align-items: center;
@@ -125,7 +115,7 @@
     .btn-accent {
       background: var(--accent);
       color: #fff;
-      box-shadow: 0 8px 20px rgba(255, 36, 66, 0.25);
+      box-shadow: 0 8px 20px rgba(18, 105, 83, 0.25);
     }
     .btn-accent:hover { background: var(--accent-hover); }
     .btn-ghost {
@@ -166,8 +156,8 @@
     }
     .pill-live {
       background: var(--accent-soft);
-      border-color: #fecdd3;
-      color: #be123c;
+      border-color: #badbcd;
+      color: #145843;
     }
     .hero h1 {
       white-space: pre-line;
@@ -602,8 +592,8 @@
   <header class="topbar">
     <div class="topbar-inner">
       <a href="#top" class="brand">
-        <span class="brand-dot">XHS</span>
-        <span data-i18n="brand">小红书 AI 发布助手</span>
+        <img class="brand-dot" src="assets/monk.svg" alt="">
+        <span data-i18n="brand">小和尚 · AI 图文助手</span>
       </a>
       <nav class="nav">
         <a href="#showcase" data-i18n="nav_showcase">真实出图效果</a>
@@ -626,8 +616,8 @@
           <span class="pill pill-live" data-i18n="badge_rc">v2.0.0-rc.3 · 一稿三发预览</span>
           <span class="pill" data-i18n="badge_stars">GitHub 2.1k+ Stars · Apache-2.0 开源</span>
         </div>
-        <h1 data-i18n="hero_title">一篇公众号文章，&#10;三份各有写法的草稿。</h1>
-        <p class="hero-sub" data-i18n="hero_sub">把自己的文章链接贴进桌面版，选出小红书的封面，保留知乎的长文，摘几句发到 X。每份都能单独改、单独导出，由你决定何时发布。</p>
+        <h1 data-i18n="hero_title">一张照片，几行字，&#10;排成一篇图文。</h1>
+        <p class="hero-sub" data-i18n="hero_sub">拖进照片，选好封面，正文自动分页。也可以贴上自己的公众号文章链接，给小红书、知乎和 X 各改一份稿。</p>
         <div class="hero-cta">
           <a href="#studio" class="btn btn-accent" data-i18n="hero_btn1">免费试用：在线排一张 3:4 封面</a>
           <a href="#download" class="btn btn-ghost" data-i18n="hero_btn2">下载桌面客户端 (Win / Mac / Linux)</a>
@@ -637,7 +627,7 @@
         <div class="window-frame">
           <div class="window-bar">
             <div class="mac-dots"><span></span><span></span><span></span></div>
-            <span data-i18n="win_title">小红书 AI 发布助手 · rc.3 编辑器实拍</span>
+            <span data-i18n="win_title">小和尚 · AI 图文助手 · rc.3 编辑器实拍</span>
             <span>1080 × 1440</span>
           </div>
           <img src="assets/editor-rc3.png" alt="rc.3 桌面编辑器实拍截图" />
@@ -882,7 +872,7 @@
 
   <footer>
     <div class="container footer-inner">
-      <span>XHS AI Publisher · BetaStreetOmnis · Apache-2.0 Open Source</span>
+      <span>Little Monk · AI Post Studio · BetaStreetOmnis · Apache-2.0 Open Source</span>
       <div style="display:flex;gap:18px;">
         <a href="https://github.com/BetaStreetOmnis/xhs_ai_publisher" target="_blank" rel="noopener noreferrer">GitHub (2.1k+ Stars)</a>
         <a href="https://github.com/BetaStreetOmnis/xhs_ai_publisher/issues" target="_blank" rel="noopener noreferrer">Issues</a>
@@ -898,7 +888,7 @@
 
       const i18n = {
         zh: {
-          brand: "小红书 AI 发布助手",
+          brand: "小和尚 · AI 图文助手",
           nav_showcase: "真实出图效果",
           nav_studio: "在线封面工坊",
           nav_models: "30秒配模型",
@@ -906,11 +896,11 @@
           nav_cta: "获取桌面端",
           badge_rc: "v2.0.0-rc.3 · 一稿三发预览",
           badge_stars: "GitHub 2.1k+ Stars · Apache-2.0 开源",
-          hero_title: "一篇公众号文章，\n三份各有写法的草稿。",
-          hero_sub: "把自己的文章链接贴进桌面版，选出小红书的封面，保留知乎的长文，摘几句发到 X。每份都能单独改、单独导出，由你决定何时发布。",
+          hero_title: "一张照片，几行字，\n排成一篇图文。",
+          hero_sub: "拖进照片，选好封面，正文自动分页。也可以贴上自己的公众号文章链接，给小红书、知乎和 X 各改一份稿。",
           hero_btn1: "免费试用：在线排一张 3:4 封面",
           hero_btn2: "下载桌面客户端 (Win / Mac / Linux)",
-          win_title: "小红书 AI 发布助手 · rc.3 编辑器实拍",
+          win_title: "小和尚 · AI 图文助手 · rc.3 编辑器实拍",
           gal_eyebrow: "真实桌面端渲染样张 · 所见即所得",
           gal_title: "5 款摄影封面 + 13 款精选图文模板",
           gal_desc: "按中文标点与实际字宽智能断行，彻底告别网页截图的模糊与乱码；所有图片均在本地直接导出 1080×1440 高清原图。",
@@ -952,7 +942,7 @@
           pro_btn: "查看安装包 ↗"
         },
         en: {
-          brand: "XHS AI Publisher",
+          brand: "Little Monk · AI Post Studio",
           nav_showcase: "Gallery",
           nav_studio: "Cover Studio",
           nav_models: "Model Setup",
@@ -960,11 +950,11 @@
           nav_cta: "Get Desktop",
           badge_rc: "v2.0.0-rc.3 · Three-draft preview",
           badge_stars: "GitHub 2.1k+ Stars · Apache-2.0",
-          hero_title: "One article.\nThree distinct drafts.",
-          hero_sub: "Paste your WeChat article link into the desktop app. Pick a Xiaohongshu cover, keep the long read for Zhihu, and pull a short post for X. Edit and export each draft separately.",
+          hero_title: "One photo. A few lines.\nA story in pictures.",
+          hero_sub: "Drop in a photo and choose a cover. Text flows onto extra pages. You can also import your own WeChat article and edit separate drafts for Xiaohongshu, Zhihu and X.",
           hero_btn1: "Try Free Browser Cover Studio",
           hero_btn2: "Download Desktop (Win / Mac / Linux)",
-          win_title: "XHS AI Publisher · rc.3 desktop preview",
+          win_title: "Little Monk · AI Post Studio · rc.3 desktop preview",
           gal_eyebrow: "Real Desktop Output · 1080 × 1440",
           gal_title: "5 Photo Covers + 13 Classic Templates",
           gal_desc: "Smart CJK line wrapping with zero blurry screenshots. Export crisp portrait PNGs completely offline.",

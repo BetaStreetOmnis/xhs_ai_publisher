@@ -2,7 +2,7 @@ import logging
 import os
 import signal
 import sys
-from src.version import __version__
+from src.version import DISPLAY_NAME, __version__
 from src.core.services.runtime_paths import get_logs_dir, init_runtime_env
 
 # A first-run check creates a window and a scheduler; keep existing drafts isolated.
@@ -116,7 +116,7 @@ class XiaohongshuUI(QMainWindow):
         self.config = Config()
 
         # 设置应用图标
-        icon_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "build", "icon.png")
+        icon_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets", "brand", "icon.png")
         if os.path.exists(icon_path):
             self.app_icon = QIcon(icon_path)
             QApplication.setWindowIcon(self.app_icon)
@@ -126,9 +126,9 @@ class XiaohongshuUI(QMainWindow):
         app_config = self.config.get_app_config()
         self.logger = Logger(is_console=app_config)
 
-        self.logger.success("小红书发文助手启动")
+        self.logger.success(f"{DISPLAY_NAME}启动")
 
-        self.setWindowTitle(f"小红书 AI 发布助手 {__version__}")
+        self.setWindowTitle(f"{DISPLAY_NAME} {__version__}")
 
         self.setStyleSheet(stylesheet())
 
@@ -358,6 +358,7 @@ if __name__ == "__main__":
         signal.signal(signal.SIGINT, signal_handler)
 
         app = QApplication(sys.argv)
+        app.setApplicationDisplayName(DISPLAY_NAME)
         app.setApplicationVersion(__version__)
         # Prefer a UI font that supports CJK, and let monospace be opt-in per widget.
         app.setFont(ui_font(12))

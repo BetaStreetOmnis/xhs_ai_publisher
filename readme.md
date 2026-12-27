@@ -1,148 +1,158 @@
-<div align="center">
-
-<img src="docs/assets/logo.svg" alt="小红书 AI 发布助手 Logo" width="76" height="76" />
-
-<h1>小红书 AI 发布助手</h1>
-
-<p><strong>一篇公众号文章，改成小红书图文、知乎长文和 X 短帖。每份都能单独改，单独导出。</strong></p>
-
-<p>
-  <a href="https://github.com/BetaStreetOmnis/xhs_ai_publisher/stargazers">
-    <img src="https://img.shields.io/github/stars/BetaStreetOmnis/xhs_ai_publisher?style=for-the-badge&color=ff2442" alt="GitHub Stars" />
-  </a>
-  <a href="https://github.com/BetaStreetOmnis/xhs_ai_publisher/releases">
-    <img src="https://img.shields.io/badge/Release-v2.0.0--rc.2-ff6b35?style=for-the-badge" alt="Release" />
-  </a>
-  <img src="https://img.shields.io/badge/Python-3.10--3.12-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python" />
-  <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux-1f2937?style=for-the-badge" alt="Platform" />
-  <a href="LICENSE">
-    <img src="https://img.shields.io/badge/License-Apache%202.0-16a34a?style=for-the-badge" alt="License" />
-  </a>
+<p align="center">
+  <picture>
+    <source media="(max-width: 600px)" srcset="docs/assets/sticker-hero-zh-mobile.jpg">
+    <img src="docs/assets/sticker-hero-zh.jpg" alt="小和尚 · AI 图文助手。今天写点啥？猫、早餐，或者昨晚读完的书。" width="880">
+  </picture>
 </p>
-
-<p>
-  <a href="#-桌面版下载与免安装方式">桌面版下载</a> ·
-  <a href="https://xhs.koudaimao.top/">在线排版试用</a> ·
-  <a href="#-在线-mcp-接入">在线 MCP 接入</a> ·
-  <a href="https://xhs.koudaimao.top/guide">使用手册</a> ·
-  <a href="#-社区与定制支持">社区与定制</a> ·
-  <a href="readme_en.md">English</a>
-</p>
-
-<br/>
-
-<img src="docs/assets/editor-rc3.png" alt="rc.3 桌面编辑器：左侧改稿，右侧实时预览咖啡手记封面" width="900" />
-
-<p><sub>上图对应 <strong>rc.3 候选版源码</strong>：左侧写稿选图，右侧实时预览并导出成品图文。</sub></p>
-
-</div>
-
----
-
-## ✨ 核心能力
-
-<table>
-<tr>
-<td width="50%" valign="top">
-
-### 🎨 离线图文与摄影排版
-- **开箱即写**：无需先配模型或登录账号，本机离线即可写稿、排版与导出
-- **5 款摄影封面 + 13 款精选模板**：支持摄影画报、奶油杂志、橙色手账、极简留白、午夜画刊等风格
-- **多图与自动续页**：最多拖入 9 张配图并自由排序，长文自动分页，一键导出 `笔记.txt` 与编号成品图
-- **历史草稿自动防丢**：实时落盘当前草稿，新建、导入、生成或切换样例前自动归档最近 15 篇历史记录，工具栏一键恢复
-
-</td>
-<td width="50%" valign="top">
-
-### 🔀 公众号一稿三发
-- **链接直出三份稿件**：粘贴公开公众号文章链接，本机按原文与图注拆分为 **小红书 / 知乎 / X** 三份独立草稿
-- **数据对比竖卡**：识别同口径计数、延迟/续航等连续指标或对比表时，自动整理小红书竖版对比图
-- **独立进度管理**：逐篇校对、选图、导出或辅助填入网页，不覆盖原有笔记
-
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
-
-### 🤖 可选 AI 写稿与中文润色
-- **自由接入模型**：支持 OpenAI 兼容、Claude、Kimi、GLM、Ollama 等接口，密钥本地加密保存
-- **去 AI 味二次润色**：内置中文改稿规则，可在设置中随时开关，[查看规则与示例](docs/chinese-writing.md)
-- **热榜与定时提醒**：内置多平台热榜导入与一次性提醒 / 热点草稿生成
-
-</td>
-<td width="50%" valign="top">
-
-### 🌐 辅助填入 & 远程 MCP
-- **人工确认、本人发布**：桌面端在独立可见浏览器中辅助上传图文并填写标题正文，最终核对与发布由你完成
-- **独立会话隔离**：不导入常用 Chrome 登录态，支持个人电脑按需记住或一键清除独立登录配置
-- **在线 MCP 渲染**：支持 Claude Code / Codex / OpenClaw 等客户端直接调用排版出图
-
-</td>
-</tr>
-</table>
-
----
-
-## 🖼️ 成品与界面预览
-
-<table>
-<tr>
-<td align="center" width="33%">
-  <img src="docs/assets/coffee-cover-rc3.png" alt="咖啡手记摄影封面成品" width="260" /><br/>
-  <sub><strong>摄影封面成品</strong>（离线导出）</sub>
-</td>
-<td align="center" width="33%">
-  <img src="docs/assets/coffee-body-rc3.png" alt="咖啡手记正文图成品" width="260" /><br/>
-  <sub><strong>配套正文页</strong>（自动排版）</sub>
-</td>
-<td align="center" width="33%">
-  <img src="docs/assets/desktop-coffee-export.gif" alt="桌面端改稿与导出流程演示" width="260" /><br/>
-  <sub><strong>改稿与一键导出</strong>（动态演示）</sub>
-</td>
-</tr>
-</table>
-
-<table>
-<tr>
-<td align="center" width="50%">
-  <img src="docs/assets/quick-share-rc3.png" alt="粘贴公众号链接一键进入一稿三发" width="420" /><br/>
-  <sub><strong>空白页贴入公众号链接</strong>，回车进入一稿三发</sub>
-</td>
-<td align="center" width="50%">
-  <img src="docs/assets/three-drafts-rc3.png" alt="小红书、知乎、X 三份独立稿件" width="420" /><br/>
-  <sub><strong>小红书 / 知乎 / X 独立改稿</strong>与逐篇核对</sub>
-</td>
-</tr>
-</table>
 
 <p align="center">
-  <a href="docs/poster-layouts.md">查看全部 13 款精选模板说明</a> ·
-  <a href="assets/samples/README.md">咖啡样例摄影与授权</a> ·
-  <a href="docs/xhs_tutorial.md">辅助填写与异常处理</a>
+  <a href="https://xhs.koudaimao.top/template"><strong>在线试排</strong></a> · <a href="#download">下载</a> · <a href="https://xhs.koudaimao.top/guide">使用手册</a> · <a href="readme_en.md">English</a>
 </p>
 
----
+**小和尚**是个开源的桌面排版工具。在电脑上写小红书笔记，配图、分页、导出都能离线完成。
 
-## 📦 桌面版下载与免安装方式
+## <img src="docs/assets/sticker-01.svg" width="32" alt=""> 桌面版 rc.3
 
-- **免安装即刻体验（推荐先试）**：直接打开 [在线排版试用页](https://xhs.koudaimao.top/) 免登录生成 `1080 × 1440` 图文，或在 AI 客户端接入下方 [在线 MCP 渲染](#-在线-mcp-接入)。
-- **体验最新 rc.3 完整功能 / 避免系统未签名拦截**：推荐直接 [从源码运行](#️-从源码运行--本机-web)（Windows / macOS 两步脚本即可启动，无需关闭系统安全策略）。
-- **预编译桌面包说明**：下方公开安装包为已发布的 **v2.0.0-rc.2**（仍含旧版发布功能）；本文档截图与“一稿三发 / 摄影封面 / 历史草稿归档”对应 **rc.3 候选版源码**。详见 [rc.3 版本差异](docs/releases/v2.0.0-rc.3.md) · [全部版本](https://github.com/BetaStreetOmnis/xhs_ai_publisher/releases)。
+<p align="center">
+  <picture>
+    <source media="(max-width: 600px)" srcset="docs/assets/sticker-cards-zh-mobile.png">
+    <img src="docs/assets/sticker-cards-zh.png" alt="摄影排版。5 款摄影封面，13 款模板，最多配 9 张照片。 草稿恢复。自动保存，随时找回最近 15 篇草稿。 一稿三发。小红书、知乎、X，各写一版，分别导出。 AI 改稿。用自己的模型改稿，中文润色可单独关闭。 定时提醒。设个提醒，或到点按热点生成本地草稿。 辅助填写。帮你上传图文，最后由你在网页确认发布。" width="880">
+  </picture>
+</p>
 
-| 操作系统 | 架构 / 格式 | 下载链接（v2.0.0-rc.2） |
-| --- | --- | --- |
-| **Windows** | x64 · `.zip` | [下载 Windows 版](https://github.com/BetaStreetOmnis/xhs_ai_publisher/releases/download/v2.0.0-rc.2/XHS-AI-Publisher-windows-x64.zip) |
-| **macOS** | Apple Silicon (M 系列) · `.tar.gz` | [下载 macOS ARM64 版](https://github.com/BetaStreetOmnis/xhs_ai_publisher/releases/download/v2.0.0-rc.2/XHS-AI-Publisher-macos-arm64.tar.gz) |
-| **macOS** | Intel · `.tar.gz` | [下载 macOS Intel 版](https://github.com/BetaStreetOmnis/xhs_ai_publisher/releases/download/v2.0.0-rc.2/XHS-AI-Publisher-macos-x64.tar.gz) |
-| **Linux** | x64 · `.tar.gz` | [下载 Linux 版](https://github.com/BetaStreetOmnis/xhs_ai_publisher/releases/download/v2.0.0-rc.2/XHS-AI-Publisher-linux-x64.tar.gz) |
+## <img src="docs/assets/sticker-02.svg" width="32" alt=""> 枕边书单
 
-> 升级前请退出旧程序并备份 `~/.xhs_system/`（或 `XHS_DATA_DIR`）。若 macOS 拦截旧版未公证的安装包，请使用源码或在线试用。Windows 若被 Smart App Control 或代码完整性策略拦截，请保留系统防护，双击源码包里的 `install.bat`，再运行 `启动程序.bat`，不要下载来路不明的替代文件。
+> 枕边只留三本书。一本短篇，睡前读完一个故事。一本诗集，翻到哪页就读哪页。还有一本地图册，留给不想读字的晚上。
 
----
+<p align="center">
+  <a href="docs/assets/books-cover-rc3.png"><img src="docs/assets/books-cover-rc3.png" alt="枕边书单封面" width="47%" /></a> &nbsp; <a href="docs/assets/books-body-rc3.png"><img src="docs/assets/books-body-rc3.png" alt="枕边书单正文" width="47%" /></a>
+</p>
 
-## ⚡ 在线 MCP 接入
+<p align="center">
+  <a href="docs/assets/books-note-rc3.txt">复制文案</a> · <a href="docs/assets/books.jpg">下载原图</a> · <a href="assets/samples/README.md">照片来源</a>
+</p>
 
-不想装桌面端，或想让 **Claude Code / Codex / OpenClaw** 等 AI 客户端直接把核对好的文案排成 `1080 × 1440` 中文小红书图文 PNG，可以直接接入在线海报 MCP（无需配置模型密钥，直接匿名体验）：
+### 换张照片 · 猫的周一
+
+> 早上九点，它准时来上班。<br>
+> 盯着我敲了三行字，打了个哈欠。<br>
+> 今天的监工到此结束。
+
+<p align="center">
+  <a href="docs/assets/cat-cover-rc3.png"><img src="docs/assets/cat-cover-rc3.png" alt="封面" width="47%" /></a> &nbsp; <a href="docs/assets/cat-body-rc3.png"><img src="docs/assets/cat-body-rc3.png" alt="正文" width="47%" /></a>
+</p>
+
+<p align="center">
+  <a href="docs/assets/cat-note-rc3.txt">复制文案</a> · <a href="docs/assets/cat.jpg">下载原图</a> · <a href="assets/samples/README.md">照片来源</a>
+</p>
+
+## <img src="docs/assets/sticker-03.svg" width="32" alt=""> 3 分钟上手
+
+1. 打开「写笔记」，填入上面的《猫的周一》，拖入猫的照片。
+2. 在「全部模板」里选「橙色手账」，点「更新排版」，翻到第二页看正文。
+3. 点「导出笔记」，同一个文件夹里就有两张 1080 × 1440 的图片和 `笔记.txt`。长文会自动分页。
+
+![小和尚桌面编辑器，左侧编辑《猫的周一》，右侧预览封面](docs/assets/editor-rc3.png)
+
+<p align="center"><sub>桌面版 rc.3 · 左边改稿，右边翻页看效果</sub></p>
+
+### 一稿三发，分别确认
+
+在「发布到 → 一稿三发」里，可以给小红书留两张图，给知乎补一段拍摄经过，给 X 只留一句“我写了三行，监工就下班了”。选「更多 → 导出三份」可分别保存。
+
+**发到 X（推特）** 时，点「填入 X」只会打开网页并预填当前这条文字。带图时用「更多 → 复制配图」复制首张选图，自己粘贴。长文发完一条再点「下一条」。每条都要你在 X 确认发布，不会自动连发或定时发布。
+
+<details>
+<summary>草稿恢复与发布前检查</summary>
+
+### 模板与草稿恢复
+
+手边没有照片，可以先试试「写笔记」里的「咖啡样例」。[查看模板示例](docs/poster-layouts.md)
+
+关掉程序再打开，能接着写上次的草稿。新建笔记、用生成稿替换正文或切换样例时，程序会先留一份旧稿。工具栏的文件图标能找回最近 15 篇。要长期留着的稿子，请单独导出。
+
+默认[数据目录](docs/runtime-config.md)是 `~/.xhs_system/`。当前草稿在 `editor/`，历史稿在 `editor/history/`。换电脑时记得一起备份设置 `settings.json` 和提醒任务 `schedule_tasks.json`。
+
+### 发布前的核对
+
+在[一稿三发](docs/assets/three-drafts-rc3.png)里，小红书稿可以把对比表排成竖图，知乎稿可以导出带图表的 Markdown。
+
+rc.3 可以[帮你上传图片、填写文案](docs/xhs_tutorial.md)。它会另开一个浏览器窗口，不读取你平常用的 Chrome 登录状态。自己登录、确认账号，核对内容、图片授权和 AI 声明后，再到网页上点发布。网站改版或平台验证可能打断填写，账号仍受平台规则约束。[登录选项](docs/assets/desktop-login-rc3.png) · [确认上传](docs/assets/desktop-fill-confirm-rc3.png)
+
+工具栏的时钟可以设一次提醒，也可以到点按热点生成一份本地草稿。程序关掉或电脑休眠时收不到提醒。rc.3 不会定时发帖或自动互动。
+
+[怎么核对和发布](docs/xhs_tutorial.md) · [看内置咖啡样例的导出过程](docs/assets/desktop-coffee-export.gif)
+
+</details>
+
+<a name="download"></a>
+
+## <img src="docs/assets/sticker-04.svg" width="32" alt=""> 下载与版本
+
+**[下载 rc.3 源码 ZIP](https://github.com/BetaStreetOmnis/xhs_ai_publisher/archive/refs/tags/source-v2.0.0-rc.3.zip)** · [版本说明](docs/releases/v2.0.0-rc.3.md)
+
+上图展示的是 rc.3 源码版。下面的 [rc.2 安装包](https://github.com/BetaStreetOmnis/xhs_ai_publisher/releases/tag/v2.0.0-rc.2)可排版和导出，不含摄影封面和「一稿三发」。
+
+| 系统 | 下载 rc.2 |
+| --- | --- |
+| Windows | [x64](https://github.com/BetaStreetOmnis/xhs_ai_publisher/releases/download/v2.0.0-rc.2/XHS-AI-Publisher-windows-x64.zip) |
+| macOS | [Apple 芯片](https://github.com/BetaStreetOmnis/xhs_ai_publisher/releases/download/v2.0.0-rc.2/XHS-AI-Publisher-macos-arm64.tar.gz) · [Intel](https://github.com/BetaStreetOmnis/xhs_ai_publisher/releases/download/v2.0.0-rc.2/XHS-AI-Publisher-macos-x64.tar.gz) |
+| Linux | [x64](https://github.com/BetaStreetOmnis/xhs_ai_publisher/releases/download/v2.0.0-rc.2/XHS-AI-Publisher-linux-x64.tar.gz) |
+
+[全部版本](https://github.com/BetaStreetOmnis/xhs_ai_publisher/releases) · [在线试排](https://xhs.koudaimao.top/template) · [模板一览](docs/poster-layouts.md)
+
+<details>
+<summary>安装与升级</summary>
+
+### 升级前
+
+rc.2 还带着旧版的发布功能。升级前先停掉旧任务，退出程序，备份 `~/.xhs_system/` 或 `XHS_DATA_DIR` 指定的目录。
+
+如果 Windows 的 Smart App Control 或代码完整性策略拦住了安装包，或 macOS 拒绝打开未公证的应用，请保留系统防护，改用源码或[在线排版](https://xhs.koudaimao.top/)。
+
+### 从源码运行 rc.3
+
+用 64 位 Python 3.10 到 3.12。写笔记、排版和导出都能离线完成，不用登录，也不用配模型。
+
+- Windows 先双击 `install.bat`，装好后双击 `启动程序.bat`。
+- macOS 和 Linux 在项目目录依次运行 `bash install.sh` 和 `bash 启动程序.sh`。
+
+也可以自己建虚拟环境。Windows 下把第二行换成 `venv\Scripts\activate`。
+
+```bash
+python -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+python main.py
+```
+
+</details>
+
+## <img src="docs/assets/sticker-05.svg" width="32" alt=""> AI 改稿与在线排版
+
+只做排版不用密钥。要改稿，在「设置 → 模型配置」里选模型。想在 Codex、Claude Code 或 OpenClaw 里直接出图，可以接入在线 MCP。正文会发给在线服务，请勿提交私人资料。
+
+想用千问，可以从[阿里云百炼](https://www.aliyun.com/product/bailian?source=5176.29345612&userCode=arsbu2yd)开通。这是推广链接，项目可能获得返佣。费用和额度以阿里云为准。
+
+<details>
+<summary>AI 模型配置</summary>
+
+在「设置 → 模型配置」里可以选 Claude、Kimi、GLM、Ollama 或兼容 OpenAI 的接口。下面以千问为例。
+
+### 用阿里云百炼改稿
+
+在百炼北京地域[创建 API Key](https://help.aliyun.com/zh/model-studio/get-api-key)，打开桌面版的「设置 → 模型配置」，选「阿里云（通义千问）」。模型默认是 `qwen-plus`，填入密钥后点「保存配置」。用其他地域时要换成对应的端点。[配置截图](docs/assets/bailian-rc3.png)
+
+写稿素材会发给你选的模型服务。默认开启的[中文润色](docs/chinese-writing.md)会多调用一次模型，校验没通过时可能再试一次。想省掉这次调用，可以在设置里关闭「生成后再润色一次」。
+
+也可以把 `.env.example` 复制为 `.env`，填入 `XHS_LLM_BASE_URL`、`XHS_LLM_MODEL` 和 `XHS_LLM_API_KEY`。别把密钥提交到仓库。
+
+</details>
+
+<details>
+<summary>在线排版（MCP）</summary>
+
+在 Claude Code、Codex 或 OpenClaw 里接入下面的 MCP 服务，就能把文字排成 1080 × 1440 的 PNG。无需安装桌面版或配置模型密钥。文字会发到在线服务，请别提交私人资料。
 
 ```json
 {
@@ -155,126 +165,31 @@
 }
 ```
 
-接入后可直接对助手说：*“先查看可用的海报样式，再把这段文字排成一组图文，保留原文并给我图片下载链接。”*  
-完整参数说明与限制见 [在线 MCP 使用手册](https://xhs.koudaimao.top/guide#web-mcp)，也可以直接打开 [在线排版试用页](https://xhs.koudaimao.top/) 免登录体验。
-
----
-
-## 🚀 3 分钟开始使用
-
-### 1. 写笔记、排版与导出（完全离线）
-
-1. 打开「写笔记」，点「咖啡样例」试一试，或直接输入自己的标题与正文。
-2. 拖入照片（最多 9 张），在下方挑选 5 款摄影封面之一，或点「全部模板」进入 13 款模板库。
-3. 点「更新排版」在右侧翻页检查，切到「笔记效果」预览成稿并做发布前自查。
-4. 点「导出笔记」保存到本地文件夹（含 `笔记.txt`、`01_封面.png` 与后续正文图），也可点右上角「发布到 → 小红书」进行桌面辅助填写。
-
-### 2. 公众号一稿三发（小红书 / 知乎 / X）
-
-- 在空白笔记页贴入自己的公众号公开文章链接，按回车或点「一稿三发」（已有笔记时可在「导入素材」或「发布到 → 一稿三发」中进入，不覆盖当前草稿）。
-- **小红书**：优先摘取带结果的段落，识别到成对测试数据与图表时生成两张竖版卡；点「打开小红书」确认账号后上传图文，最后由你点击发布。
-- **知乎**：整理段落并保留图表与署名，支持在独立浏览器辅助填写正文，或导出带表格和图片引用的 Markdown。
-- **X**：默认准备带原文链接的短帖，支持网址预填、手动复制、改用全文以及复制配图。
-- 在网页发布后回到助手点「我已发布，关闭网页并继续」，即可标记进度并切换到下一稿；关闭前可通过「更多 → 导出三份」保存全部改稿与配图。
-
-### 3. 让千问帮你改一版（可选）
-
-已经写好文案？直接离线排版就行。需要 AI 帮忙起稿或润色时，可以使用已有模型，也可以[开通阿里云百炼（推荐链接）](https://www.aliyun.com/product/bailian?source=5176.29345612&userCode=arsbu2yd)。
-
-1. 在百炼控制台选择北京地域，[创建自己的 API Key](https://help.aliyun.com/zh/model-studio/get-api-key)。
-2. 打开桌面版「设置 → 模型配置」，选择「阿里云（通义千问）」。默认模型是 `qwen-plus`。其他地域请使用匹配的端点。
-3. 在本机填写密钥并点「保存配置」。用一小段素材试写，查看[配置截图](docs/assets/bailian-rc3.png)。
-
-通过推荐链接开通服务，项目可能获得推广返佣。模型调用费用和额度以阿里云为准。密钥只在本机填写，写稿素材会发送给所选模型服务。
-
-<details>
-<summary><strong>查看桌面辅助填写、AI 模型配置与提醒说明</strong></summary>
-
-#### 桌面辅助填写（实验功能）
-- 点右上角「发布到 → 小红书 · 上传图文 → 打开创作中心」，在可见的独立浏览器里登录并打开空白的「上传图文」页；确认账号后回到助手点「已确认账号，上传并填写」，最后由你在网页核对并点击发布。[登录选项](docs/assets/desktop-login-rc3.png) · [确认上传](docs/assets/desktop-fill-confirm-rc3.png)
-- 个人电脑可勾选「记住登录状态」复用独立浏览器配置，随时可在「设置 → 浏览器 → 清除小红书登录」删除；共用电脑请保持默认的临时窗口。
-- 需本机已安装 Chrome、Edge 或匹配的 Playwright Chromium。网页改版或平台验证可能导致填写中断，辅助填写仍有账号风险。
-
-#### 按需配置 AI 模型
-- 入口：「设置 → 模型配置」，也可复制 `.env.example` 为 `.env` 填写 `XHS_LLM_BASE_URL`、`XHS_LLM_MODEL`、`XHS_LLM_API_KEY`（请勿将真实密钥提交到仓库）。
-- 默认开启中文润色会多调用一次模型（校验未通过可能重试一次），赶时间可在设置中关闭「生成后再润色一次」。
-
-#### 提醒与热点草稿（合规边界）
-- 点编辑器上方时钟图标可设置一次性提醒，或到点按选定话题生成一份本地草稿（程序需保持运行，休眠期间不会提醒）。
-- **rc.3 不代登录、不无人值守发帖、不自动互动**，也不导入常用 Chrome 登录态。请自行核对事实、图片授权与平台 AI 内容声明；工具无法保证审核通过或账号不受限制。[迁移与账号限制说明](docs/xhs_tutorial.md)
+可以先问助手有哪些模板。选好后发去正文，请它保留原文并给出图片下载链接。[参数和限制](https://xhs.koudaimao.top/guide#web-mcp)
 
 </details>
 
----
-
-## 🛠️ 从源码运行 & 本机 Web
-
-推荐使用 **64 位 Python 3.10–3.12**（推荐 3.11 或 3.12；纯写稿与排版无需先安装 Chromium）：
-
-| 系统 | 安装依赖 | 启动程序 |
-| --- | --- | --- |
-| **Windows** | `install.bat` | `启动程序.bat` |
-| **macOS / Linux** | `bash install.sh` | `bash 启动程序.sh` |
-
-也可以在虚拟环境中手动运行：
-
-```bash
-python -m venv venv
-source venv/bin/activate        # Windows: venv\Scripts\activate
-pip install -r requirements.txt
-python main.py
-```
-
 <details>
-<summary><strong>本机 Web 草稿服务（Docker）与数据目录说明</strong></summary>
+<summary>本机 Web 服务与开发</summary>
 
-- **默认数据目录**：`~/.xhs_system`（可通过 `XHS_DATA_DIR` 指定），含当前工作草稿 `editor/`、历史快照 `editor/history/`、设置 `settings.json` 与提醒任务 `schedule_tasks.json`。编辑器实时自动保存当前草稿，并在新建、导入文章、生成替换或切换咖啡样例前自动归档最近 15 篇历史草稿（点击工具栏文件图标即可一键恢复）；长期定稿仍建议点击「导出笔记」单独保存。
-- **本机 Web 服务**：独立草稿服务，运行 `docker compose up -d --build` 后访问 `http://127.0.0.1:8000`。通过反向代理或隧道访问时，必须设置 `XHS_WEB_API_TOKEN` 并使用 HTTPS 与 `Authorization: Bearer <token>`。rc.3 中旧登录、登出、发布与浏览器会话接口均已停用并返回 HTTP 410。
+只用桌面版不需要启动 Web 服务。
+
+运行 `docker compose up -d --build` 后打开 `http://127.0.0.1:8000`。经代理或隧道访问时，必须设置 `XHS_WEB_API_TOKEN`、启用 HTTPS 并发送 `Authorization: Bearer <token>`。旧的登录、登出、发布和浏览器会话接口已停用，返回 HTTP 410。
+
+### 参与贡献
+
+提交改动前，请运行 `python scripts/test_release.py` 和 `python main.py --smoke-test`。反馈问题时写清操作系统、版本和复现步骤。截图请遮住账号、密钥和私人草稿。
+
+[构建说明](docs/release-build.md) · [生成质量检查](docs/generation-quality-audit-20261011.md) · [样例照片来源](assets/samples/README.md) · [Star 历史](https://star-history.com/#BetaStreetOmnis/xhs_ai_publisher&Date)
 
 </details>
 
----
+## <img src="docs/assets/sticker-06.svg" width="32" alt=""> 交流与反馈
 
-## 🤝 反馈、贡献与验证
+<p align="center">
+  <a href="images/wechat_qr.jpg"><img src="docs/assets/wechat-zh.png" width="47%" alt="微信交流 · 使用答疑 · 模板定制" /></a> &nbsp; <a href="images/mp_qr.jpg"><img src="docs/assets/official-zh.png" width="47%" alt="公众号 · 版本更新 · 使用技巧" /></a>
+</p>
 
-- 遇到问题请在 [Issues](https://github.com/BetaStreetOmnis/xhs_ai_publisher/issues) 写明操作系统、版本号、复现步骤和期望结果；截图请遮挡账号、密钥与私人草稿。
-- 提交 PR 前请先运行离线测试与冒烟检查：
-
-```bash
-python scripts/test_release.py
-python main.py --smoke-test
-```
-
-[构建与打包说明](docs/release-build.md) · [生成质量检查记录](docs/generation-quality-audit-20261011.md) · [Apache 2.0 许可证](LICENSE)
-
----
-
-## 💬 社区与定制支持
-
-<div align="center">
-
-<p>欢迎交流使用经验与模板创意。<br/>如需 <strong>环境安装排障、品牌专属图文模板定制、或私有内容工作流部署</strong>，可通过下方表单或公众号留言联系。</p>
-
-[反馈问题](https://github.com/BetaStreetOmnis/xhs_ai_publisher/issues/new/choose) · [咨询模板定制与部署](https://github.com/BetaStreetOmnis/xhs_ai_publisher/issues/new?template=commercial_custom.yml)
-
-<table>
-<tr>
-<td align="center" width="200">
-  <img src="images/mp_qr.jpg" width="150" alt="公众号二维码" /><br/>
-  <strong>公众号</strong><br/>
-  <sub>获取更新与定制联系</sub>
-</td>
-</tr>
-</table>
-
-<br/>
-
-<a href="https://star-history.com/#BetaStreetOmnis/xhs_ai_publisher&Date">
-  <img src="https://api.star-history.com/svg?repos=BetaStreetOmnis/xhs_ai_publisher&type=Date" alt="Star History Chart" width="680" />
-</a>
-
-<br/><br/>
-
-<sub>如果这个项目帮到了你，欢迎点一颗 ⭐ Star 支持持续维护</sub>
-
-</div>
+<p align="center">
+  <a href="https://github.com/BetaStreetOmnis/xhs_ai_publisher/issues/new/choose">反馈问题</a> · <a href="https://github.com/BetaStreetOmnis/xhs_ai_publisher/issues/new?template=commercial_custom.yml">模板定制</a> · <a href="LICENSE">Apache 2.0</a>
+</p>

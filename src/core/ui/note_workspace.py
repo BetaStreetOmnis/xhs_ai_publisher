@@ -1,4 +1,4 @@
-"""Native red studio workspace. The title bar is shared with the main window."""
+"""Native studio workspace. The title bar is shared with the main window."""
 from PyQt5.QtCore import Qt
 from PyQt5.QtGui import QColor, QPalette, QPixmap
 from PyQt5.QtWidgets import (
@@ -10,7 +10,8 @@ from src.core.pages.desktop_fill_dialog import open_desktop_fill
 from src.core.pages.platform_draft_dialog import PlatformDraftDialog
 from src.core.pages.publication_review_dialog import PublicationReviewDialog
 from src.core.services.photo_layout import SAMPLE, cover, photo
-from src.core.services.note_export import COFFEE_TITLE
+from src.core.services.note_export import ASSETS, COFFEE_TITLE
+from src.version import BRAND_NAME, DISPLAY_NAME
 from src.core.ui.studio_widgets import (Miniature, PagePreview, PhotoStrip, ProofArea, Topics,
                                         TemplateStrip, button)
 from src.core.ui.studio_theme import icon
@@ -22,16 +23,16 @@ QLabel#count { color: #707382; font-size: 12px; }
 QFrame#line { background: #e9e9ef; border: none; min-height: 1px; max-height: 1px; }
 QPushButton#tab { padding: 8px 0; margin-right: 13px; font-size: 15px; font-weight: 600;
     border-radius: 0; border: none; border-bottom: 2px solid transparent; color: #70727f; }
-QPushButton#tab:checked { color: #1f212b; border-bottom-color: #f42b49; }
-QPushButton#tab:focus { color: #cd1535; }
+QPushButton#tab:checked { color: #1f212b; border-bottom-color: #14735e; }
+QPushButton#tab:focus { color: #105845; }
 QLineEdit#headline { font-size: 25px; font-weight: bold; color: #171921; border: none; padding: 3px 0; }
 QTextEdit#body { border: none; padding: 0; color: #333642; font-size: 16px; }
 QLineEdit#topics { color: #47618b; background: transparent; padding: 4px 0; border: 1px solid transparent; }
 QLineEdit#topics:focus { border-color: #bacadd; }
-QPushButton#assist { color: #e31638; font-weight: bold; }
+QPushButton#assist { color: #126953; font-weight: bold; }
 QPushButton#addPhoto { color: #686b78; background: #fafafd; border: 1px dashed #bfc1ce;
     border-radius: 9px; padding: 3px; font-size: 11px; }
-QPushButton#addPhoto:hover { background: #ffedf1; border-color: #f42b49; }
+QPushButton#addPhoto:hover { background: #e7f6ee; border-color: #14735e; }
 QFrame#mode { background: #e9e9ee; border: none; border-radius: 9px; }
 QPushButton#segment { padding: 5px 8px; border: none; border-radius: 7px; font-weight: 600; }
 QPushButton#segment:checked { color: #20232b; background: white; }
@@ -77,9 +78,13 @@ def title_bar(home):
     logo = label("", "logo")
     logo.setFixedSize(33, 33)
     logo.setAlignment(Qt.AlignCenter)
-    logo.setPixmap(icon("write", "white").pixmap(23, 23))
+    mark = QPixmap(str(ASSETS / "brand" / "icon.png")).scaled(
+        66, 66, Qt.KeepAspectRatio, Qt.SmoothTransformation)
+    mark.setDevicePixelRatio(2)
+    logo.setPixmap(mark)
+    logo.setToolTip(DISPLAY_NAME)
     layout.addWidget(logo)
-    layout.addWidget(label("小红书笔记助手", "brand"))
+    layout.addWidget(label(BRAND_NAME, "brand"))
     layout.addSpacing(10)
     divider_line = QFrame()
     divider_line.setFixedSize(1, 18)
@@ -100,7 +105,7 @@ def title_bar(home):
     menu.setStyleSheet("""
         QMenu { background: white; border: 1px solid #e5e5ec; padding: 5px; color: #242631; }
         QMenu::item { padding: 9px 18px; border-radius: 6px; }
-        QMenu::item:selected { background: #fff0f2; color: #da2344; }
+        QMenu::item:selected { background: #e7f6ee; color: #105845; }
         QMenu::item:disabled { color: #989aa6; }
     """)
     menu.addAction("一稿三发", lambda: open_platform_draft(home, PlatformDraftDialog.XHS))

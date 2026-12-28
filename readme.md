@@ -13,7 +13,7 @@
 
 **小和尚**是个开源的桌面排版工具。在电脑上写小红书笔记，配图、分页、导出都能离线完成。
 
-## <img src="docs/assets/sticker-01.svg" width="32" alt=""> 桌面版 rc.3
+## <img src="docs/assets/sticker-01.svg" width="32" alt=""> 桌面版 rc.4
 
 <p align="center">
   <a href="https://raw.githubusercontent.com/BetaStreetOmnis/xhs_ai_publisher/main/docs/assets/sticker-cards-zh.png">
@@ -58,7 +58,7 @@
 
 [![小和尚桌面编辑器，左侧编辑《猫的周一》，右侧预览封面](docs/assets/editor-rc3.png)](https://raw.githubusercontent.com/BetaStreetOmnis/xhs_ai_publisher/main/docs/assets/editor-rc3.png)
 
-<p align="center"><sub>桌面版 rc.3 · 左边改稿，右边翻页看效果</sub></p>
+<p align="center"><sub>左边改稿，右边翻页看效果</sub></p>
 
 ### 一稿三发，分别确认
 
@@ -81,9 +81,9 @@
 
 在[一稿三发](https://raw.githubusercontent.com/BetaStreetOmnis/xhs_ai_publisher/main/docs/assets/three-drafts-rc3.png)里，小红书稿可以把对比表排成竖图，知乎稿可以导出带图表的 Markdown。
 
-rc.3 可以[帮你上传图片、填写文案](docs/xhs_tutorial.md)。它会另开一个浏览器窗口，不读取你平常用的 Chrome 登录状态。自己登录、确认账号，核对内容、图片授权和 AI 声明后，再到网页上点发布。网站改版或平台验证可能打断填写，账号仍受平台规则约束。[登录选项](https://raw.githubusercontent.com/BetaStreetOmnis/xhs_ai_publisher/main/docs/assets/desktop-login-rc3.png) · [确认上传](https://raw.githubusercontent.com/BetaStreetOmnis/xhs_ai_publisher/main/docs/assets/desktop-fill-confirm-rc3.png)
+rc.4 可以[帮你上传图片、填写文案](docs/xhs_tutorial.md)。它会另开一个浏览器窗口，不读取你平常用的 Chrome 登录状态。自己登录、确认账号，核对内容、图片授权和 AI 声明后，再到网页上点发布。网站改版或平台验证可能打断填写，账号仍受平台规则约束。[登录选项](https://raw.githubusercontent.com/BetaStreetOmnis/xhs_ai_publisher/main/docs/assets/desktop-login-rc3.png) · [确认上传](https://raw.githubusercontent.com/BetaStreetOmnis/xhs_ai_publisher/main/docs/assets/desktop-fill-confirm-rc3.png)
 
-工具栏的时钟可以设一次提醒，也可以到点按热点生成一份本地草稿。程序关掉或电脑休眠时收不到提醒。rc.3 不会定时发帖或自动互动。
+工具栏的时钟可以设一次提醒，也可以到点按热点生成一份本地草稿。程序关掉或电脑休眠时收不到提醒。rc.4 不会定时发帖或自动互动。
 
 [怎么核对和发布](docs/xhs_tutorial.md) · [看内置咖啡样例的导出过程](https://raw.githubusercontent.com/BetaStreetOmnis/xhs_ai_publisher/main/docs/assets/desktop-coffee-export.gif)
 
@@ -93,15 +93,11 @@ rc.3 可以[帮你上传图片、填写文案](docs/xhs_tutorial.md)。它会另
 
 ## <img src="docs/assets/sticker-04.svg" width="32" alt=""> 下载与版本
 
-**[下载 rc.3 源码 ZIP](https://github.com/BetaStreetOmnis/xhs_ai_publisher/archive/refs/tags/source-v2.0.0-rc.3.zip)** · [版本说明](docs/releases/v2.0.0-rc.3.md)
+**[下载 rc.4 源码启动包](https://github.com/BetaStreetOmnis/xhs_ai_publisher/releases/download/preview-v2.0.0-rc.4/Little-Monk-rc.4-source.zip)** · [Linux x64 独立包](https://github.com/BetaStreetOmnis/xhs_ai_publisher/releases/download/preview-v2.0.0-rc.4/XHS-AI-Publisher-linux-x64.tar.gz) · [版本说明和校验值](docs/releases/v2.0.0-rc.4.md)
 
-上图展示的是 rc.3 源码版。下面的 [rc.2 安装包](https://github.com/BetaStreetOmnis/xhs_ai_publisher/releases/tag/v2.0.0-rc.2)可排版和导出，不含摄影封面和「一稿三发」。
+Windows 和 Mac 用户先装好 [64 位 Python 3.10–3.12](https://www.python.org/downloads/)，完整解压 ZIP。Windows 打开 `Start.bat`，Mac 打开 `Start.command`。首次联网安装依赖，以后离线也能排版。
 
-| 系统 | 下载 rc.2 |
-| --- | --- |
-| Windows | [x64](https://github.com/BetaStreetOmnis/xhs_ai_publisher/releases/download/v2.0.0-rc.2/XHS-AI-Publisher-windows-x64.zip) |
-| macOS | [Apple 芯片](https://github.com/BetaStreetOmnis/xhs_ai_publisher/releases/download/v2.0.0-rc.2/XHS-AI-Publisher-macos-arm64.tar.gz) · [Intel](https://github.com/BetaStreetOmnis/xhs_ai_publisher/releases/download/v2.0.0-rc.2/XHS-AI-Publisher-macos-x64.tar.gz) |
-| Linux | [x64](https://github.com/BetaStreetOmnis/xhs_ai_publisher/releases/download/v2.0.0-rc.2/XHS-AI-Publisher-linux-x64.tar.gz) |
+本次 Windows 和 Mac 提供源码启动包，暂未发布签名或公证的独立应用。Linux x64 独立包自带运行环境。
 
 [全部版本](https://github.com/BetaStreetOmnis/xhs_ai_publisher/releases) · [在线试排](https://xhs.koudaimao.top/template) · [模板一览](docs/poster-layouts.md)
 
@@ -112,14 +108,11 @@ rc.3 可以[帮你上传图片、填写文案](docs/xhs_tutorial.md)。它会另
 
 rc.2 还带着旧版的发布功能。升级前先停掉旧任务，退出程序，备份 `~/.xhs_system/` 或 `XHS_DATA_DIR` 指定的目录。
 
-如果 Windows 的 Smart App Control 或代码完整性策略拦住了安装包，或 macOS 拒绝打开未公证的应用，请保留系统防护，改用源码或[在线排版](https://xhs.koudaimao.top/)。
+如果 Windows 的 Smart App Control 或代码完整性策略拦住了安装包，或 macOS 拒绝打开未公证的应用，请保留系统防护，改用源码或[在线排版](https://xhs.koudaimao.top/template)。
 
-### 从源码运行 rc.3
+### 手动安装
 
-用 64 位 Python 3.10 到 3.12。写笔记、排版和导出都能离线完成，不用登录，也不用配模型。
-
-- Windows 先双击 `install.bat`，装好后双击 `启动程序.bat`。
-- macOS 和 Linux 在项目目录依次运行 `bash install.sh` 和 `bash 启动程序.sh`。
+如果电脑装了多个 Python 版本，可以用对应的 Python 运行 `scripts/start_desktop.py`。Linux 也可以运行 `sh Start.command`。
 
 也可以自己建虚拟环境。Windows 下把第二行换成 `venv\Scripts\activate`。
 
@@ -134,9 +127,9 @@ python main.py
 
 ## <img src="docs/assets/sticker-05.svg" width="32" alt=""> AI 改稿与在线排版
 
-只做排版不用密钥。要改稿，在「设置 → 模型配置」里选模型。想在 Codex、Claude Code 或 OpenClaw 里直接出图，可以接入在线 MCP。正文会发给在线服务，请勿提交私人资料。
+在「[导入素材](https://raw.githubusercontent.com/BetaStreetOmnis/xhs_ai_publisher/main/docs/assets/source-rc4.png)」里粘贴原稿，或者从[五份写作提纲](docs/outlines.md)里挑一份。「排版原文」在本机完成。「AI 写稿」可选，第一次用会先让你选模型。
 
-想用千问，可以从[阿里云百炼](https://www.aliyun.com/product/bailian?source=5176.29345612&userCode=arsbu2yd)开通。这是推广链接，项目可能获得返佣。费用和额度以阿里云为准。
+想试千问，可以从[阿里云百炼](https://www.aliyun.com/product/bailian?source=5176.29345612&userCode=arsbu2yd)开通。通过这个推广链接购买符合条件的服务，项目可能获得返佣。费用和额度以阿里云为准。
 
 <details>
 <summary>AI 模型配置</summary>
@@ -145,11 +138,11 @@ python main.py
 
 ### 用阿里云百炼改稿
 
-在百炼北京地域[创建 API Key](https://help.aliyun.com/zh/model-studio/get-api-key)，打开桌面版的「设置 → 模型配置」，选「阿里云（通义千问）」。模型默认是 `qwen-plus`，填入密钥后点「保存配置」。用其他地域时要换成对应的端点。[配置截图](https://raw.githubusercontent.com/BetaStreetOmnis/xhs_ai_publisher/main/docs/assets/bailian-rc3.png)
+点「AI 写稿」，首次设置可选「阿里云（通义千问）」。在百炼北京地域[创建 API Key](https://help.aliyun.com/zh/model-studio/get-api-key)，填入本机，点击「保存并返回」。默认模型是 `qwen-plus`。回到原稿后，再点「AI 写稿」才会发送素材。[查看设置截图](https://raw.githubusercontent.com/BetaStreetOmnis/xhs_ai_publisher/main/docs/assets/bailian-rc4.png)
 
 写稿素材会发给你选的模型服务。默认开启的[中文润色](docs/chinese-writing.md)会多调用一次模型，校验没通过时可能再试一次。想省掉这次调用，可以在设置里关闭「生成后再润色一次」。
 
-也可以把 `.env.example` 复制为 `.env`，填入 `XHS_LLM_BASE_URL`、`XHS_LLM_MODEL` 和 `XHS_LLM_API_KEY`。别把密钥提交到仓库。
+在完整源码仓库中，也可以把 `.env.example` 复制为 `.env`，填入 `XHS_LLM_BASE_URL`、`XHS_LLM_MODEL` 和 `XHS_LLM_API_KEY`。别把密钥提交到仓库。
 
 </details>
 
@@ -191,9 +184,10 @@ python main.py
 ## <img src="docs/assets/sticker-06.svg" width="32" alt=""> 交流与反馈
 
 <p align="center">
-  <a href="https://raw.githubusercontent.com/BetaStreetOmnis/xhs_ai_publisher/main/images/wechat_qr.jpg"><img src="docs/assets/wechat-zh.png" width="47%" alt="微信交流 · 使用答疑 · 模板定制" /></a> &nbsp; <a href="https://raw.githubusercontent.com/BetaStreetOmnis/xhs_ai_publisher/main/images/mp_qr.jpg"><img src="docs/assets/official-zh.png" width="47%" alt="公众号 · 版本更新 · 使用技巧" /></a>
+  <a href="https://raw.githubusercontent.com/BetaStreetOmnis/xhs_ai_publisher/main/images/wechat_qr.jpg"><img src="images/wechat_qr.jpg" width="30%" alt="微信交流" /></a> &nbsp; &nbsp; <a href="https://raw.githubusercontent.com/BetaStreetOmnis/xhs_ai_publisher/main/images/mp_qr.jpg"><img src="images/mp_qr.jpg" width="30%" alt="版本更新" /></a>
+  <br><sub>微信交流　·　版本更新</sub>
 </p>
 
 <p align="center">
-  <a href="https://github.com/BetaStreetOmnis/xhs_ai_publisher/issues/new/choose">反馈问题</a> · <a href="https://github.com/BetaStreetOmnis/xhs_ai_publisher/issues/new?template=commercial_custom.yml">模板定制</a> · <a href="LICENSE">Apache 2.0</a>
+  <a href="https://github.com/BetaStreetOmnis/xhs_ai_publisher/issues/new/choose">反馈问题</a> · <a href="https://xhs.koudaimao.top/outlines">免费写作提纲</a> · <a href="LICENSE">Apache 2.0</a>
 </p>

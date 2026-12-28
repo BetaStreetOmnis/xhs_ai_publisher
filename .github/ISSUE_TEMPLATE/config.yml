@@ -6,6 +6,6 @@ contact_links:
   - name: 在线排版试用
     url: https://xhs.koudaimao.top/template
     about: 不安装桌面端也可以先试用模板和图片导出
-  - name: 商业定制咨询
-    url: https://github.com/BetaStreetOmnis/xhs_ai_publisher/issues/new?template=commercial_custom.yml
-    about: 品牌模板、私有工作流或部署支持请使用商业咨询表单
+  - name: 免费写作提纲
+    url: https://github.com/BetaStreetOmnis/xhs_ai_publisher/blob/main/docs/outlines.md
+    about: 直接复制探店、旅行、读书、实测和教程的写作提纲

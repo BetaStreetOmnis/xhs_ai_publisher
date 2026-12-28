@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>五份写作提纲 · 小和尚</title>
+<style>
+*{box-sizing:border-box}
+:root{--paper:#fffdf8;--ink:#243731;--green:#12654f;--muted:#57675e;--line:#d7dfd7;--sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+body{background:var(--paper);color:var(--ink);font:16px/1.65 var(--sans);margin:0}
+::selection{background:#cbeada}
+main{max-width:800px;padding:0 36px 32px;margin:auto}
+header,.bar,.actions,.below{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header{padding:30px 0 16px;justify-content:space-between;border-bottom:1px solid var(--line)}
+.brand{font-size:16px;font-weight:700;color:var(--green);display:flex;align-items:center;gap:8px}
+svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+button,select,input,textarea{font:inherit;color:inherit}
+button,select,summary{cursor:pointer;min-height:44px}
+button,select{background:none;border:0;color:var(--green);font-size:15px;font-weight:600;padding:5px 0}
+select{padding:5px 6px 5px 0;max-width:100%}
+button:hover,summary:hover,a:hover{color:#163e33;text-decoration:underline;text-underline-offset:5px}
+:focus-visible{outline:3px solid #538e78;outline-offset:4px}
+h1{font:650 clamp(28px,4.6vw,42px)/1.32 "Songti SC","STSong","Noto Serif CJK SC",serif;letter-spacing:-.02em;text-wrap:balance;margin:46px 0 10px}
+p{margin:0}
+#tip,.below,footer,#msg,#progress{color:var(--muted);font-size:14px}
+.bar{justify-content:space-between;margin-top:25px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+#draft,#sample{font-size:19px;line-height:2.55;letter-spacing:.01em;padding:20px 0 25px;overflow-wrap:anywhere;white-space:pre-wrap}
+#draft p+p,#sample p+p{margin-top:16px}
+input{font-size:17px;padding:1px 6px;max-width:calc(100% - 6px);height:38px;margin:0 3px;background:#edf4ed;border:0;border-bottom:1px solid #73a492;border-radius:4px 4px 0 0;color:#0b5a48;min-width:4em}
+input::placeholder{color:#4c675a;opacity:1}
+input:focus{outline:2px solid var(--green);outline-offset:1px;background:#fff}
+input.filled{background:transparent;font-weight:600}
+#sample{line-height:2;color:#35574a}
+.actions{border-top:1px solid var(--line);padding:21px 0 0;gap:24px}
+.primary{padding:10px 24px;background:var(--green);color:white;border-radius:8px;text-decoration:none}
+.primary:hover{background:#0d4e3d;color:white;text-decoration:none}
+#reset{margin-left:auto;color:var(--muted);font-weight:400}
+#msg{min-height:28px;padding-top:6px}
+.below{margin-top:6px}
+details{margin-top:20px;border-top:1px solid var(--line);padding:14px 0 6px}
+summary{font-weight:600;color:var(--green);line-height:44px}
+details p{margin-top:8px;font-size:15px}
+a{color:var(--green);text-underline-offset:3px}
+footer{margin-top:26px}
+#manual{width:100%;min-height:200px;padding:12px;resize:vertical;background:white;border:1px solid var(--line)}
+[hidden]{display:none!important}
+@media(max-width:600px){
+  main{padding:0 20px 26px}
+  header{padding-top:12px;gap:5px}
+  .brand{font-size:15px}
+  select{font-size:14px;max-width:62%}
+  h1{margin-top:30px}
+  .bar{margin-top:17px;padding-bottom:2px}
+  #draft,#sample{font-size:17px;padding-top:14px}
+  input{font-size:16px}
+  .actions{gap:17px}
+  .primary{padding:9px 16px}
+  #reset{font-size:14px}
+}
+@media(max-width:370px){.brand svg{display:none}.actions{gap:12px}.primary{padding:8px 12px}main{padding-inline:15px}}
+@media print{main{max-width:none;padding:0}header,.bar,.actions,details,footer,#msg,.below,#manual,#draft,#sample{display:none!important}#paper{display:block!important;white-space:pre-wrap;font-size:16pt;line-height:2;margin-top:35px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <span class="brand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h13v18H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3Zm-3 15a3 3 0 0 1 3-3h13M9 3v7l2.5-2L14 10V3"/></svg>小和尚 · 提纲</span>
+  <select id="topic" aria-label="选择提纲"></select>
+</header>
+<h1 id="title"></h1>
+<p id="tip"></p>
+<div class="bar"><span id="progress"></span><button id="toggle" type="button" aria-pressed="false">看看样稿</button></div>
+<div id="draft"></div><div id="sample" hidden></div><div id="paper" hidden></div>
+<div class="actions">
+  <button class="primary" type="button" id="copy">复制正文</button>
+  <button type="button" id="save">保存 TXT</button>
+  <button type="button" id="reset">清空本篇</button>
+</div>
+<div role="status" id="msg"></div>
+<textarea hidden readonly id="manual" aria-label="长按全选后复制正文"></textarea>
+<p class="below">内容只放在当前页面。换提纲会保留填写内容，关闭前记得保存。</p>
+<details><summary>写完后，怎么排成图文？</summary>
+  <p>打开<a href="https://github.com/BetaStreetOmnis/xhs_ai_publisher/releases/tag/preview-v2.0.0-rc.4" target="_blank" rel="noopener noreferrer">小和尚桌面版</a>，点「导入素材」，粘贴正文，选「排版原文」。核对文字和图片后再导出。</p>
+  <p>需要改稿时再用「AI 写稿」。它会将素材发给你选的模型，可能收费。请先移除私人信息。</p>
+  <p>千问用户可从<a href="https://www.aliyun.com/product/bailian?source=5176.29345612&amp;userCode=arsbu2yd" target="_blank" rel="sponsored noopener noreferrer">阿里云百炼</a>开通。通过这个推广链接购买符合条件的服务，项目可能获得返佣。费用以阿里云为准。</p>
+</details>
+<footer>小和尚 · 五份写作提纲</footer>
+</main>
+<script>
+'use strict';
+const entries = [
+  {
+    "name": "探店 · 值不值得绕路",
+    "body": "去【店名】之前，我最想知道【问题】。\n\n【到店时间】到，等了【时长】。我点了【菜品和价格】，最喜欢【具体口感】。\n\n如果你【偏好】，建议【选择】。下次我会避开【不便之处】。",
+    "fields": [
+      "胡同里的馄饨铺",
+      "一个人去要不要拼桌",
+      "周二早上八点",
+      "不到五分钟",
+      "一碗十二元的小馄饨",
+      "汤底里一点虾皮的咸香",
+      "早上赶时间",
+      "先点单再找座",
+      "门边那两桌，开门时风直灌进来"
+    ],
+    "tip": "写真正排队的时间和付款金额。受邀体验请标明。",
+    "title": "这家店，值得绕路去吗？"
+  },
+  {
+    "name": "旅行 · 半日散步",
+    "body": "从【起点】到【终点】，慢慢走了【时间】。\n\n第一站【地点】，记得从【入口】进。路过【地标】时，我在【位置】停了最久，因为【细节】。\n\n如果只剩一小时，留给【一站】。回程可以【交通方式】。",
+    "fields": [
+      "北门",
+      "东门",
+      "半小时",
+      "芦苇荡",
+      "木栈道旁的小门",
+      "旧码头",
+      "背阴的长椅上",
+      "风一吹，整片芦苇都朝湖面低头",
+      "旧码头",
+      "从东门坐公交"
+    ],
+    "tip": "说清起点和方向。有台阶、施工或绕行，顺手记下来。",
+    "title": "半天时间，怎么走最舒服？"
+  },
+  {
+    "name": "读书 · 记住一个细节",
+    "body": "合上《【书名】》，我还在想【一个场景】。\n\n以前我觉得【原来的看法】。读到【情节或观点】，我想起自己【一段经历】。\n\n这周我准备试试【具体行动】。",
+    "fields": [
+      "小王子",
+      "大人们把一幅画认成了帽子",
+      "解释清楚就行了",
+      "小王子请人画一只羊",
+      "给孩子讲题，没等他开口就把答案写满了一页",
+      "先问他画了什么，等他讲完"
+    ],
+    "tip": "用自己的话复述。核对书名，记不清原句就别加引号。",
+    "title": "合上这本书，我记住了什么？"
+  },
+  {
+    "name": "实测 · 买前要知道的事",
+    "body": "我用【物品】解决【具体麻烦】，已经用了【多久】。\n\n试过【场景一】，结果【观察】。换到【场景二】，才发现【限制】。\n\n如果你只需要【需求】，可以先试【更简单的办法】。",
+    "fields": [
+      "夹灯",
+      "夜读时灯光照到室友",
+      "三周",
+      "夹在硬壳书封面上",
+      "只开一档就能照清两页",
+      "薄薄的平装书上",
+      "书页撑不住灯头的重量",
+      "在固定的位置看书",
+      "把桌灯转向墙面，试试反光"
+    ],
+    "tip": "让读者知道你用了多久、在哪个场景下遇到了限制。",
+    "title": "用过以后，还会再买吗？"
+  },
+  {
+    "name": "教程 · 解决一个小问题",
+    "body": "遇到【问题】，先检查【最容易漏掉的地方】。\n\n第一步，【动作和位置】。\n第二步，【动作和判断依据】。\n第三步，看到【结果】就可以停。\n\n如果还是【异常】，再检查【原因】。",
+    "fields": [
+      "导出的图看不清字",
+      "聊天软件里有没有勾选原图",
+      "在导出文件夹打开第一张图",
+      "放到原始大小，找一行最小的字看清不清楚",
+      "字边缘清楚、没有重影",
+      "发出去才变模糊",
+      "发送时有没有选原图，或者改发文件"
+    ],
+    "tip": "每一步写一个动作。把成功的判断标准也写进去。",
+    "title": "卡在这一步，怎么解决？"
+  }
+];
+const get = id => document.getElementById(id);
+const choices = get('topic');
+const drafts = entries.map(() => []);
+let index = 0;
+let showing = false;
+const measure = document.createElement('canvas').getContext('2d');
+entries.forEach((item, i) => choices.add(new Option(item.name, String(i))));
+function sizeInput(el) {
+  const css = getComputedStyle(el);
+  measure.font = css.fontWeight + ' ' + css.fontSize + ' ' + css.fontFamily;
+  el.style.width = Math.ceil(measure.measureText(el.value || el.placeholder).width + 22) + 'px';
+  el.classList.toggle('filled', Boolean(el.value.trim()));
+}
+function resolveText(values) {
+  let pos = 0;
+  return entries[index].body.replace(/【[^】]+】/g, match => (values[pos++] || '').trim() || match);
+}
+function update() {
+  const total = entries[index].fields.length;
+  const count = drafts[index].filter(value => value && value.trim()).length;
+  get('progress').textContent = showing ? '示例文字，请按真实经历改写' : '已填 ' + count + ' / ' + total;
+  get('paper').textContent = resolveText(showing ? entries[index].fields : drafts[index]);
+  get('manual').hidden = true;
+  get('msg').textContent = '';
+}
+function render() {
+  const item = entries[index];
+  get('title').textContent = item.title;
+  get('tip').textContent = item.tip;
+  const editor = get('draft');
+  editor.replaceChildren();
+  let n = 0;
+  item.body.split('\n\n').forEach(line => {
+    const paragraph = document.createElement('p');
+    editor.append(paragraph);
+    line.split(/(【[^】]+】)/g).forEach(part => {
+      if (!part.startsWith('【')) { paragraph.append(part); return; }
+      const field = document.createElement('input');
+      const id = n++;
+      field.type = 'text';
+      field.placeholder = part.slice(1, -1);
+      field.setAttribute('aria-label',field.placeholder);
+      field.autocomplete = 'off';
+      field.value = drafts[index][id] || '';
+      paragraph.append(field);
+      sizeInput(field);
+      field.oninput = () => {
+        drafts[index][id] = field.value;
+        sizeInput(field);
+        update();
+      };
+    });
+  });
+  get('sample').textContent = resolveText(item.fields);
+  showExample(false);
+}
+function showExample(state) {
+  showing = state;
+  get('sample').hidden = !state;
+  get('draft').hidden = state;
+  get('toggle').setAttribute('aria-pressed',String(state));
+  get('toggle').textContent = state ? '回到我的稿子' : '看看样稿';
+  document.querySelector('.actions').hidden = state;
+  update();
+}
+choices.onchange = () => { index = Number(choices.value); render(); };
+get('toggle').onclick = () => showExample(!showing);
+get('reset').onclick = () => {
+  if (drafts[index].some(Boolean) && !confirm('清空当前这篇的填写内容？其他提纲不受影响。')) return;
+  drafts[index] = [];
+  render();
+  get('draft').querySelector('input').focus();
+};
+function incomplete() {
+  return drafts[index].filter(value => value && value.trim()).length < entries[index].fields.length ? '，还有空格待填' : '';
+}
+get('copy').onclick = async () => {
+  const body = resolveText(drafts[index]);
+  const suffix = incomplete();
+  try {
+    await navigator.clipboard.writeText(body);
+    get('msg').textContent = '正文已复制' + suffix + '。';
+  } catch {
+    const box = get('manual');
+    box.value = body;
+    box.hidden = false;
+    box.focus();
+    box.select();
+    get('msg').textContent = '浏览器限制自动复制，请手动复制选中的文字。';
+  }
+};
+get('save').onclick = () => {
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob(['\ufeff',resolveText(drafts[index])],{type:'text/plain;charset=utf-8'}));
+  link.download = entries[index].name + '.txt';
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(link.href),30000);
+  get('msg').textContent = '已请求保存 TXT' + incomplete() + '。';
+};
+window.addEventListener('resize', () => document.querySelectorAll('#draft input').forEach(sizeInput));
+choices.selectedIndex = 0;
+render();
+</script>
+</body>
+</html>

@@ -13,7 +13,7 @@
 
 **Little Monk** is an open-source desktop editor for Xiaohongshu. Write a post, add photos and export the finished pages offline.
 
-## <img src="docs/assets/sticker-01.svg" width="32" alt=""> Desktop rc.3
+## <img src="docs/assets/sticker-01.svg" width="32" alt=""> Desktop rc.4
 
 <p align="center">
   <a href="https://raw.githubusercontent.com/BetaStreetOmnis/xhs_ai_publisher/main/docs/assets/sticker-cards-en.png">
@@ -58,7 +58,7 @@
 
 [![Little Monk desktop editor with the cat story on the left and its cover on the right](docs/assets/editor-rc3.png)](https://raw.githubusercontent.com/BetaStreetOmnis/xhs_ai_publisher/main/docs/assets/editor-rc3.png)
 
-<p align="center"><sub>Desktop rc.3 · Edit on the left and preview each page on the right.</sub></p>
+<p align="center"><sub>Edit on the left and preview each page on the right.</sub></p>
 
 ### Three drafts, separate approvals
 
@@ -83,7 +83,7 @@ In the [three-draft editor](https://raw.githubusercontent.com/BetaStreetOmnis/xh
 
 The desktop app can [upload images and fill in the text](docs/xhs_tutorial.md) in a separate browser window. Your regular Chrome session stays separate. Sign in, check the account, and review facts, image rights and AI disclosures before you click Publish. Site changes or verification prompts can interrupt filling. Platform rules still apply. [Sign-in options](https://raw.githubusercontent.com/BetaStreetOmnis/xhs_ai_publisher/main/docs/assets/desktop-login-rc3.png) · [Confirm upload](https://raw.githubusercontent.com/BetaStreetOmnis/xhs_ai_publisher/main/docs/assets/desktop-fill-confirm-rc3.png)
 
-The clock sets a one-time reminder or creates a local draft from a trending topic at the time you choose. Keep the app running and the computer awake. rc.3 leaves posting and interactions to you.
+The clock sets a one-time reminder or creates a local draft from a trending topic at the time you choose. Keep the app running and the computer awake. rc.4 leaves posting and interactions to you.
 
 [Review and publish](docs/xhs_tutorial.md) · [Watch the built-in coffee sample export](https://raw.githubusercontent.com/BetaStreetOmnis/xhs_ai_publisher/main/docs/assets/desktop-coffee-export.gif)
 
@@ -93,15 +93,11 @@ The clock sets a one-time reminder or creates a local draft from a trending topi
 
 ## <img src="docs/assets/sticker-04.svg" width="32" alt=""> Get started
 
-**[Download rc.3 source ZIP](https://github.com/BetaStreetOmnis/xhs_ai_publisher/archive/refs/tags/source-v2.0.0-rc.3.zip)** · [Release notes](docs/releases/v2.0.0-rc.3.md)
+**[Download the rc.4 source starter](https://github.com/BetaStreetOmnis/xhs_ai_publisher/releases/download/preview-v2.0.0-rc.4/Little-Monk-rc.4-source.zip)** · [Linux x64 standalone](https://github.com/BetaStreetOmnis/xhs_ai_publisher/releases/download/preview-v2.0.0-rc.4/XHS-AI-Publisher-linux-x64.tar.gz) · [Release notes and checksums](docs/releases/v2.0.0-rc.4.md)
 
-The screenshots show rc.3. The [rc.2 packages](https://github.com/BetaStreetOmnis/xhs_ai_publisher/releases/tag/v2.0.0-rc.2) below support layout and export but lack photo covers and the three-draft editor.
+On Windows or Mac, install [64-bit Python 3.10–3.12](https://www.python.org/downloads/) and extract the entire ZIP. Open `Start.bat` on Windows or `Start.command` on Mac. The first launch installs dependencies over the internet. You can then lay out notes offline.
 
-| System | Download rc.2 |
-| --- | --- |
-| Windows | [x64](https://github.com/BetaStreetOmnis/xhs_ai_publisher/releases/download/v2.0.0-rc.2/XHS-AI-Publisher-windows-x64.zip) |
-| macOS | [Apple silicon](https://github.com/BetaStreetOmnis/xhs_ai_publisher/releases/download/v2.0.0-rc.2/XHS-AI-Publisher-macos-arm64.tar.gz) · [Intel](https://github.com/BetaStreetOmnis/xhs_ai_publisher/releases/download/v2.0.0-rc.2/XHS-AI-Publisher-macos-x64.tar.gz) |
-| Linux | [x64](https://github.com/BetaStreetOmnis/xhs_ai_publisher/releases/download/v2.0.0-rc.2/XHS-AI-Publisher-linux-x64.tar.gz) |
+Windows and Mac use the source starter while signed or notarized standalone apps are pending. The Linux x64 package includes the runtime.
 
 [All releases](https://github.com/BetaStreetOmnis/xhs_ai_publisher/releases) · [Try online](https://xhs.koudaimao.top/template) · [Templates](docs/poster-layouts.md)
 
@@ -112,14 +108,11 @@ The screenshots show rc.3. The [rc.2 packages](https://github.com/BetaStreetOmni
 
 rc.2 still uses the older publishing workflow. Stop any old tasks, quit the app and back up `~/.xhs_system/` or the folder specified by `XHS_DATA_DIR` before upgrading.
 
-If Windows Smart App Control or a code integrity policy blocks the package, or macOS blocks an unnotarized build, keep OS protections on. Run from source or [use the web editor](https://xhs.koudaimao.top/).
+If Windows Smart App Control or a code integrity policy blocks the package, or macOS blocks an unnotarized build, keep OS protections on. Run from source or [use the web editor](https://xhs.koudaimao.top/template).
 
-### Run rc.3 from source
+### Manual setup
 
-Use 64-bit Python 3.10 to 3.12. You can write, lay out pages and export offline without signing in or setting up a model.
-
-- On Windows, run `install.bat`, then `启动程序.bat`.
-- On macOS or Linux, run `bash install.sh`, then `bash 启动程序.sh` from the project directory.
+If you have several Python versions, use your preferred supported interpreter to run `scripts/start_desktop.py`. On Linux you can also run `sh Start.command`.
 
 If you prefer to set up a virtual environment yourself, run these commands. On Windows, replace the second line with `venv\Scripts\activate`.
 
@@ -134,9 +127,9 @@ python main.py
 
 ## <img src="docs/assets/sticker-05.svg" width="32" alt=""> AI editing and online layout
 
-Offline layout needs no key. To edit with AI, choose a model under 设置 → 模型配置. To create images in Codex, Claude Code or OpenClaw, connect to the hosted MCP server. It receives your text, so keep private material out of requests.
+Paste a draft under [导入素材](https://raw.githubusercontent.com/BetaStreetOmnis/xhs_ai_publisher/main/docs/assets/source-rc4.png) or start with [one of five outlines](docs/outlines.md). Choose 排版原文 for local layout. AI 写稿 lets you choose a model if you have yet to set one up.
 
-To try Qwen, sign up for [Alibaba Cloud Model Studio](https://www.aliyun.com/product/bailian?source=5176.29345612&userCode=arsbu2yd). This is a referral link. The project may earn a commission. Alibaba Cloud sets rates and quotas.
+To try Qwen, open [Alibaba Cloud Model Studio](https://www.aliyun.com/product/bailian?source=5176.29345612&userCode=arsbu2yd). The project may earn a commission on eligible purchases through this referral link. Alibaba Cloud sets the rates and quotas.
 
 <details>
 <summary>AI model settings</summary>
@@ -145,11 +138,11 @@ Under 设置 → 模型配置, choose Claude, Kimi, GLM, Ollama or an OpenAI-com
 
 ### Edit with Qwen
 
-[Create an API key](https://help.aliyun.com/zh/model-studio/get-api-key) in the Beijing region. Under 设置 → 模型配置, select 阿里云（通义千问）. The default model is `qwen-plus`. Enter the key on your computer and click 保存配置. For other regions, use the matching endpoint. [Settings screenshot](https://raw.githubusercontent.com/BetaStreetOmnis/xhs_ai_publisher/main/docs/assets/bailian-rc3.png)
+Choose AI 写稿 and select 阿里云（通义千问）. [Create a Beijing-region API key](https://help.aliyun.com/zh/model-studio/get-api-key) and enter it in the desktop app. The preset uses `qwen-plus`. Select 保存并返回 to return to your draft. Only the next click on AI 写稿 sends the text. [See the setup screen](https://raw.githubusercontent.com/BetaStreetOmnis/xhs_ai_publisher/main/docs/assets/bailian-rc4.png)
 
 AI writing sends your material to the provider you select. The default [Chinese editing pass](docs/chinese-writing.md) makes an extra request and may retry once if validation fails. To skip it, turn off 生成后再润色一次.
 
-To configure a provider manually, copy `.env.example` to `.env` and set `XHS_LLM_BASE_URL`, `XHS_LLM_MODEL` and `XHS_LLM_API_KEY`. Keep real keys out of Git.
+In the full repository, copy `.env.example` to `.env` and set `XHS_LLM_BASE_URL`, `XHS_LLM_MODEL` and `XHS_LLM_API_KEY`. Keep real keys out of Git.
 
 </details>
 
@@ -191,9 +184,10 @@ Run `python scripts/test_release.py` and `python main.py --smoke-test` before su
 ## <img src="docs/assets/sticker-06.svg" width="32" alt=""> Get in touch
 
 <p align="center">
-  <a href="https://raw.githubusercontent.com/BetaStreetOmnis/xhs_ai_publisher/main/images/wechat_qr.jpg"><img src="docs/assets/wechat-en.png" width="47%" alt="WeChat · Help and templates" /></a> &nbsp; <a href="https://raw.githubusercontent.com/BetaStreetOmnis/xhs_ai_publisher/main/images/mp_qr.jpg"><img src="docs/assets/official-en.png" width="47%" alt="Official account · Updates and tips" /></a>
+  <a href="https://raw.githubusercontent.com/BetaStreetOmnis/xhs_ai_publisher/main/images/wechat_qr.jpg"><img src="images/wechat_qr.jpg" width="30%" alt="WeChat" /></a> &nbsp; &nbsp; <a href="https://raw.githubusercontent.com/BetaStreetOmnis/xhs_ai_publisher/main/images/mp_qr.jpg"><img src="images/mp_qr.jpg" width="30%" alt="Project updates" /></a>
+  <br><sub>WeChat　·　Project updates</sub>
 </p>
 
 <p align="center">
-  <a href="https://github.com/BetaStreetOmnis/xhs_ai_publisher/issues/new/choose">Report an issue</a> · <a href="https://github.com/BetaStreetOmnis/xhs_ai_publisher/issues/new?template=commercial_custom.yml">Custom templates</a> · <a href="LICENSE">Apache 2.0</a>
+  <a href="https://github.com/BetaStreetOmnis/xhs_ai_publisher/issues/new/choose">Report an issue</a> · <a href="https://xhs.koudaimao.top/outlines">Free outlines</a> · <a href="LICENSE">Apache 2.0</a>
 </p>

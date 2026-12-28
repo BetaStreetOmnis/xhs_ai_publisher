@@ -81,17 +81,17 @@ jobs:
           fi
           deps=requirements-build.txt
           if [[ "$RUNNER_OS" == macOS ]]; then deps=requirements-macos.txt; fi
-          if [[ "$RUNNER_OS" == macOS && "$(uname -m)" == x86_64 ]]; then
-            export OPENSSL_DIR="$(brew --prefix openssl@3)"
-            test -f "$OPENSSL_DIR/include/openssl/ssl.h"
-            rustc --version
-          fi
           python -m pip install --upgrade pip setuptools wheel
-          python -m pip install -r requirements.txt -r "$deps"
+          # Use a compatible wheel on Intel Mac. A local Homebrew build links
+          # against a different OpenSSL than the copy collected by PyInstaller.
+          options=()
+          if [[ "$RUNNER_OS" == macOS && "$(uname -m)" == x86_64 ]]; then
+            options+=(--only-binary=cryptography)
+          fi
+          python -m pip install "${options[@]}" -r requirements.txt -r "$deps"
 
       - name: Check source launcher in an extracted folder
-        if: github.ref_type != 'tag'
-        shell: bash
+        if: github.ref_type != 'tag' && runner.os != 'Windows'
         env:
           QT_QPA_PLATFORM: offscreen
           XHS_DATA_DIR: ${{ runner.temp }}/xhs-launcher-smoke
@@ -99,16 +99,26 @@ jobs:
           python scripts/source_preview.py starter.zip
           python -m zipfile -e starter.zip "试用 folder"
           cd "试用 folder/Little-Monk"
-          launch() {
-            if [[ "$RUNNER_OS" == Windows ]]; then
-              cmd.exe //d //c 'Start.bat --smoke-test'
-            else
-              sh Start.command --smoke-test
-            fi
-          }
-          launch
-          export PIP_NO_INDEX=1
-          launch
+          sh Start.command --smoke-test
+          PIP_NO_INDEX=1 sh Start.command --smoke-test
+
+      - name: Check Windows starter and repeat without a package index
+        if: github.ref_type != 'tag' && runner.os == 'Windows'
+        shell: pwsh
+        env:
+          QT_QPA_PLATFORM: offscreen
+          XHS_DATA_DIR: ${{ runner.temp }}/xhs-launcher-smoke
+        run: |
+          $stage = Join-Path $env:RUNNER_TEMP "试用 folder"
+          python scripts/source_preview.py starter.zip
+          Expand-Archive -LiteralPath starter.zip -DestinationPath $stage
+          Set-Location -LiteralPath (Join-Path $stage "Little-Monk")
+          $env:QT_QPA_FONTDIR = Join-Path $PWD "assets/fonts"
+          .\Start.bat --smoke-test
+          if ($LASTEXITCODE -ne 0) { throw "First launch failed" }
+          $env:PIP_NO_INDEX = "1"
+          .\Start.bat --smoke-test
+          if ($LASTEXITCODE -ne 0) { throw "Repeat launch failed" }
 
       - name: Build standalone
         if: runner.os != 'macOS'

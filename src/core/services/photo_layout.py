@@ -16,7 +16,8 @@ CREAM, INK, WHITE, NIGHT = "#fbf4e9", "#2d2928", "#fffdf8", "#28262b"
 
 @lru_cache(maxsize=1)
 def families():
-    font_id = QFontDatabase.addApplicationFont(str(ASSETS / "fonts/NotoSansSC.ttf"))
+    # The native path may contain characters outside the Windows system code page.
+    font_id = QFontDatabase.addApplicationFontFromData((ASSETS / "fonts/NotoSansSC.ttf").read_bytes())
     bundled = QFontDatabase.applicationFontFamilies(font_id)
     available = set(QFontDatabase().families())
     fallback = bundled[0] if bundled else QFont().defaultFamily()

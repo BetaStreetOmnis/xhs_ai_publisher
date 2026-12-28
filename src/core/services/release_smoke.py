@@ -38,8 +38,18 @@ def check_first_note_export(window_class, destination):
         if (folder / "笔记.txt").read_text(encoding="utf-8") != f"{title}\n\n{body}\n":
             raise RuntimeError("Edited text was not exported")
         images = sorted(folder.glob("*.png"))
-        if len(images) != 2 or any(page.read_bytes() == old for page, old in zip(images, before)):
-            raise RuntimeError("The edited cover or body preview was stale")
+        if len(images) != 2 or len(before) != 2:
+            raise RuntimeError(f"Unexpected page count before={len(before)} exported={len(images)}")
+        for page, old in zip(images, before):
+            if page.read_bytes() == old:
+                from PyQt5.QtGui import QFontMetrics
+                from src.core.services.photo_layout import families, font
+                face = QFontMetrics(font(42))
+                raise RuntimeError(
+                    f"Unchanged page {page.name}, fonts={families()}, "
+                    f"Chinese glyph={face.inFont('春')}, advance={face.horizontalAdvance('周末的咖啡')}, "
+                    f"rendered={home.rendered == home.text_pair()}"
+                )
         for page in images:
             with Image.open(page) as image:
                 if image.size != (1080, 1440):

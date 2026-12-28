@@ -363,7 +363,13 @@ class XiaohongshuUI(QMainWindow):
 if __name__ == "__main__":
     if "--smoke-test" in sys.argv:
         from src.core.services.release_smoke import run_release_smoke
-        run_release_smoke(XiaohongshuUI)
+        from src.config.database import db_manager
+        try:
+            run_release_smoke(XiaohongshuUI)
+        finally:
+            # Release file handles before TemporaryDirectory cleans up on Windows.
+            db_manager.engine.dispose()
+            logging.shutdown()
         sys.exit(0)
     try:
         load_env_file()

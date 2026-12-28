@@ -15,6 +15,9 @@ if __name__ == "__main__" and "--smoke-test" in sys.argv:
         _smoke_data = TemporaryDirectory(prefix="xhs-check-data-")
         os.environ["XHS_DATA_DIR"] = _smoke_data.name
     os.environ["XHS_APP_DATA_DIR"] = os.environ["XHS_DATA_DIR"]
+    if sys.platform == "win32" and os.getenv("QT_QPA_PLATFORM") == "offscreen":
+        # The Windows Qt offscreen backend has no native font database.
+        os.environ.setdefault("QT_QPA_FONTDIR", str(Path(__file__).resolve().parent / "assets/fonts"))
 
 init_runtime_env()
 

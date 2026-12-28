@@ -10,13 +10,13 @@ from dataclasses import dataclass
 from html import unescape
 from html.parser import HTMLParser
 import json
-import os
 import time
-from pathlib import Path
 from typing import Dict, List, Optional, Sequence, Tuple
 from urllib.parse import quote
 
 import requests
+
+from src.core.services.runtime_paths import get_data_dir
 
 
 @dataclass(frozen=True)
@@ -34,7 +34,7 @@ class HotspotServiceError(RuntimeError):
 
 class HotspotService:
     def __init__(self):
-        self._cache_path = Path(os.path.expanduser("~")) / ".xhs_system" / "hotspots_cache.json"
+        self._cache_path = get_data_dir() / "hotspots_cache.json"
 
     @staticmethod
     def available_sources() -> Dict[str, str]:

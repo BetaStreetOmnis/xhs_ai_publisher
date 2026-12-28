@@ -21,6 +21,7 @@ from src.config.config import Config
 from src.core.pages.simple_backend_config import BAILIAN, BAILIAN_URL, api_key_manager
 from src.core.services.llm_service import llm_service
 from src.core.ui.note_workspace import OUTLINES, append_outline
+from src.core.services.hotspot_service import hotspot_service
 
 app = QApplication([])
 app.setFont(ui_font(12))
@@ -28,6 +29,9 @@ with patch.object(QMessageBox, 'information') as info, patch.object(QMessageBox,
      patch.object(QDesktopServices, 'openUrl', return_value=True) as browser, \\
      patch('requests.sessions.Session.request', side_effect=AssertionError('offline')) as network, \\
      patch('src.core.pages.home.ContentGeneratorThread.start') as generate:
+    assert hotspot_service._cache_path.parent == Path(os.environ["XHS_DATA_DIR"])
+    hotspot_service.save_cache({"weibo": [{"title": "本地缓存热点", "rank": 1},
+                                           {"title": "另一条热点", "rank": 2}]})
     window = XiaohongshuUI()
     home, page = window.home_page, window.backend_config_page
     try:
@@ -48,7 +52,11 @@ with patch.object(QMessageBox, 'information') as info, patch.object(QMessageBox,
         assert home.wechat_url_input.isVisible()
         home.link_btn.click()
         assert not home.article_bar.isVisible()
-        QTest.qWait(100)
+        # A hidden hot list must not query the web when its first cached row is restored.
+        hot = window.data_center_page
+        assert hot._tables["weibo"].rowCount() == 2 and not hot.isVisible()
+        assert not hot._context_timer.isActive()
+        QTest.qWait(550)
         assert window.size().width() == 820 and window.size().height() == 540
         for btn in (home.ai_write_btn, home.generate_btn, home.outline_btn, home.more_source_btn):
             assert btn.isVisible() and window.rect().contains(btn.mapTo(window, btn.rect().bottomRight()))
@@ -103,6 +111,19 @@ with patch.object(QMessageBox, 'information') as info, patch.object(QMessageBox,
         home.ai_write_btn.click()
         assert generate.call_count == 1 and not page.isVisible()
         assert browser.call_count == 1 and not network.called
+        window.switch_page(3)
+        assert hot.isVisible()
+        with patch('src.core.pages.data_center_page.HotspotContextThread.start') as fetch:
+            hot._tables["weibo"].setCurrentCell(1, 1)
+            assert hot._context_timer.isActive()
+            window.switch_page(0)
+            assert not hot._context_timer.isActive() and not hot._pending_context_query
+            hot._maybe_fetch_pending_context()
+            assert not fetch.called
+            window.switch_page(3)
+            hot._tables["weibo"].setCurrentCell(0, 1)
+            hot._maybe_fetch_pending_context()
+            assert fetch.call_count == 1 and not network.called
     finally:
         window.close()
         app.processEvents()

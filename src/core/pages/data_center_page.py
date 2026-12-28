@@ -103,6 +103,7 @@ class DataCenterPage(QWidget):
     def hideEvent(self, event):
         self._auto_timer.stop()
         self._context_timer.stop()
+        self._pending_context_query = ""
         super().hideEvent(event)
 
     def _setup_ui(self):
@@ -417,6 +418,8 @@ class DataCenterPage(QWidget):
         self._sync_selected_hotspot()
 
     def _sync_selected_hotspot(self):
+        self._context_timer.stop()
+        self._pending_context_query = ""
         sid = self._current_source_id()
         table = self._tables.get(sid)
         if not table:
@@ -452,17 +455,20 @@ class DataCenterPage(QWidget):
             self.detail_text.setText(self._context_cache[q])
         else:
             self.detail_text.setText("已选择热点。点击“抓取内容”获取摘要；或双击表格链接打开原网页。")
-            if self.auto_content_check.isChecked():
+            # Only schedule a search for selections in the visible hot list.
+            if q and self.isVisible() and self.auto_content_check.isChecked():
                 self._pending_context_query = q
                 self._context_timer.start(400)
 
     def _maybe_fetch_pending_context(self):
         q = (self._pending_context_query or "").strip()
-        if not q:
+        self._pending_context_query = ""
+        if not self.isVisible() or not self.auto_content_check.isChecked():
             return
-        if q in self._context_cache:
+        if not q or q in self._context_cache or not self._selected_hotspot:
             return
-        self.fetch_selected_context(silent=True)
+        if q == self._selected_hotspot.title.strip():
+            self.fetch_selected_context(silent=True)
 
     def fetch_selected_context(self, silent: bool = False):
         hs = self._selected_hotspot
@@ -531,7 +537,7 @@ class DataCenterPage(QWidget):
             self.detail_text.setText(text)
 
         # 若用户在抓取过程中又切换了选择，则继续抓取下一条
-        if self._pending_context_query:
+        if self.isVisible() and self._pending_context_query:
             self._context_timer.start(300)
 
     def open_selected_link(self):

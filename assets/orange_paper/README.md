@@ -6,4 +6,4 @@
 
 字体位于 ../fonts/NotoSansSC.ttf，来源为 Google Fonts 的 Noto Sans SC。完整原始许可证位于 ../fonts/OFL-NotoSansSC.txt。
 
-提示词保存在[生成提示词](生成提示词.txt)。素材随项目打包；运行时仅本地排版，不会自动调用绘图 API。
+提示词保存在[生成提示词](prompts.txt)。素材随项目打包；运行时仅本地排版，不会自动调用绘图 API。

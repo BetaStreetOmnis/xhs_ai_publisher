@@ -23,6 +23,8 @@ def package(destination):
             if not any(name in (PREFIX + entry, PREFIX + entry + "/") for name in archive.namelist()):
                 raise ValueError(f"Missing source package entry: {entry}")
         for name in archive.namelist():
+            if not name.isascii():
+                raise ValueError(f"File name incompatible with legacy ZIP extractors: {name}")
             path = Path(name)
             if (path.name in {".env", "settings.json", ".encryption_key", "keys.enc"}
                     or path.suffix in {".db", ".log", ".pyc"} or "__pycache__" in path.parts):

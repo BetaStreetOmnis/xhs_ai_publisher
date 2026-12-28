@@ -1,0 +1,38 @@
+小和尚 · 图文助手 | Little Monk
+================================
+
+这是源码启动包。先完整解压到可写目录，准备 64 位 Python 3.10、3.11 或 3.12。
+Python 下载地址 https://www.python.org/downloads/
+
+Windows   双击 Start.bat
+macOS     打开 Start.command
+Linux     在解压后的目录里运行 sh Start.command
+
+首次启动需联网安装依赖，成功后可在本机离线排版。安装期间请保留终端窗口。
+本包没有独立的 Windows 签名程序或 Apple 公证应用。保留系统安全设置。
+如果系统限制脚本运行，可以用浏览器排版 https://xhs.koudaimao.top/template
+
+试写一篇
+  在「导入素材」粘贴原文，或选择「写作提纲」填空。
+  点「排版原文」，在「笔记内容」里核对文字，再导出笔记。
+  链接导入、热榜和第三方模型等联网功能按需使用，最后的发布由你确认。
+  AI 写稿可选。在设置中选择提供商，使用自己的 API Key。
+  选择百炼时请注意页面中的推广返佣说明和可能产生的模型费用。
+
+旧版升级前，先停用旧发布任务并退出程序，备份用户目录中的 .xhs_system
+或你自行指定的 XHS_DATA_DIR。不要把数据目录或密钥发给别人。
+
+English
+-------
+Extract the entire ZIP to a writable folder. Install 64-bit Python 3.10–3.12.
+Use Start.bat on Windows, Start.command on macOS or sh Start.command on Linux.
+The first launch installs packages over the network into a local environment.
+Keep the terminal open. This is source code. It includes no signed Windows
+executable or notarized Mac app. Leave system protections on.
+
+Stop legacy tasks, quit the previous version and back up ~/.xhs_system
+(or XHS_DATA_DIR) first. Keep that folder and your API keys private.
+Choose 导入素材, paste a draft and select 排版原文 for offline layout.
+AI 写稿 is optional. Sending a draft to a model may incur charges. The
+Alibaba Cloud signup link is a referral and may earn the project a commission.
+Review your post and confirm publication yourself.

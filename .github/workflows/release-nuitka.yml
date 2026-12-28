@@ -89,6 +89,27 @@ jobs:
           python -m pip install --upgrade pip setuptools wheel
           python -m pip install -r requirements.txt -r "$deps"
 
+      - name: Check source launcher in an extracted folder
+        if: github.ref_type != 'tag'
+        shell: bash
+        env:
+          QT_QPA_PLATFORM: offscreen
+          XHS_DATA_DIR: ${{ runner.temp }}/xhs-launcher-smoke
+        run: |
+          python scripts/source_preview.py starter.zip
+          python -m zipfile -e starter.zip "试用 folder"
+          cd "试用 folder/Little-Monk"
+          launch() {
+            if [[ "$RUNNER_OS" == Windows ]]; then
+              cmd.exe //d //c 'Start.bat --smoke-test'
+            else
+              sh Start.command --smoke-test
+            fi
+          }
+          launch
+          export PIP_NO_INDEX=1
+          launch
+
       - name: Build standalone
         if: runner.os != 'macOS'
         run: python scripts/build_nuitka.py --clean --assume-yes --output-dir dist-nuitka

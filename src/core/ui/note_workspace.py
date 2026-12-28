@@ -26,6 +26,7 @@ QPushButton#tab { padding: 8px 0; margin-right: 13px; font-size: 15px; font-weig
 QPushButton#tab:checked { color: #1f212b; border-bottom-color: #14735e; }
 QPushButton#tab:focus { color: #105845; }
 QLineEdit#headline { font-size: 25px; font-weight: bold; color: #171921; border: none; padding: 3px 0; }
+QTextEdit#sourceText { border: none; padding: 5px 0; font-size: 16px; color: #333642; }
 QTextEdit#body { border: none; padding: 0; color: #333642; font-size: 16px; }
 QLineEdit#topics { color: #47618b; background: transparent; padding: 4px 0; border: 1px solid transparent; }
 QLineEdit#topics:focus { border-color: #bacadd; }
@@ -170,12 +171,18 @@ def source_panel(home):
     panel = QVBoxLayout(page)
     panel.setContentsMargins(0, 8, 0, 0)
     panel.setSpacing(12)
-    home.hotspot_combo = QComboBox()
-    home.hotspot_combo.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Fixed)
-    home.hotspot_combo.setAccessibleName("选择缓存热榜")
-    home.hotspot_combo.currentIndexChanged.connect(home.on_hotspot_selected)
+    home.link_btn = button("链接导入", lambda: toggle_link(home))
+    home.link_btn.setCheckable(True)
+    home.outline_btn = button("写作提纲", lambda: show_outlines(home))
+    home.more_source_btn = button("更多", lambda: source_options(home),
+                                  tip="选热榜话题，或设置栏目与署名")
+    home.source_count = label("0 字", "count")
+    row(panel, home.source_count, None, home.link_btn, home.outline_btn, home.more_source_btn, spacing=2)
+    divider(panel)
     home.refresh_hotspot_options()
-    row(panel, label("热榜话题"), home.hotspot_combo, button("看热榜", home.open_data_center))
+    home.byline = QWidget()
+    details = QVBoxLayout(home.byline)
+    details.setContentsMargins(0, 0, 0, 0)
     config = home.parent.config.get_title_config()
     home.header_input = QLineEdit(config.get("title", ""))
     home.author_input = QLineEdit(config.get("author", ""))
@@ -183,17 +190,79 @@ def source_panel(home):
     home.author_input.setPlaceholderText("可选")
     home.header_input.textChanged.connect(home.update_title_config)
     home.author_input.textChanged.connect(home.update_author_config)
-    row(panel, QLabel("栏目"), home.header_input, QLabel("署名"), home.author_input)
+    row(details, QLabel("栏目"), home.header_input, QLabel("署名"), home.author_input)
+    home.byline.setVisible(bool(home.header_input.text() or home.author_input.text()))
+    panel.addWidget(home.byline)
     home.input_text = QTextEdit()
+    home.input_text.setObjectName("sourceText")
     home.input_text.setAcceptRichText(False)
-    home.input_text.setPlaceholderText("粘贴原稿，或写下想法。没有配置模型时，直接排版原文。")
+    home.input_text.setPlaceholderText("在这里粘贴原稿，或从写作提纲开始。")
+    home.input_text.setAccessibleName("素材原文")
+    home.input_text.textChanged.connect(
+        lambda: home.source_count.setText(f"{len(home.input_text.toPlainText().strip())} 字"))
     panel.addWidget(home.input_text, 1)
-    hint = label("生成内容会替换当前笔记（原草稿会自动归档到历史记录）。配置模型后，素材会发送给所选模型。", "subtle")
-    hint.setWordWrap(True)
-    panel.addWidget(hint)
-    home.generate_btn = button("生成内容", home.generate_content, primary=True, name="generate_btn")
-    row(panel, button("返回笔记", lambda: set_tab(home, 0), "left"), None, home.generate_btn)
+    divider(panel)
+    home.generate_btn = button("排版原文", lambda: home.generate_content(offline=True),
+                               primary=True, name="generate_btn", tip="排版原文，在本机完成，旧稿自动归档")
+    home.ai_write_btn = button("AI 写稿", home.generate_content, "spark", flat=False, name="ai_write_btn",
+                               tip="AI 写稿会发送素材给所选模型，可能产生费用。原稿会自动归档")
+    home.model_notice = label("AI 写稿会发送素材，可能收费。", "subtle")
+    row(panel, home.model_notice, None, home.ai_write_btn, home.generate_btn)
     return page
+
+
+OUTLINES = {
+    "探店 · 值不值得绕路": "去【店名】之前，我最想知道【问题】。\n\n【到店时间】到，等了【时长】。我点了【菜品和价格】，最喜欢【具体口感】。\n\n如果你【偏好】，建议【选择】。下次我会避开【不便之处】。",
+    "旅行 · 半日散步": "从【起点】到【终点】，慢慢走了【时间】。\n\n第一站【地点】，记得从【入口】进。路过【地标】时，我在【位置】停了最久，因为【细节】。\n\n如果只剩一小时，留给【一站】。回程可以【交通方式】。",
+    "读书 · 记住一个细节": "合上《【书名】》，我还在想【一个场景】。\n\n以前我觉得【原来的看法】。读到【情节或观点】，我想起自己【一段经历】。\n\n这周我准备试试【具体行动】。",
+    "实测 · 买前要知道的事": "我用【物品】解决【具体麻烦】，已经用了【多久】。\n\n试过【场景一】，结果【观察】。换到【场景二】，才发现【限制】。\n\n如果你只需要【需求】，可以先试【更简单的办法】。",
+    "教程 · 解决一个小问题": "遇到【问题】，先检查【最容易漏掉的地方】。\n\n第一步，【动作和位置】。\n第二步，【动作和判断依据】。\n第三步，看到【结果】就可以停。\n\n如果还是【异常】，再检查【原因】。",
+}
+
+
+def toggle_link(home):
+    home.update_article_bar()
+    (home.wechat_url_input if home.link_btn.isChecked() else home.input_text).setFocus()
+
+
+def source_options(home):
+    menu = QMenu(home.more_source_btn)
+    details = menu.addAction("栏目与署名")
+    details.setCheckable(True)
+    details.setChecked(not home.byline.isHidden())
+    topics = menu.addMenu("热榜话题")
+    topics.addAction("查看热榜", home.open_data_center)
+    if home.hotspot_titles:
+        topics.addSeparator()
+        for title in home.hotspot_titles:
+            topics.addAction(title.replace("&", "&&")).setData(title)
+    action = menu.exec_(home.more_source_btn.mapToGlobal(home.more_source_btn.rect().bottomLeft()))
+    if action is details:
+        home.byline.setVisible(details.isChecked())
+        if details.isChecked():
+            home.header_input.setFocus()
+    elif action and action.data():
+        append_outline(home.input_text, action.data())
+    menu.deleteLater()
+
+
+def show_outlines(home):
+    menu = QMenu(home.outline_btn)
+    for name, text in OUTLINES.items():
+        menu.addAction(name).setData(text)
+    action = menu.exec_(home.outline_btn.mapToGlobal(home.outline_btn.rect().bottomLeft()))
+    if action:
+        append_outline(home.input_text, action.data())
+    menu.deleteLater()
+
+
+def append_outline(editor, text):
+    """Append as one undoable plain-text edit, even if the user selected existing text."""
+    cursor = editor.textCursor()
+    cursor.movePosition(cursor.End)
+    cursor.insertText(("\n\n" if not editor.document().isEmpty() else "") + text)
+    editor.setTextCursor(cursor)
+    editor.setFocus()
 
 
 def set_tab(home, index):
@@ -202,7 +271,7 @@ def set_tab(home, index):
     home.import_tab.setChecked(index == 1)
     home.update_article_bar()
     if index:
-        home.wechat_url_input.setFocus()
+        toggle_link(home)
 
 
 def add_topic(home):
@@ -394,6 +463,8 @@ def adapt(home):
     home.editor_layout.setContentsMargins(gap, 6 if compact else 13, gap, 9 if compact else 18)
     home.editor_layout.setSpacing(5 if compact else 14)
     home.editor_panel.setSpacing(2 if compact else 11)
+    home.input_text.parentWidget().layout().setSpacing(6 if compact else 12)
+    home.model_notice.setText("AI 会发送素材，可能收费" if compact else "AI 写稿会发送素材，可能收费。")
     home.subtitle_input.setStyleSheet("QTextEdit#body { font-size: 14px; }" if compact else "")
     home.title_input.setStyleSheet("QLineEdit#headline { font-size: 21px; }" if compact else "")
     home.proof_layout.setContentsMargins(9 if compact else 16, 12 if compact else 18,

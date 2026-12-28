@@ -11,6 +11,8 @@ import os
 from src.core.alert import TipWindow
 from src.core.pages.scheduled_publish_dialog import ScheduledPublishDialog
 from src.core.processor.content import ContentGeneratorThread
+from src.core.processor.content_backup import BackupContentGenerator
+from src.core.services.llm_service import llm_service
 from src.core.services.writing_guidelines import build_imported_reference
 from src.core.processor.img import ImageProcessorThread
 from src.core.processor.wechat_import import WechatArticleImportThread
@@ -25,7 +27,7 @@ class GenerationProgress(QObject):
     enabled = pyqtSignal(bool)
 
     def setText(self, message):
-        self.status.emit("生成内容" if message.endswith("生成内容") else "生成中…")
+        self.status.emit("" if message.endswith("生成内容") else message)
 
     def setEnabled(self, enabled):
         self.enabled.emit(enabled)
@@ -63,8 +65,8 @@ class HomePage(QWidget):
         self.preview_timer.timeout.connect(self.refresh_layout)
         setup_workspace(self)
         self.progress = GenerationProgress(self)
-        self.progress.status.connect(self.generate_btn.setText)
-        self.progress.enabled.connect(self.generate_btn.setEnabled)
+        self.progress.status.connect(self.model_notice.setAccessibleDescription)
+        self.progress.enabled.connect(self.set_writing_enabled)
         self.restore_draft()
         for edit in (self.title_input, self.subtitle_input, self.input_text, self.topics):
             edit.textChanged.connect(self.mark_edited)
@@ -508,10 +510,7 @@ class HomePage(QWidget):
             TipWindow(self.parent, f"❌ 打开数据中心失败: {str(e)}").show()
 
     def refresh_hotspot_options(self):
-        """从缓存加载热点到下拉框（不主动联网）。"""
-        if not hasattr(self, "hotspot_combo") or self.hotspot_combo is None:
-            return
-
+        """Load topic names from the local cache without a network request."""
         titles = []
         try:
             from src.core.services.hotspot_service import hotspot_service
@@ -543,35 +542,12 @@ class HomePage(QWidget):
         except Exception:
             titles = []
 
-        self.hotspot_combo.blockSignals(True)
-        self.hotspot_combo.clear()
-        if titles:
-            self.hotspot_combo.addItem("选择热榜话题", "")
-            for t in titles:
-                self.hotspot_combo.addItem(t, t)
-        else:
-            self.hotspot_combo.addItem("选择热榜话题", "")
-        self.hotspot_combo.setCurrentIndex(0)
-        self.hotspot_combo.blockSignals(False)
-
-    def on_hotspot_selected(self, _index: int):
-        """将选中的热点填入内容输入框。"""
-        try:
-            if not hasattr(self, "hotspot_combo") or self.hotspot_combo is None:
-                return
-            value = self.hotspot_combo.currentData()
-            title = str(value or "").strip()
-            if not title:
-                return
-            if hasattr(self, "input_text") and self.input_text is not None:
-                self.input_text.setPlainText(title)
-        except Exception:
-            pass
+        self.hotspot_titles = titles
 
     def update_article_bar(self):
         importing = self.tabs.currentIndex() == 1
         empty = not (self.title_input.text() or self.subtitle_input.toPlainText() or self.photos or self.images)
-        self.article_bar.setVisible(importing or empty)
+        self.article_bar.setVisible(self.link_btn.isChecked() if importing else empty)
         self.wechat_import_btn.setVisible(importing)
 
     def _import_controls(self, loading=False):
@@ -720,33 +696,55 @@ class HomePage(QWidget):
         self.wechat_status_label.show()
         TipWindow(self.parent, f"链接导入失败：{str(error_msg or '').strip()}").show()
 
-    def generate_content(self):
+    def set_writing_enabled(self, enabled):
+        self.generate_btn.setEnabled(enabled)
+        self.ai_write_btn.setEnabled(enabled)
+        self.outline_btn.setEnabled(enabled)
+        self.more_source_btn.setEnabled(enabled)
+        if enabled:
+            self.generate_btn.setText("排版原文")
+            self.ai_write_btn.setText("AI 写稿")
+
+    def generate_content(self, *, offline=False):
         if self.busy():
             return
         try:
+            if not offline:
+                self.parent.config.load_config()
+                configured, _ = llm_service.is_model_configured(self.parent.config.get_model_config())
+                if not configured:
+                    self.parent.switch_page(1)
+                    self.parent.backend_config_page.begin_writing_setup()
+                    return
             input_text = self.input_text.toPlainText().strip()
             if not input_text:
-                TipWindow(self.parent, "❌ 请输入内容").show()
+                self.input_text.setFocus()
+                TipWindow(self.parent, "请先写几句素材，或选一份写作提纲。").show()
                 return
 
-            # 创建并启动生成线程
-            self.parent.generator_thread = ContentGeneratorThread(
+            # Explicit local layout must never enter the model or marketing-poster path.
+            worker = BackupContentGenerator if offline else ContentGeneratorThread
+            self.parent.generator_thread = worker(
                 input_text,
                 self.header_input.text(),
                 self.author_input.text(),
                 self.progress
             )
+            if offline:
+                self.parent.generator_thread.info_reason = "原文已在本机排版。"
             self.parent.generator_thread.finished.connect(
                 self.handle_generation_result)
             self.parent.generator_thread.error.connect(
                 self.handle_generation_error)
-            self.generate_btn.setEnabled(False)
-            self.generate_btn.setText("生成中…")
+            self.set_writing_enabled(False)
+            if offline:
+                self.generate_btn.setText("排版中…")
+            else:
+                self.ai_write_btn.setText("写稿中…")
             self.parent.generator_thread.start()
 
         except Exception as e:
-            self.generate_btn.setText("生成内容")  # 恢复按钮文字
-            self.generate_btn.setEnabled(True)  # 恢复按钮可点击状态
+            self.set_writing_enabled(True)
             TipWindow(self.parent, f"❌ 生成内容失败: {str(e)}").show()
 
     def handle_generation_result(self, result):
@@ -769,8 +767,7 @@ class HomePage(QWidget):
         )
 
     def handle_generation_error(self, error_message):
-        self.generate_btn.setEnabled(True)
-        self.generate_btn.setText("生成内容")
+        self.set_writing_enabled(True)
         """处理生成错误，提供用户友好的错误信息和解决建议"""
         print(f"错误信息: {error_message}")
 
@@ -779,7 +776,7 @@ class HomePage(QWidget):
             user_message = (
                 "⚠️ 大模型未配置或不可用\n\n"
                 "请在「模型设置」里填写模型端点与模型名称（本地模型可不填 key）。\n\n"
-                "你也可以先用「本地备用生成」继续生成。\n"
+                "也可以用「排版原文」继续编辑。\n"
             )
         elif "本地备用生成器" in error_message and "失败" in error_message:
             user_message = (

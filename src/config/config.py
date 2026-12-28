@@ -66,8 +66,10 @@ class Config:
         try:
             with open(self.config_file, 'w', encoding='utf-8') as f:
                 json.dump(self.config, f, indent=4, ensure_ascii=False)
+            return True
         except Exception as e:
             print(f"保存配置失败: {str(e)}")
+            return False
 
     def get_app_config(self):
         """获取app配置"""
@@ -165,7 +167,7 @@ class Config:
     def update_model_config(self, model_config):
         """更新模型配置"""
         self.config['model'] = model_config
-        self.save_config()
+        return self.save_config()
 
     def get_api_config(self):
         """获取API配置"""

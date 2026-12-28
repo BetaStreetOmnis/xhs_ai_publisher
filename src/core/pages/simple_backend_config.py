@@ -72,6 +72,8 @@ class SimpleBackendConfigPage(QWidget):
         super().__init__(parent)
         self.parent = parent
         self.config = Config()
+        self.return_to_draft = False
+        self.suggested_qwen = False
         self.setup_ui()
         self.load_config()
     
@@ -92,6 +94,8 @@ class SimpleBackendConfigPage(QWidget):
         self.tabs.currentChanged.connect(self.sync_navigation)
 
     def sync_navigation(self, index):
+        if index != 1 and self.return_to_draft:
+            self.end_writing_setup()
         if hasattr(self.parent, "sidebar_buttons"):
             self.parent.sidebar_buttons[5].setChecked(index == 0)
             self.parent.sidebar_buttons[1].setChecked(index != 0)
@@ -582,8 +586,8 @@ class SimpleBackendConfigPage(QWidget):
         actions.addStretch()
         help_layout.addLayout(actions)
         self.bailian_notice = QLabel(
-            "默认使用北京地域的 qwen-plus。请填写同地域的 Key，离线排版无需开通。"
-            "通过开通链接购买服务，项目可能获得推广返佣。费用和额度以阿里云为准。"
+            "使用北京地域的 qwen-plus，请填同地域的 Key。可在上方换模型。"
+            "通过开通链接购买，项目可能获得推广返佣。费用以阿里云为准。"
         )
         self.bailian_notice.setWordWrap(True)
         self.bailian_notice.setStyleSheet("color: #595959; font-size: 13px;")
@@ -1043,11 +1047,37 @@ class SimpleBackendConfigPage(QWidget):
         reset_btn = QPushButton("重载配置")
         reset_btn.clicked.connect(self.load_config)
         layout.addWidget(reset_btn)
-        save_btn = QPushButton("保存配置")
+        save_btn = self.save_btn = QPushButton("保存配置")
         save_btn.setProperty("primary", True)
         save_btn.clicked.connect(self.save_config)
         layout.addWidget(save_btn)
         return widget
+
+    def begin_writing_setup(self):
+        """Suggest Qwen on a fresh form. Keep existing and unsaved choices untouched."""
+        self.return_to_draft = True
+        self.save_btn.setText("保存并返回")
+        provider = self.model_provider.currentText()
+        self.suggested_qwen = (
+            "model" not in self.config.config and provider == "OpenAI"
+            and not self.api_key.text() and not self._api_key_placeholder_active
+            and self.api_endpoint.text() == self.PROVIDER_ENDPOINTS[provider]
+            and self.model_name.text() == self.PROVIDER_MODELS[provider]
+            and not os.environ.get("XHS_LLM_BASE_URL") and not os.environ.get("XHS_LLM_MODEL")
+        )
+        if self.suggested_qwen:
+            self.model_provider.setCurrentText(BAILIAN)
+        self.tabs.widget(1).verticalScrollBar().setValue(0)
+        (self.api_key if self.model_provider.currentText() == BAILIAN else self.model_provider).setFocus()
+
+    def end_writing_setup(self):
+        if (self.return_to_draft and self.suggested_qwen and "model" not in self.config.config
+                and self.model_provider.currentText() == BAILIAN and not self.api_key.text()
+                and self.api_endpoint.text() == self.PROVIDER_ENDPOINTS[BAILIAN]
+                and self.model_name.text() == self.PROVIDER_MODELS[BAILIAN]):
+            self.model_provider.setCurrentText("OpenAI")
+        self.return_to_draft = False
+        self.save_btn.setText("保存配置")
 
     def load_config(self):
         """加载配置"""
@@ -1164,25 +1194,13 @@ class SimpleBackendConfigPage(QWidget):
     def save_config(self):
         """保存配置"""
         try:
-            print("开始保存配置...")
-            
-            # 保存提醒与草稿
-            schedule_config = {
-                'enabled': self.schedule_enabled.isChecked(),
-                'schedule_time': self.schedule_time.dateTime().toString("yyyy-MM-dd HH:mm"),
-                'interval_hours': self.interval_hours.value(),
-                'max_posts': self.max_posts.value()
-            }
-            self.config.update_schedule_config(schedule_config)
-            
+            # The editor can change titles and artwork while this page is in the background.
+            self.config.load_config()
+
             # 保存模型配置（API Key 默认加密存储到 ~/.xhs_system/keys.enc）
             provider = self.model_provider.currentText()
             api_key_name = (getattr(self, "_api_key_name", "") or "default").strip() or "default"
             api_key_plain = (self.api_key.text() or "").strip()
-
-            if api_key_plain and not api_key_manager.add_key(provider, api_key_name, api_key_plain):
-                QMessageBox.warning(self, "密钥保存失败", "请检查本机数据目录写入权限。模型配置未保存。")
-                return
 
             previous_model = self.config.get_model_config()
             advanced = dict(previous_model.get('advanced') or {
@@ -1205,17 +1223,46 @@ class SimpleBackendConfigPage(QWidget):
                 'writing_sample': self.writing_sample.toPlainText(),
                 'advanced': advanced
             }
-            self.config.update_model_config(model_config)
-            
+            if self.return_to_draft:
+                ready, reason = llm_service.is_model_configured(dict(model_config, api_key=api_key_plain))
+                if not ready:
+                    QMessageBox.warning(self, "模型配置未完成", reason + "。也可以回到写笔记，直接排版原文。")
+                    self.api_key.setFocus()
+                    return
+
+            if api_key_plain and not api_key_manager.add_key(provider, api_key_name, api_key_plain):
+                QMessageBox.warning(self, "密钥保存失败", "请检查本机数据目录写入权限。模型配置未保存。")
+                return
+            if not self.config.update_model_config(model_config):
+                QMessageBox.warning(self, "配置未保存", "请检查本机数据目录的写入权限后重试。")
+                return
+            if api_key_plain:
+                self.api_key.clear()
+                self.show_api_key.setChecked(False)
+                self._api_key_placeholder_active = True
+                self.api_key.setPlaceholderText("已配置，留空保留")
+                self.api_key_hint.setText("已使用本地加密存储。")
+
+            if self.return_to_draft:
+                self.config_saved.emit()
+                return
+
+            # 保存提醒与草稿
+            schedule_config = {
+                'enabled': self.schedule_enabled.isChecked(),
+                'schedule_time': self.schedule_time.dateTime().toString("yyyy-MM-dd HH:mm"),
+                'interval_hours': self.interval_hours.value(),
+                'max_posts': self.max_posts.value()
+            }
+            self.config.update_schedule_config(schedule_config)
+
             # Only update storage fields. Leave unrelated legacy settings untouched.
             api_config = dict(self.config.get_api_config())
             api_config.update(image_provider=self.image_provider.currentText(),
                               image_endpoint=self.image_endpoint.text())
             self.config.update_api_config(api_config)
-            
-            print("配置保存完成")
             QMessageBox.information(self, "成功", "配置已保存！")
-            
+
         except Exception as e:
             print(f"保存配置失败: {e}")
             QMessageBox.warning(self, "错误", f"保存配置失败: {str(e)}")

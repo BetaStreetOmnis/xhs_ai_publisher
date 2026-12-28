@@ -39,3 +39,6 @@ creator-browser/
 creator-browser.lock
 zhihu-browser/
 zhihu-browser.lock
+
+# Isolated runtime created by the source preview
+.xhs-runtime/

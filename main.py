@@ -154,6 +154,7 @@ class XiaohongshuUI(QMainWindow):
         outer.addWidget(self.home_page.bar)
         outer.addLayout(main_layout, 1)
         self.backend_config_page = BackendConfigPage(self)
+        self.backend_config_page.config_saved.connect(self.resume_writing)
         self.cover_page = CoverCenterPage(self)
         self.data_center_page = DataCenterPage(self)
         self.tools_page = ToolsPage(self)
@@ -274,8 +275,14 @@ class XiaohongshuUI(QMainWindow):
         except Exception:
             pass
 
+    def resume_writing(self):
+        self.switch_page(0)
+        self.home_page.input_text.setFocus()
+        TipWindow(self, "配置已保存。确认素材后，点「AI 写稿」再发送。").show()
+
     def switch_page(self, index):
         """切换页面"""
+        self.backend_config_page.end_writing_setup()
         self.home_page.bar.setVisible(index == 0)
         self.stack.setCurrentIndex(1 if index == 5 else index)
         if index in (1, 5):

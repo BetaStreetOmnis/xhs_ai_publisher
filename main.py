@@ -18,6 +18,15 @@ if __name__ == "__main__" and "--smoke-test" in sys.argv:
 
 init_runtime_env()
 
+if "__compiled__" not in globals() and not getattr(sys, "frozen", False):
+    import PyQt5
+
+    # Qt 5 can replace non-Latin characters in a virtualenv path with question
+    # marks. Give it the real plugin directory before it creates QApplication.
+    plugin_dir = os.path.join(os.path.dirname(PyQt5.__file__), "Qt5", "plugins")
+    if not plugin_dir.isascii() and os.path.isdir(plugin_dir):
+        os.environ.setdefault("QT_PLUGIN_PATH", plugin_dir)
+
 from PyQt5.QtCore import QTimer
 from PyQt5.QtGui import QIcon
 from PyQt5.QtWidgets import (QApplication, QHBoxLayout, QMainWindow,

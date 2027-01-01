@@ -129,7 +129,7 @@ python main.py
 
 在「[导入素材](https://raw.githubusercontent.com/BetaStreetOmnis/xhs_ai_publisher/main/docs/assets/source-rc4.png)」里粘贴原稿，或者从[五份写作提纲](docs/outlines.md)里挑一份。「排版原文」在本机完成。「AI 写稿」可选，第一次用会先让你选模型。
 
-想试千问，可以从[阿里云百炼](https://www.aliyun.com/product/bailian?source=5176.29345612&userCode=arsbu2yd)开通。通过这个推广链接购买符合条件的服务，项目可能获得返佣。费用和额度以阿里云为准。
+想试千问，可以从[阿里云百炼](https://xhs.koudaimao.top/bailian#readme-zh)开通。官网会统计推广链接的打开次数，符合条件的购买可能给项目带来返佣。费用和额度以阿里云为准。
 
 <details>
 <summary>AI 模型配置</summary>

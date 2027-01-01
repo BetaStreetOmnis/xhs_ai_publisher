@@ -44,7 +44,11 @@ def test_bailian_referral_and_privacy():
     parsed = urlsplit(BAILIAN_URL)
     assert (parsed.scheme, parsed.netloc, parsed.path) == ("https", "www.aliyun.com", "/product/bailian")
     assert parse_qs(parsed.query) == {"source": ["5176.29345612"], "userCode": ["arsbu2yd"]}
-    for name in ("readme.md", "readme_en.md", "website/index.html", "docs/releases/v2.0.0-rc.3.md"):
+    for name, tag in (("readme.md", "readme-zh"), ("readme_en.md", "readme-en"), ("docs/outlines.md", "outlines")):
+        text = (ROOT / name).read_text(encoding="utf8")
+        assert text.count(f"](https://xhs.koudaimao.top/bailian#{tag})") == 1
+        assert ("打开次数" in text and "返佣" in text) or ("counts opens" in text and "commission" in text)
+    for name in ("website/index.html", "docs/releases/v2.0.0-rc.3.md"):
         text = (ROOT / name).read_text(encoding="utf8")
         assert BAILIAN_URL in text and ("返佣" in text or "commission" in text)
     assert "apiKeyInput" not in (ROOT / "website/index.html").read_text(encoding="utf8")

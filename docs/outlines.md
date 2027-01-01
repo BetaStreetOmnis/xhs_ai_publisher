@@ -72,4 +72,4 @@ Use the five Chinese outlines below as starting points for a review, walk, readi
 
 用「排版原文」直接出图。想试另一种写法，可以点「AI 写稿」，先选模型。确认发送之前，删掉姓名、住址、电话等私人信息。让模型保留时间、价格和你不满意的地方，最后再跟原稿对一遍。
 
-千问用户可选[阿里云百炼](https://www.aliyun.com/product/bailian?source=5176.29345612&userCode=arsbu2yd)。这是推广链接，符合条件的购买可能给项目带来返佣。模型费用与额度以服务商为准。
+千问用户可选[阿里云百炼](https://xhs.koudaimao.top/bailian#outlines)。官网会统计推广链接的打开次数，符合条件的购买可能给项目带来返佣。模型费用与额度以服务商为准。

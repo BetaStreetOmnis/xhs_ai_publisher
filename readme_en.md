@@ -129,7 +129,7 @@ python main.py
 
 Paste a draft under [导入素材](https://raw.githubusercontent.com/BetaStreetOmnis/xhs_ai_publisher/main/docs/assets/source-rc4.png) or start with [one of five outlines](docs/outlines.md). Choose 排版原文 for local layout. AI 写稿 lets you choose a model if you have yet to set one up.
 
-To try Qwen, open [Alibaba Cloud Model Studio](https://www.aliyun.com/product/bailian?source=5176.29345612&userCode=arsbu2yd). The project may earn a commission on eligible purchases through this referral link. Alibaba Cloud sets the rates and quotas.
+To try Qwen, open [Alibaba Cloud Model Studio](https://xhs.koudaimao.top/bailian#readme-en). Our site counts opens of this referral link. We may earn a commission on eligible purchases. Alibaba Cloud sets the rates and quotas.
 
 <details>
 <summary>AI model settings</summary>

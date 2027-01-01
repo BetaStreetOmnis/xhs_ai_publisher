@@ -5,6 +5,8 @@ import json
 from pathlib import Path
 import re
 
+import pytest
+
 from src.core.pages.simple_backend_config import BAILIAN_URL
 from src.core.ui.note_workspace import OUTLINES
 from src.version import __version__
@@ -30,20 +32,32 @@ def test_fill_in_sheets_match_desktop_and_have_complete_examples():
         assert len(fields) == len(item["fields"]) and all(item["fields"])
     assert RELEASE + "Little-Monk-outlines.zip" in docs
     assert 'rel="sponsored noopener noreferrer"' in page
-    for text in (page, docs):
-        assert BAILIAN_URL in unescape(text) and "返佣" in text
+    assert BAILIAN_URL in unescape(page) and "返佣" in page
+    assert "https://xhs.koudaimao.top/bailian#outlines" in docs and "返佣" in docs
 
 
-def test_preview_downloads_and_readme_images():
-    for name in ("readme.md", "readme_en.md", "website/index.html", f"docs/releases/v{__version__}.md"):
-        text = read(name)
-        assert RELEASE + f"Little-Monk-{__version__.split('-', 1)[1]}-source.zip" in text
-        assert RELEASE + "XHS-AI-Publisher-linux-x64.tar.gz" in text
+@pytest.mark.parametrize(
+    "name",
+    ["readme.md", "readme_en.md", "website/index.html", f"docs/releases/v{__version__}.md"],
+)
+def test_preview_downloads_and_readme_images(name):
+    text = read(name)
+    for suffix in ("windows-x64-setup.exe", "macos-arm64.dmg", "macos-x64.dmg"):
+        assert RELEASE + f"Little-Monk-{__version__}-{suffix}" in text
+    candidate = __version__.split("-", 1)[1]
+    assert RELEASE + f"SHA256SUMS-{candidate}.txt" in text
+    assert RELEASE + "XHS-AI-Publisher-linux-x64.tar.gz" in text
+    if name != "website/index.html":
+        assert RELEASE + f"Little-Monk-{candidate}-source.zip" in text
+    if name.startswith("readme"):
+        tag = "readme-zh" if name == "readme.md" else "readme-en"
+        assert f"https://xhs.koudaimao.top/bailian#{tag}" in text
+        assert "**Star**" in text and 'href="#three"' in text and '<a name="three">' in text
+        assert "https://xhs.koudaimao.top/outlines" in text
+        sources = re.findall(r'(?:src|srcset)="([^"]+)"', text)
+        sources += re.findall(r'https://raw\.githubusercontent\.com/BetaStreetOmnis/xhs_ai_publisher/main/([^"\s)]+)', text)
+        assert sources
+        for path in sources:
+            assert (ROOT / path).is_file(), path
+    else:
         assert BAILIAN_URL in unescape(text)
-        if name.startswith("readme"):
-            assert "https://xhs.koudaimao.top/outlines" in text
-            sources = re.findall(r'(?:src|srcset)="([^"]+)"', text)
-            sources += re.findall(r'https://raw\.githubusercontent\.com/BetaStreetOmnis/xhs_ai_publisher/main/([^"\s)]+)', text)
-            assert sources
-            for path in sources:
-                assert (ROOT / path).is_file(), path

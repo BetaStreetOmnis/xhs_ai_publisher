@@ -77,3 +77,11 @@ docs/runtime-config.md
 ## Desktop dependencies
 
 The rc.3 standalone build includes the Playwright driver for optional desktop form filling. The build excludes browser downloads and checks for the driver executable and CLI. The packaged smoke check starts the driver without starting a browser. Authors can use an installed Chrome, Edge or compatible Chromium. Drafts, reminders, local layout, and export do not need Chromium. Run the packaged executable with `--smoke-test` before distributing it. Check the [Windows signing policy](windows-signing.md) before preparing Windows builds.
+
+## Standalone preview installers
+
+The release candidate archives already include the Python runtime. Package the exact archives that passed the desktop workflow and compare their hashes with its manifest. Leave the protected signed release workflow unchanged.
+
+- For Windows, dispatch **Windows preview installer** on the default branch with the successful desktop run ID. The job matches its source commit to the preview tag, creates a per-user NSIS installer, tests both shortcuts, exports an edited note and checks that uninstall preserves a file in the data directory. The result is an unsigned preview artifact. No upload to Releases happens automatically.
+- For macOS, use a Mac capable of running the target architecture. Run `bash scripts/make_preview_dmg.sh arm64 XHS-AI-Publisher-macos-arm64.tar.gz packages` and repeat with `x64` in both places for Intel. The script mounts the image read-only, copies the app into a temporary Applications folder and runs the export check after ejecting. It preserves the original ad hoc signature. Preview images do not carry Apple notarization.
+- Publish the tested files alongside the source starter. Keep the original checksum file for existing downloads, add a combined checksum file, then verify the public asset hashes before linking them in both READMEs and the site.

@@ -8,10 +8,12 @@
 </p>
 
 <p align="center">
-  <a href="https://xhs.koudaimao.top/template"><strong>在线试排</strong></a> · <a href="#download">下载</a> · <a href="https://xhs.koudaimao.top/guide">使用手册</a> · <a href="readme_en.md">English</a>
+  <a href="https://xhs.koudaimao.top/template"><strong>在线试排</strong></a> · <a href="#three">一稿三发</a> · <a href="https://xhs.koudaimao.top/guide">使用手册</a> · <a href="readme_en.md">English</a>
 </p>
 
-**小和尚**是个开源的桌面排版工具。在电脑上写小红书笔记，配图、分页、导出都能离线完成。
+**小和尚**是一款开源的桌面排版工具。用「**一稿三发**」把同一份素材写成小红书笔记、知乎文章和 X 短帖。三份稿子分别编辑和导出，最后由你在各平台确认发布。
+
+[下载 Windows / Mac 版](#download) · 无需安装 Python，断网也能排版、导出。
 
 ## <img src="docs/assets/sticker-01.svg" width="32" alt=""> 桌面版 rc.4
 
@@ -60,11 +62,15 @@
 
 <p align="center"><sub>左边改稿，右边翻页看效果</sub></p>
 
-### 一稿三发，分别确认
+<a name="three"></a>
+
+### 一稿三发，给每个平台留一版
 
 在「发布到 → 一稿三发」里，可以给小红书留两张图，给知乎补一段拍摄经过，给 X 只留一句“我写了三行，监工就下班了”。选「更多 → 导出三份」可分别保存。
 
 **发到 X（推特）** 时，点「填入 X」只会打开网页并预填当前这条文字。带图时用「更多 → 复制配图」复制首张选图，自己粘贴。长文发完一条再点「下一条」。每条都要你在 X 确认发布，不会自动连发或定时发布。
+
+下次写笔记还想用小和尚？点一下右上角的 **Star**，以后从 GitHub 的收藏里就能找到。
 
 <details>
 <summary>草稿恢复与发布前检查</summary>
@@ -93,13 +99,18 @@ rc.4 可以[帮你上传图片、填写文案](docs/xhs_tutorial.md)。它会另
 
 ## <img src="docs/assets/sticker-04.svg" width="32" alt=""> 下载与版本
 
-**[下载 rc.4 源码启动包](https://github.com/BetaStreetOmnis/xhs_ai_publisher/releases/download/preview-v2.0.0-rc.4/Little-Monk-rc.4-source.zip)** · [Linux x64 独立包](https://github.com/BetaStreetOmnis/xhs_ai_publisher/releases/download/preview-v2.0.0-rc.4/XHS-AI-Publisher-linux-x64.tar.gz) · [版本说明和校验值](docs/releases/v2.0.0-rc.4.md)
+rc.4 预览版已自带运行环境。Mac 用户点左上角的苹果菜单 →「关于本机」，看芯片是 Apple 还是 Intel。
 
-Windows 和 Mac 用户先装好 [64 位 Python 3.10–3.12](https://www.python.org/downloads/)，完整解压 ZIP。Windows 打开 `Start.bat`，Mac 打开 `Start.command`。首次联网安装依赖，以后离线也能排版。
+| 电脑 | 下载 | 安装方法 |
+| --- | --- | --- |
+| Windows x64 | [EXE](https://github.com/BetaStreetOmnis/xhs_ai_publisher/releases/download/preview-v2.0.0-rc.4/Little-Monk-2.0.0-rc.4-windows-x64-setup.exe) | 双击安装，完成后从桌面或开始菜单打开「小和尚」。 |
+| Mac · Apple 芯片 | [DMG](https://github.com/BetaStreetOmnis/xhs_ai_publisher/releases/download/preview-v2.0.0-rc.4/Little-Monk-2.0.0-rc.4-macos-arm64.dmg) | 打开后把「小和尚」拖到「应用程序」。 |
+| Mac · Intel | [DMG](https://github.com/BetaStreetOmnis/xhs_ai_publisher/releases/download/preview-v2.0.0-rc.4/Little-Monk-2.0.0-rc.4-macos-x64.dmg) | 打开后把「小和尚」拖到「应用程序」。 |
+| Linux x64 | [tar.gz](https://github.com/BetaStreetOmnis/xhs_ai_publisher/releases/download/preview-v2.0.0-rc.4/XHS-AI-Publisher-linux-x64.tar.gz) | 解压后运行 `./XHS-AI-Publisher`。 |
 
-本次 Windows 和 Mac 提供源码启动包，暂未发布签名或公证的独立应用。Linux x64 独立包自带运行环境。
+Windows 安装包尚未签名，Mac 应用尚未通过 Apple 公证，系统可能阻止打开。请保留系统防护，也可以先用[在线排版](https://xhs.koudaimao.top/template)。
 
-[全部版本](https://github.com/BetaStreetOmnis/xhs_ai_publisher/releases) · [在线试排](https://xhs.koudaimao.top/template) · [模板一览](docs/poster-layouts.md)
+[校验值](https://github.com/BetaStreetOmnis/xhs_ai_publisher/releases/download/preview-v2.0.0-rc.4/SHA256SUMS-rc.4.txt) · [版本说明](docs/releases/v2.0.0-rc.4.md) · [全部版本](https://github.com/BetaStreetOmnis/xhs_ai_publisher/releases) · [模板一览](docs/poster-layouts.md)
 
 <details>
 <summary>安装与升级</summary>
@@ -108,9 +119,9 @@ Windows 和 Mac 用户先装好 [64 位 Python 3.10–3.12](https://www.python.o
 
 rc.2 还带着旧版的发布功能。升级前先停掉旧任务，退出程序，备份 `~/.xhs_system/` 或 `XHS_DATA_DIR` 指定的目录。
 
-如果 Windows 的 Smart App Control 或代码完整性策略拦住了安装包，或 macOS 拒绝打开未公证的应用，请保留系统防护，改用源码或[在线排版](https://xhs.koudaimao.top/template)。
+### 从源码运行（可选）
 
-### 手动安装
+使用[源码启动包](https://github.com/BetaStreetOmnis/xhs_ai_publisher/releases/download/preview-v2.0.0-rc.4/Little-Monk-rc.4-source.zip)时，先安装 [64 位 Python 3.10–3.12](https://www.python.org/downloads/)，完整解压后在 Windows 打开 `Start.bat`，在 Mac 打开 `Start.command`。首次运行需联网安装依赖。
 
 如果电脑装了多个 Python 版本，可以用对应的 Python 运行 `scripts/start_desktop.py`。Linux 也可以运行 `sh Start.command`。
 

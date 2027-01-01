@@ -8,10 +8,12 @@
 </p>
 
 <p align="center">
-  <a href="https://xhs.koudaimao.top/template"><strong>Try online</strong></a> · <a href="#download">Desktop</a> · <a href="https://xhs.koudaimao.top/guide">Guide</a> · <a href="readme.md">中文</a>
+  <a href="https://xhs.koudaimao.top/template"><strong>Try online</strong></a> · <a href="#three">Three drafts</a> · <a href="https://xhs.koudaimao.top/guide">Guide</a> · <a href="readme.md">中文</a>
 </p>
 
-**Little Monk** is an open-source desktop editor for Xiaohongshu. Write a post, add photos and export the finished pages offline.
+**Little Monk** is an open-source desktop editor. Write once, then tailor a Xiaohongshu photo post, a Zhihu article and a short post for X. Edit and export each draft separately, then review and publish it on the platform.
+
+[Download for Windows or Mac](#download) · No Python setup needed. Layout and export work offline.
 
 ## <img src="docs/assets/sticker-01.svg" width="32" alt=""> Desktop rc.4
 
@@ -60,11 +62,15 @@
 
 <p align="center"><sub>Edit on the left and preview each page on the right.</sub></p>
 
-### Three drafts, separate approvals
+<a name="three"></a>
+
+### One story, three drafts
 
 Open 发布到 → 一稿三发. Keep both photos on Xiaohongshu, add the story behind the shot on Zhihu and save just the punchline for X. Choose 更多 → 导出三份 to save each version separately.
 
 **Posting to X (Twitter)** — 填入 X opens the composer and prefills only the current post’s text. Use 更多 → 复制配图 to copy the first selected image and paste it yourself. Publish each part on X before clicking 下一条 for the next one. The app does not post threads automatically or schedule posts.
+
+If you’d like to use Little Monk for your next post, click **Star** to keep it in your GitHub Stars.
 
 <details>
 <summary>Draft recovery and publishing checks</summary>
@@ -93,13 +99,18 @@ The clock sets a one-time reminder or creates a local draft from a trending topi
 
 ## <img src="docs/assets/sticker-04.svg" width="32" alt=""> Get started
 
-**[Download the rc.4 source starter](https://github.com/BetaStreetOmnis/xhs_ai_publisher/releases/download/preview-v2.0.0-rc.4/Little-Monk-rc.4-source.zip)** · [Linux x64 standalone](https://github.com/BetaStreetOmnis/xhs_ai_publisher/releases/download/preview-v2.0.0-rc.4/XHS-AI-Publisher-linux-x64.tar.gz) · [Release notes and checksums](docs/releases/v2.0.0-rc.4.md)
+The rc.4 preview includes Python. On a Mac, check **Apple menu → About This Mac** for your chip or processor.
 
-On Windows or Mac, install [64-bit Python 3.10–3.12](https://www.python.org/downloads/) and extract the entire ZIP. Open `Start.bat` on Windows or `Start.command` on Mac. The first launch installs dependencies over the internet. You can then lay out notes offline.
+| System | Download | Install |
+| --- | --- | --- |
+| Windows x64 | [EXE](https://github.com/BetaStreetOmnis/xhs_ai_publisher/releases/download/preview-v2.0.0-rc.4/Little-Monk-2.0.0-rc.4-windows-x64-setup.exe) | Run the installer and open 小和尚 from Start. |
+| Mac · Apple silicon | [DMG](https://github.com/BetaStreetOmnis/xhs_ai_publisher/releases/download/preview-v2.0.0-rc.4/Little-Monk-2.0.0-rc.4-macos-arm64.dmg) | Drag 小和尚 to Applications. |
+| Mac · Intel | [DMG](https://github.com/BetaStreetOmnis/xhs_ai_publisher/releases/download/preview-v2.0.0-rc.4/Little-Monk-2.0.0-rc.4-macos-x64.dmg) | Drag 小和尚 to Applications. |
+| Linux x64 | [tar.gz](https://github.com/BetaStreetOmnis/xhs_ai_publisher/releases/download/preview-v2.0.0-rc.4/XHS-AI-Publisher-linux-x64.tar.gz) | Extract and run `./XHS-AI-Publisher`. |
 
-Windows and Mac use the source starter while signed or notarized standalone apps are pending. The Linux x64 package includes the runtime.
+The Windows installer is unsigned and the Mac apps are not notarized by Apple. If your system blocks the app, keep its protections enabled and try the [web editor](https://xhs.koudaimao.top/template).
 
-[All releases](https://github.com/BetaStreetOmnis/xhs_ai_publisher/releases) · [Try online](https://xhs.koudaimao.top/template) · [Templates](docs/poster-layouts.md)
+[Checksums](https://github.com/BetaStreetOmnis/xhs_ai_publisher/releases/download/preview-v2.0.0-rc.4/SHA256SUMS-rc.4.txt) · [Release notes](docs/releases/v2.0.0-rc.4.md) · [All releases](https://github.com/BetaStreetOmnis/xhs_ai_publisher/releases) · [Templates](docs/poster-layouts.md)
 
 <details>
 <summary>Install or upgrade</summary>
@@ -108,9 +119,9 @@ Windows and Mac use the source starter while signed or notarized standalone apps
 
 rc.2 still uses the older publishing workflow. Stop any old tasks, quit the app and back up `~/.xhs_system/` or the folder specified by `XHS_DATA_DIR` before upgrading.
 
-If Windows Smart App Control or a code integrity policy blocks the package, or macOS blocks an unnotarized build, keep OS protections on. Run from source or [use the web editor](https://xhs.koudaimao.top/template).
+### Optional source setup
 
-### Manual setup
+For the [source ZIP](https://github.com/BetaStreetOmnis/xhs_ai_publisher/releases/download/preview-v2.0.0-rc.4/Little-Monk-rc.4-source.zip), install [64-bit Python 3.10–3.12](https://www.python.org/downloads/) and extract the archive. Open `Start.bat` on Windows or `Start.command` on Mac. The first launch downloads dependencies.
 
 If you have several Python versions, use your preferred supported interpreter to run `scripts/start_desktop.py`. On Linux you can also run `sh Start.command`.
 

@@ -47,7 +47,7 @@ jobs:
         run: |
           $nsis = "${env:ProgramFiles(x86)}\NSIS\makensis.exe"
           if (!(Test-Path $nsis)) {
-            choco install nsis -y --no-progress
+            choco install nsis --version=3.13.0 -y --no-progress
             if ($LASTEXITCODE -ne 0) { throw 'NSIS installation failed' }
           }
           $zip = 'archive/XHS-AI-Publisher-windows-x64.zip'
@@ -66,9 +66,23 @@ jobs:
           if (Test-Path $dir) { throw 'Expected a clean runner' }
           $install = Start-Process $setup -ArgumentList '/S' -PassThru -Wait
           if ($install.ExitCode -ne 0) { throw 'Install failed' }
-          $shortcut = Join-Path ([Environment]::GetFolderPath('Programs')) '小和尚.lnk'
           $exe = Join-Path $dir 'XHS-AI-Publisher.exe'
-          if (!(Test-Path $shortcut) -or (New-Object -ComObject WScript.Shell).CreateShortcut($shortcut).TargetPath -ne $exe) { throw 'Start menu shortcut missing' }
+          if (!(Test-Path -LiteralPath $exe)) { throw "Executable missing in $dir" }
+          $shortcuts = @('Programs','DesktopDirectory') | ForEach-Object {
+            $folder = [Environment]::GetFolderPath($_)
+            $link = Join-Path $folder '小和尚.lnk'
+            if (!(Test-Path -LiteralPath $link)) {
+              Get-ChildItem -LiteralPath $folder -Filter '*.lnk' | Select-Object -ExpandProperty Name | Out-Host
+              throw "Shortcut missing in $folder"
+            }
+            # WScript.Shell can misread non-ANSI link filenames. Use the Unicode shell API.
+            $shell = New-Object -ComObject Shell.Application
+            $target = $shell.NameSpace($folder).ParseName('小和尚.lnk').GetLink.Path
+            Write-Host "Checking $link -> $target"
+            if (!$target -or !(Test-Path -LiteralPath $target) -or
+                (Get-FileHash -LiteralPath $target).Hash -ne (Get-FileHash $exe).Hash) { throw "Invalid shortcut in $folder" }
+            $link
+          }
           if ((Get-FileHash $exe).Hash -ne (Get-FileHash unpacked/main.dist/XHS-AI-Publisher.exe).Hash) { throw 'Installed file changed' }
           $env:QT_QPA_FONTDIR = Join-Path $dir 'assets/fonts'
           $app = Start-Process $exe -ArgumentList '--smoke-test' -WorkingDirectory $dir -PassThru -Wait
@@ -78,7 +92,7 @@ jobs:
           Set-Content -LiteralPath $draft -Value 'keep'
           $remove = Start-Process "$dir\Uninstall.exe" -ArgumentList '/S' -PassThru -Wait
           for ($i=0; $i -lt 30 -and (Test-Path $exe); $i++) { Start-Sleep 1 }
-          if ($remove.ExitCode -ne 0 -or (Test-Path $exe) -or (Test-Path $shortcut) -or (Get-Content $draft) -ne 'keep') { throw 'Uninstall check failed' }
+          if ($remove.ExitCode -ne 0 -or (Test-Path $exe) -or (Test-Path $shortcuts[0]) -or (Test-Path $shortcuts[1]) -or (Get-Content $draft) -ne 'keep') { throw 'Uninstall check failed' }
           Get-FileHash $setup | Format-List
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:

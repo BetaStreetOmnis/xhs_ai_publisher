@@ -1,4 +1,4 @@
-Unicode true
+﻿Unicode true
 RequestExecutionLevel user
 !include "MUI2.nsh"
 !include "x64.nsh"
@@ -8,7 +8,7 @@ RequestExecutionLevel user
 Name "小和尚 · Little Monk"
 OutFile "${DEST}"
 InstallDir "$LOCALAPPDATA\Programs\Little Monk"
-SetCompressor /SOLID lzma
+SetCompressor zlib
 Icon "icons\icon.ico"
 UninstallIcon "icons\icon.ico"
 VIProductVersion "${NUMERIC_VERSION}"
@@ -38,6 +38,9 @@ Section "Little Monk"
   SetShellVarContext current
   SetOutPath "$INSTDIR"
   File /r "${PAYLOAD}\*"
+  SetOutPath "$INSTDIR"
+  CreateDirectory "$SMPROGRAMS"
+  CreateDirectory "$DESKTOP"
   WriteUninstaller "$INSTDIR\Uninstall.exe"
   CreateShortcut "$SMPROGRAMS\小和尚.lnk" "$INSTDIR\${EXE}"
   CreateShortcut "$DESKTOP\小和尚.lnk" "$INSTDIR\${EXE}"
